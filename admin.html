@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản lý check in</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/mentor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg1:#1b0f2e; --bg2:#4a1414; --ink:#fff7ec; --muted:#f3d9c0; --accent:#ff8a1f; --line:#ffffff22; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink); min-height: 100dvh;
+    background: linear-gradient(170deg, var(--bg1), var(--bg2)) fixed;
+    display: flex; justify-content: center; padding: 28px 18px 60px;
+  }
+  main { width: 100%; max-width: 760px; }
+  .eyebrow { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+  h1 { font-size: 28px; font-weight: 900; margin: 6px 0 18px; }
+  h2 { font-size: 16px; font-weight: 900; margin: 0 0 10px; }
+  .card { background: #ffffff10; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  input, select {
+    font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px; min-width: 0;
+    border: 2px solid var(--line); background: #ffffff12; color: var(--ink); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { color: #222; }
+  input::placeholder { color: #ffffff70; }
+  button {
+    font: inherit; font-weight: 800; font-size: 15px; padding: 11px 16px; border: 0; border-radius: 12px; cursor: pointer;
+    color: #2a0d00; background: linear-gradient(180deg, #ffb347, #ff7a18);
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  button.ghost { background: #ffffff14; color: var(--ink); border: 1px solid var(--line); }
+  button.danger { background: #b3261e; color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > input { flex: 1 1 200px; }
+  .stack { display: grid; gap: 10px; max-width: 360px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .err { color: #ffb4a8; font-size: 14px; min-height: 20px; margin-top: 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; background: color-mix(in srgb, var(--c) 45%, transparent); border: 1px solid var(--c); }
+  .stat.total { --c: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: 6px 8px; }
+  td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td.name { font-weight: 700; word-break: break-word; }
+  td.time { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  td.act { text-align: right; width: 1%; }
+  td.act button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  select.role { font-size: 13px; font-weight: 900; padding: 6px 8px; border-radius: 999px; border-color: var(--c); background: color-mix(in srgb, var(--c) 45%, transparent); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 900; font-size: 11.5px; background: var(--c); white-space: nowrap; }
+  .empty { text-align: center; padding: 26px 0 10px; color: var(--muted); }
+  code { background: #0005; padding: 2px 6px; border-radius: 6px; font-size: 13px; user-select: all; word-break: break-all; }
+  ol { padding-left: 20px; line-height: 1.7; font-size: 14px; color: var(--muted); }
+  .demo { font-size: 12px; color: #ffd27a; margin-bottom: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) { td.time { display: none; } th.time { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow" id="eventName">Nhà Phoenix</div>
+  <h1>Quản lý check in</h1>
+  <p class="muted" id="loading">Đang tải…</p>
+
+  <!-- Đăng nhập -->
+  <form class="card stack" id="login" hidden>
+    <h2>Đăng nhập admin</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+    <button type="submit" id="loginBtn">Đăng nhập</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+
+  <!-- Đăng nhập rồi nhưng chưa có quyền -->
+  <section class="card" id="noAccess" hidden>
+    <h2>Tài khoản này chưa có quyền admin</h2>
+    <p class="muted" style="margin-bottom:10px">UID của bạn: <code id="uid"></code></p>
+    <ol>
+      <li>Firebase Console → Realtime Database → tab <b>Data</b>.</li>
+      <li>Bấm <b>+</b> ở gốc, tạo key <code>admins</code>, bên trong thêm key là UID trên, giá trị <code>true</code>.</li>
+      <li>Tải lại trang này.</li>
+    </ol>
+    <button class="ghost" style="margin-top:12px" data-signout>Đăng xuất</button>
+  </section>
+
+  <!-- Bảng quản lý -->
+  <section id="panel" hidden>
+    <div class="demo" id="demo" hidden>Chế độ demo: chưa nối Firebase, chỉ sửa dữ liệu trong trình duyệt này.</div>
+    <div class="top">
+      <div class="stats" id="stats"></div>
+      <div class="row">
+        <span class="muted" id="who" style="align-self:center"></span>
+        <button class="ghost" data-signout id="signoutBtn">Đăng xuất</button>
+      </div>
+    </div>
+
+    <form class="card" id="addForm" autocomplete="off">
+      <h2>Thêm người</h2>
+      <div class="row">
+        <input id="newName" type="text" maxlength="40" placeholder="Tên" required>
+        <select id="newRole" aria-label="Vai trò"></select>
+        <button type="submit" id="addBtn">Thêm</button>
+      </div>
+      <div class="err" id="addErr" role="alert"></div>
+    </form>
+
+    <div class="card">
+      <div class="row">
+        <input id="search" type="search" placeholder="Tìm theo tên…">
+        <button class="ghost" id="csvBtn" type="button">Tải CSV</button>
+        <button class="danger" id="clearBtn" type="button">Xoá tất cả</button>
+      </div>
+      <table>
+        <thead><tr><th>Tên</th><th>Vai trò</th><th class="time">Lúc</th><th></th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+      <div class="empty" id="empty">Chưa có ai check in.</div>
+      <div class="err" id="listErr" role="alert"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+  import { ROLES, EVENT } from "./config.js";
+  import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut } from "./db.js";
+
+  const $ = (id) => document.getElementById(id);
+  $("eventName").textContent = EVENT.name;
+  $("demo").hidden = !DEMO;
+
+  const people = new Map();   // id -> item
+  const roleOf = (k) => ROLES[k] || ROLES.khach;
+  const fmt = (ts) => ts ? new Date(ts).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
+
+  for (const [k, r] of Object.entries(ROLES)) $("newRole").add(new Option(r.label, k));
+
+  function show(view) {
+    for (const v of ["loading", "login", "noAccess", "panel"]) $(v).hidden = v !== view;
+  }
+
+  // ---------- Đăng nhập ----------
+  let started = false;
+  onAdminAuth((user, isAdmin) => {
+    if (!user) return show("login");
+    if (!isAdmin) { $("uid").textContent = user.uid; return show("noAccess"); }
+    $("who").textContent = DEMO ? "" : user.email;
+    $("signoutBtn").hidden = DEMO;
+    show("panel");
+    if (!started) { started = true; onCheckin(upsert, drop, upsert); render(); }
+  }).catch((e) => { $("loading").textContent = "Không tải được Firebase: " + e.message; });
+
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginBtn").disabled = true; $("loginErr").textContent = "";
+    try { await adminSignIn($("email").value.trim(), $("pass").value); }
+    catch (err) {
+      $("loginErr").textContent = /invalid-credential|wrong-password|user-not-found/.test(err.code)
+        ? "Sai email hoặc mật khẩu." : "Không đăng nhập được: " + (err.code || err.message);
+    }
+    $("loginBtn").disabled = false;
+  });
+  document.querySelectorAll("[data-signout]").forEach((b) => b.onclick = () => adminSignOut().then(() => location.reload()));
+
+  // ---------- Danh sách ----------
+  let raf = 0;
+  const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+  function upsert(item) { if (item?.id) { people.set(item.id, item); schedule(); } }
+  function drop(id) { people.delete(id); schedule(); }
+
+  function render() {
+    const all = [...people.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+    $("stats").replaceChildren(...[
+      Object.assign(document.createElement("span"), { className: "stat total", textContent: `Tổng ${all.length}` }),
+      ...Object.entries(ROLES).map(([k, r]) => {
+        const s = document.createElement("span"); s.className = "stat"; s.style.setProperty("--c", r.color);
+        s.textContent = `${r.label} ${all.filter((p) => (ROLES[p.role] ? p.role : "khach") === k).length}`;
+        return s;
+      }),
+    ]);
+
+    const q = $("search").value.trim().toLowerCase();
+    const shown = q ? all.filter((p) => p.name.toLowerCase().includes(q)) : all;
+    $("list").replaceChildren(...shown.map((p) => {
+      const tr = document.createElement("tr");
+      const r = roleOf(p.role);
+      tr.innerHTML = `<td class="name"></td><td><select class="role" aria-label="Vai trò"></select></td><td class="time"></td>`
+        + `<td class="act"><div class="row" style="flex-wrap:nowrap"><button class="ghost edit" type="button">Sửa tên</button><button class="ghost del" type="button">Xoá</button></div></td>`;
+      tr.querySelector(".name").textContent = p.name;
+      const sel = tr.querySelector(".role");
+      for (const [k, rr] of Object.entries(ROLES)) sel.add(new Option(rr.label, k));
+      sel.value = ROLES[p.role] ? p.role : "khach";
+      sel.style.setProperty("--c", r.color);
+      sel.onchange = () => edit(p, { role: sel.value }, sel);
+      tr.querySelector(".time").textContent = fmt(p.ts);
+      tr.querySelector(".edit").onclick = (e) => {
+        const name = prompt("Tên mới:", p.name)?.trim();
+        if (name && name !== p.name) edit(p, { name }, e.currentTarget);
+      };
+      tr.querySelector(".del").onclick = (e) => remove(p, e.currentTarget);
+      return tr;
+    }));
+    $("empty").hidden = shown.length > 0;
+    $("empty").textContent = all.length ? "Không tìm thấy." : "Chưa có ai check in.";
+    $("clearBtn").disabled = all.length === 0;
+    $("csvBtn").disabled = all.length === 0;
+  }
+  $("search").addEventListener("input", render);
+
+  const permMsg = (err) => /permission/i.test(err.code || err.message)
+    ? "Không có quyền. Kiểm tra lại rules trên Firebase và mục admins." : (err.code || err.message);
+
+  async function edit(p, patch, ctl) {
+    ctl.disabled = true; $("listErr").textContent = "";
+    try {
+      const item = await updateCheckin(p.id, patch);
+      if (DEMO && item) upsert(item);   // chế độ demo không tự báo về chính tab này
+    } catch (err) { $("listErr").textContent = permMsg(err); render(); }
+    ctl.disabled = false;
+  }
+
+  async function remove(p, btn) {
+    if (!confirm(`Xoá "${p.name}" khỏi sảnh?`)) return;
+    btn.disabled = true; $("listErr").textContent = "";
+    try { await removeCheckin(p.id); drop(p.id); } catch (err) { btn.disabled = false; $("listErr").textContent = permMsg(err); }
+  }
+
+  $("clearBtn").onclick = async () => {
+    const n = people.size;
+    if (prompt(`Xoá toàn bộ ${n} người? Gõ XOA để xác nhận.`)?.trim().toUpperCase() !== "XOA") return;
+    $("listErr").textContent = "";
+    try { await clearCheckins(); people.clear(); render(); } catch (err) { $("listErr").textContent = permMsg(err); }
+  };
+
+  $("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("newName").value.trim();
+    if (!name) return;
+    $("addBtn").disabled = true; $("addErr").textContent = "";
+    try {
+      const item = await addCheckin(name, $("newRole").value);
+      upsert(item);   // chế độ demo không tự báo về chính tab này
+      $("newName").value = ""; $("newName").focus();
+    } catch (err) { $("addErr").textContent = permMsg(err); }
+    $("addBtn").disabled = false;
+  });
+
+  $("csvBtn").onclick = () => {
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [...people.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0))
+      .map((p) => [p.name, roleOf(p.role).label, fmt(p.ts)].map(esc).join(","));
+    const blob = new Blob(["﻿" + ["Tên,Vai trò,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "checkin.csv" });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+</script>
+</body>
+</html>

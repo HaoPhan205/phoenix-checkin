@@ -210,7 +210,7 @@
     $("stage").appendChild(el);
 
     const b = bounds();
-    const c = { el, role, name: item.name, x: rand(b.x0, b.x1), y: rand(b.y0, b.y1), tx: 0, ty: 0,
+    const c = { el, id: item.id, role, name: item.name, x: rand(b.x0, b.x1), y: rand(b.y0, b.y1), tx: 0, ty: 0,
                 state: "idle", until: performance.now() + rand(500, 2500), speed: rand(0.7, 1.2), busy: false, onArrive: null };
     face(c, Math.random() < 0.5);
     chicks.push(c); resize(); place(c);
@@ -448,11 +448,38 @@
   }
 
   // ---------- Nhận dữ liệu real-time ----------
+  // Admin xoá thì gà mờ dần rồi biến mất
+  function despawn(id) {
+    const i = chicks.findIndex((c) => c.id === id);
+    if (i < 0) return;
+    const [c] = chicks.splice(i, 1);
+    seen.delete(id);
+    if (counts[c.role] > 0) { counts[c.role]--; renderLegend(); }
+    c.el.style.transition = "opacity .6s"; c.el.style.opacity = 0;
+    setTimeout(() => c.el.remove(), 650);
+    resize(); chicks.forEach(place);
+  }
+
+  // Admin sửa tên/vai trò thì đổi ngay trên gà đang đứng
+  function restyle(item) {
+    const c = chicks.find((x) => x.id === item.id);
+    if (!c) return;
+    const role = ROLES[item.role] ? item.role : "khach";
+    if (role !== c.role) {
+      if (counts[c.role] > 0) counts[c.role]--;
+      counts[role]++; renderLegend();
+      c.role = role;
+      c.el.style.setProperty("--c", ROLES[role].color);
+      c.el.querySelector(".body img").src = ROLES[role].img;
+    }
+    if (item.name && item.name !== c.name) { c.name = item.name; c.el.querySelector(".tag").textContent = item.name; }
+  }
+
   onCheckin((item) => {
     if (!item || !item.name || seen.has(item.id)) return;
     seen.add(item.id);
     spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
-  });
+  }, despawn, restyle);
 
   // ---------- Trình chiếu & phím tắt ----------
   let wakeLock = null;

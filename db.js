@@ -3,44 +3,128 @@ import { firebaseConfig } from "./config.js";
 
 export const DEMO = !firebaseConfig.apiKey;
 const KEY = "phoenix_demo_checkins";
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 
 let fb = null;
+let listening = false;   // trang đang nghe real-time thì không được ngắt kết nối
 async function firebase() {
   if (fb) return fb;
-  const app = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const db = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-  const database = db.getDatabase(app.initializeApp(firebaseConfig));
-  fb = { db, database, ref: db.ref(database, "checkins") };
+  const app = await import(SDK + "firebase-app.js");
+  const db = await import(SDK + "firebase-database.js");
+  const fbApp = app.initializeApp(firebaseConfig);
+  const database = db.getDatabase(fbApp);
+  fb = { app: fbApp, db, database, ref: db.ref(database, "checkins") };
   return fb;
 }
 
 function demoList() {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
 }
+function demoSave(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+function demoSend(msg) { try { new BroadcastChannel("phoenix").postMessage(msg); } catch {} }
 
 export async function addCheckin(name, role) {
   const item = { name: name.trim().slice(0, 40), role, ts: Date.now() };
   if (DEMO) {
     item.id = "d" + item.ts + Math.random().toString(36).slice(2, 6);
-    const list = demoList(); list.push(item);
-    localStorage.setItem(KEY, JSON.stringify(list));
-    try { new BroadcastChannel("phoenix").postMessage(item); } catch {}
+    const list = demoList(); list.push(item); demoSave(list);
+    demoSend({ op: "add", item });
     return item;
   }
   const { db, database, ref } = await firebase();
   db.goOnline(database);
   const r = await db.push(ref, item);
-  db.goOffline(database);   // điện thoại gửi xong thì ngắt, để không chiếm suất kết nối của gói miễn phí
+  if (!listening) db.goOffline(database);   // điện thoại gửi xong thì ngắt, để không chiếm suất kết nối của gói miễn phí
   return { ...item, id: r.key };
 }
 
-// Gọi cb(item) cho từng người đã check in và mỗi người mới.
-export async function onCheckin(cb) {
+// Gọi cb(item) cho từng người đã check in và mỗi người mới; onRemove(id) khi admin xoá,
+// onChange(item) khi admin sửa tên/vai trò.
+export async function onCheckin(cb, onRemove = () => {}, onChange = () => {}) {
   if (DEMO) {
     demoList().forEach(cb);
-    try { new BroadcastChannel("phoenix").onmessage = (e) => cb(e.data); } catch {}
+    try {
+      new BroadcastChannel("phoenix").onmessage = ({ data }) => {
+        if (data?.op === "add") cb(data.item);
+        else if (data?.op === "remove") onRemove(data.id);
+        else if (data?.op === "change") onChange(data.item);
+      };
+    } catch {}
     return;
   }
   const { db, ref } = await firebase();
+  listening = true;
   db.onChildAdded(ref, (snap) => cb({ id: snap.key, ...snap.val() }));
+  db.onChildRemoved(ref, (snap) => onRemove(snap.key));
+  db.onChildChanged(ref, (snap) => onChange({ id: snap.key, ...snap.val() }));
+}
+
+// ---------- Dành cho trang admin ----------
+export async function removeCheckin(id) {
+  if (DEMO) {
+    demoSave(demoList().filter((x) => x.id !== id));
+    demoSend({ op: "remove", id });
+    return;
+  }
+  const { db, database } = await firebase();
+  await db.remove(db.ref(database, "checkins/" + id));
+}
+
+// patch: { name?, role? }
+export async function updateCheckin(id, patch) {
+  const clean = {};
+  if (patch.name != null) clean.name = String(patch.name).trim().slice(0, 40);
+  if (patch.role != null) clean.role = patch.role;
+  if (DEMO) {
+    const list = demoList();
+    const item = list.find((x) => x.id === id);
+    if (!item) return;
+    Object.assign(item, clean); demoSave(list);
+    demoSend({ op: "change", item });
+    return item;
+  }
+  const { db, database } = await firebase();
+  await db.update(db.ref(database, "checkins/" + id), clean);
+}
+
+export async function clearCheckins() {
+  if (DEMO) {
+    const ids = demoList().map((x) => x.id);
+    demoSave([]);
+    ids.forEach((id) => demoSend({ op: "remove", id }));
+    return;
+  }
+  const { db, ref } = await firebase();
+  await db.remove(ref);
+}
+
+let authMod = null;
+async function auth() {
+  const { app } = await firebase();
+  authMod ??= await import(SDK + "firebase-auth.js");
+  return { a: authMod, auth: authMod.getAuth(app) };
+}
+
+// cb(user | null, isAdmin). Chế độ demo: luôn coi là admin.
+export async function onAdminAuth(cb) {
+  if (DEMO) return cb({ email: "demo", uid: "demo" }, true);
+  const { a, auth: au } = await auth();
+  const { db, database } = await firebase();
+  a.onAuthStateChanged(au, async (user) => {
+    if (!user) return cb(null, false);
+    let ok = false;
+    try { ok = (await db.get(db.ref(database, "admins/" + user.uid))).val() === true; } catch {}
+    cb(user, ok);
+  });
+}
+
+export async function adminSignIn(email, password) {
+  const { a, auth: au } = await auth();
+  await a.signInWithEmailAndPassword(au, email, password);
+}
+
+export async function adminSignOut() {
+  if (DEMO) return;
+  const { a, auth: au } = await auth();
+  await a.signOut(au);
 }

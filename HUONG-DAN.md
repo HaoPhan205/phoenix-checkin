@@ -4,12 +4,14 @@
 |---|---|---|
 | Check in | `ten-mien.vercel.app/` (hoặc `/checkin`) | Khách mở trên điện thoại (quét QR) |
 | Sảnh chờ | `ten-mien.vercel.app/lobby` (hoặc `/sanh`) | Chiếu lên màn LED / máy chiếu |
+| Quản lý | `ten-mien.vercel.app/admin` | Ban tổ chức: thêm, xoá, sửa tên/vai trò, tải CSV |
 
 Cấu trúc thư mục:
 
 ```
 index.html           trang check in
 lobby.html           trang sảnh chờ real-time
+admin.html           trang quản lý (cần đăng nhập)
 config.js            ← chỗ DUY NHẤT cần sửa: Firebase, tên chương trình, vai trò
 db.js                kết nối Firebase (không cần đụng)
 assets/*.png         5 hình gà (thay hình xịn thì giữ nguyên tên file)
@@ -32,6 +34,17 @@ database.rules.json  luật bảo mật cho Firebase (dán ở bước 1)
      (dạng `https://phoenix-gala-default-rtdb.asia-southeast1.firebasedatabase.app`).
 
 > Chưa điền Firebase thì web chạy **chế độ demo**: chỉ đồng bộ giữa các tab trên cùng một trình duyệt, đủ để thử giao diện.
+
+## Bước 1b · Tạo tài khoản admin (cho trang `/admin`)
+
+1. Firebase Console → **Build → Authentication → Get started** → tab **Sign-in method** → bật **Email/Password**.
+2. Tab **Users → Add user** → nhập email + mật khẩu cho ban tổ chức.
+3. Mở `ten-mien.vercel.app/admin`, đăng nhập. Trang sẽ báo "chưa có quyền" kèm **UID**, copy UID đó.
+4. Realtime Database → tab **Data** → bấm **+** ở gốc: key `admins`, bên trong thêm key là UID, giá trị `true` → Add. Tải lại `/admin`.
+
+Muốn thêm admin khác thì lặp lại bước 2–4. Chỉ tài khoản có trong `admins` mới xoá/sửa được, người khác chỉ check in được.
+
+> Đã dán rules ở bước 1 từ bản cũ thì **dán lại** nội dung `database.rules.json` mới rồi Publish.
 
 ## Bước 2 · Deploy lên Vercel
 
@@ -64,13 +77,12 @@ vercel --prod
 
 ## Bước 4 · Xoá dữ liệu thử trước khi mở cửa
 
-Firebase Console → Realtime Database → tab **Data** → di chuột vào nút `checkins` → bấm **⋮ → Delete**.
-Rồi **tải lại** trang sảnh chờ.
+Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên sảnh chờ tự biến mất, không cần tải lại.
 
 ## Ghi chú
 
 - Mỗi điện thoại nhớ người đã check in; bấm "Check in cho người khác" để check in tiếp trên cùng máy (dùng cho bàn lễ tân).
 - Sảnh chờ tự thu nhỏ gà khi đông người. Ai check in trước lúc mở trang sảnh thì xuất hiện luôn, không có thông báo; ai check in sau thì rơi xuống kèm pháo lửa.
 - Đổi tên chương trình, dòng phụ, màu, tên vai trò: sửa trong `config.js`.
-- Muốn xem/xuất danh sách: Firebase → Realtime Database → Data → **⋮ → Export JSON**.
+- Trang `/admin`: thêm người (gà rơi xuống sảnh như check in thường), đổi vai trò bằng dropdown, sửa tên, xoá từng người. Mọi thay đổi hiện ngay trên sảnh chờ. Nút **Tải CSV** để xuất danh sách (mở được bằng Excel).
 - Gói miễn phí của Firebase chịu được khoảng 100 kết nối cùng lúc. Chỉ có màn sảnh chờ giữ kết nối lâu, điện thoại gửi xong là thôi, nên vài trăm khách vẫn ổn.
