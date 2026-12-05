@@ -51,8 +51,6 @@
   td.time { color: var(--muted); font-size: 13px; white-space: nowrap; }
   td.act { text-align: right; width: 1%; }
   td.act button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
-  select.gender { font-size: 13px; font-weight: 800; padding: 6px 8px; border-radius: 999px; margin-left: 6px; }
-  select.gender:disabled { opacity: .35; }
   select.role { font-size: 13px; font-weight: 900; padding: 6px 8px; border-radius: 999px; border-color: var(--c); background: color-mix(in srgb, var(--c) 45%, transparent); }
   .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 900; font-size: 11.5px; background: var(--c); white-space: nowrap; }
   .empty { text-align: center; padding: 26px 0 10px; color: var(--muted); }
@@ -119,7 +117,6 @@
       <div class="row">
         <input id="newName" type="text" maxlength="40" placeholder="Tên" required>
         <select id="newRole" aria-label="Vai trò"></select>
-        <select id="newGender" aria-label="Giới tính"><option value="nam">Nam</option><option value="nu">Nữ</option></select>
         <button type="submit" id="addBtn">Thêm</button>
       </div>
       <div class="err" id="addErr" role="alert"></div>
@@ -165,7 +162,7 @@
 </main>
 
 <script type="module">
-  import { ROLES, EVENT, GENDERS, genderOf } from "./config.js";
+  import { ROLES, EVENT, CHOICES, GENDERS, genderOf, roleKey, choiceLabel } from "./config.js";
   import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
@@ -176,9 +173,14 @@
   const roleOf = (k) => ROLES[k] || ROLES.khach;
   const fmt = (ts) => ts ? new Date(ts).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
 
-  for (const [k, r] of Object.entries(ROLES)) $("newRole").add(new Option(r.label, k));
-  const syncNewGender = () => { $("newGender").disabled = !ROLES[$("newRole").value]?.gendered; };
-  $("newRole").addEventListener("change", syncNewGender); syncNewGender();
+  // 8 lựa chọn giống trang check in; mỗi người ứng với đúng 1 lựa chọn
+  const choiceOf = (p) => {
+    const k = roleKey(p.role), g = genderOf(p);
+    return Math.max(0, CHOICES.findIndex((c) => c.role === k && (!ROLES[k].gendered || c.gender === g)));
+  };
+  const patchFor = (i) => { const c = CHOICES[i]; return c.gender ? { role: c.role, gender: c.gender } : { role: c.role }; };
+  const fillChoices = (sel) => CHOICES.forEach((c, i) => sel.add(new Option(c.label, i)));
+  fillChoices($("newRole"));
 
   function show(view) {
     for (const v of ["loading", "login", "noAccess", "panel"]) $(v).hidden = v !== view;
@@ -218,9 +220,9 @@
 
     $("stats").replaceChildren(...[
       Object.assign(document.createElement("span"), { className: "stat total", textContent: `Tổng ${all.length}` }),
-      ...Object.entries(ROLES).map(([k, r]) => {
-        const s = document.createElement("span"); s.className = "stat"; s.style.setProperty("--c", r.color);
-        s.textContent = `${r.label} ${all.filter((p) => (ROLES[p.role] ? p.role : "khach") === k).length}`;
+      ...CHOICES.map((c, i) => {
+        const s = document.createElement("span"); s.className = "stat"; s.style.setProperty("--c", ROLES[c.role].color);
+        s.textContent = `${c.label} ${all.filter((p) => choiceOf(p) === i).length}`;
         return s;
       }),
     ]);
@@ -230,20 +232,14 @@
     $("list").replaceChildren(...shown.map((p) => {
       const tr = document.createElement("tr");
       const r = roleOf(p.role);
-      tr.innerHTML = `<td class="name"></td><td style="white-space:nowrap"><select class="role" aria-label="Vai trò"></select><select class="gender" aria-label="Giới tính"></select></td><td class="time"></td>`
+      tr.innerHTML = `<td class="name"></td><td><select class="role" aria-label="Vai trò"></select></td><td class="time"></td>`
         + `<td class="act"><div class="row" style="flex-wrap:nowrap"><button class="ghost edit" type="button">Sửa tên</button><button class="ghost del" type="button">Xoá</button></div></td>`;
       tr.querySelector(".name").textContent = p.name;
       const sel = tr.querySelector(".role");
-      for (const [k, rr] of Object.entries(ROLES)) sel.add(new Option(rr.label, k));
-      sel.value = ROLES[p.role] ? p.role : "khach";
+      fillChoices(sel);
+      sel.value = choiceOf(p);
       sel.style.setProperty("--c", r.color);
-      sel.onchange = () => edit(p, ROLES[sel.value].gendered ? { role: sel.value, gender: genderOf(p) } : { role: sel.value }, sel);
-      const gs = tr.querySelector(".gender");
-      for (const [k, label] of Object.entries(GENDERS)) gs.add(new Option(label, k));
-      gs.value = genderOf(p);
-      gs.disabled = !roleOf(p.role).gendered;
-      gs.title = gs.disabled ? "Vai trò này không chia nam/nữ" : "";
-      gs.onchange = () => edit(p, { gender: gs.value }, gs);
+      sel.onchange = () => edit(p, patchFor(+sel.value), sel);
       tr.querySelector(".time").textContent = fmt(p.ts);
       tr.querySelector(".edit").onclick = (e) => {
         const name = prompt("Tên mới:", p.name)?.trim();
@@ -302,8 +298,8 @@
     if (!name) return;
     $("addBtn").disabled = true; $("addErr").textContent = "";
     try {
-      const role = $("newRole").value;
-      const item = await addCheckin(name, role, ROLES[role].gendered ? $("newGender").value : undefined);
+      const c = CHOICES[+$("newRole").value];
+      const item = await addCheckin(name, c.role, c.gender);
       upsert(item);   // chế độ demo không tự báo về chính tab này
       $("newName").value = ""; $("newName").focus();
     } catch (err) { $("addErr").textContent = permMsg(err); }
@@ -313,8 +309,8 @@
   $("csvBtn").onclick = () => {
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = [...people.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0))
-      .map((p) => [p.name, roleOf(p.role).label, roleOf(p.role).gendered ? GENDERS[genderOf(p)] : "", fmt(p.ts)].map(esc).join(","));
-    const blob = new Blob(["﻿" + ["Tên,Vai trò,Giới tính,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+      .map((p) => [p.name, choiceLabel(p.role, p.gender), roleOf(p.role).label, roleOf(p.role).gendered ? GENDERS[genderOf(p)] : "", fmt(p.ts)].map(esc).join(","));
+    const blob = new Blob(["﻿" + ["Tên,Vai trò,Nhóm,Giới tính,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "checkin.csv" });
     a.click(); URL.revokeObjectURL(a.href);
   };

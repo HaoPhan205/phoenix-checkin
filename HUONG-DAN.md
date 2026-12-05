@@ -14,7 +14,7 @@ lobby.html           trang sảnh chờ real-time
 admin.html           trang quản lý (cần đăng nhập)
 config.js            ← chỗ DUY NHẤT cần sửa: Firebase, tên chương trình, vai trò
 db.js                kết nối Firebase (không cần đụng)
-assets/*.png         5 hình gà (thay hình xịn thì giữ nguyên tên file)
+assets/*.png         8 hình gà (thay hình xịn thì giữ nguyên tên file)
 vercel.json          cấu hình Vercel
 database.rules.json  luật bảo mật cho Firebase (dán ở bước 1)
 ```
@@ -84,5 +84,6 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Mỗi điện thoại nhớ người đã check in; bấm "Check in cho người khác" để check in tiếp trên cùng máy (dùng cho bàn lễ tân).
 - Sảnh chờ tự thu nhỏ gà khi đông người. Ai check in trước lúc mở trang sảnh thì xuất hiện luôn, không có thông báo; ai check in sau thì rơi xuống kèm pháo lửa.
 - Đổi tên chương trình, dòng phụ, màu, tên vai trò: sửa trong `config.js`.
+- Có **8 lựa chọn** khi check in (`CHOICES` trong `config.js`): Mentor, Brother, Sister, Cựu Brother, Cựu Sister, Tân sinh viên nam/nữ, Khách mời. Chúng thuộc **5 nhóm** (`ROLES`). Hình gà lấy theo lựa chọn; thanh đếm ở đáy sảnh chờ đếm theo nhóm, trang admin đếm theo từng lựa chọn.
 - Trang `/admin`: thêm người (gà rơi xuống sảnh như check in thường), đổi vai trò bằng dropdown, sửa tên, xoá từng người. Mọi thay đổi hiện ngay trên sảnh chờ. Nút **Tải CSV** để xuất danh sách (mở được bằng Excel).
 - Gói miễn phí của Firebase chịu được khoảng 100 kết nối cùng lúc. Chỉ có màn sảnh chờ giữ kết nối lâu, điện thoại gửi xong là thôi, nên vài trăm khách vẫn ổn.

@@ -270,7 +270,7 @@
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
-  import { ROLES, EVENT, CHOICES, imgFor, genderOf } from "./config.js";
+  import { ROLES, EVENT, CHOICES, imgFor, genderOf, choiceLabel } from "./config.js";
   import { onCheckin, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
@@ -380,7 +380,7 @@
         sky.burst(c.x, c.y - H() * 0.4, [r.color, "#ffd36b", "#fff1c1"], 40, 0.6);
         setAction(c, "dance", 2000); c.busy = false;
       }, 1000);
-      queueArrival(item.name, r, img);
+      queueArrival(item.name, r, img, choiceLabel(role, gender));
       el.classList.add("fresh"); setTimeout(() => el.classList.remove("fresh"), 20000);
       if (!local) milestone();
     }
@@ -599,7 +599,7 @@
 
   // ---------- Thông báo người mới ----------
   const arrQ = []; let arriving = false;
-  function queueArrival(name, r, img) { arrQ.push({ name, r, img }); if (!arriving) nextArrival(); }
+  function queueArrival(name, r, img, label) { arrQ.push({ name, r, img, label }); if (!arriving) nextArrival(); }
   function nextArrival() {
     const t = arrQ.shift(); if (!t) { arriving = false; return; }
     arriving = true;
@@ -609,7 +609,7 @@
     $("arrName").replaceChildren(...[...t.name].map((ch, i) => {       // chữ nảy lên từng ký tự
       const s = document.createElement("span"); s.textContent = ch; s.style.animationDelay = 0.25 + i * 0.035 + "s"; return s;
     }));
-    $("arrPill").textContent = t.r.label;
+    $("arrPill").textContent = t.label || t.r.label;
     box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
     const ms = arrQ.length > 3 ? 1700 : 3200;                    // đông người thì hiện nhanh hơn
     setTimeout(() => { box.classList.remove("show"); setTimeout(nextArrival, 450); }, ms);
