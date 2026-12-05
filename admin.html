@@ -57,6 +57,19 @@
   code { background: #0005; padding: 2px 6px; border-radius: 6px; font-size: 13px; user-select: all; word-break: break-all; }
   ol { padding-left: 20px; line-height: 1.7; font-size: 14px; color: var(--muted); }
   .demo { font-size: 12px; color: #ffd27a; margin-bottom: 12px; }
+  .danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: #b3261e88; background: #b3261e14; }
+  .danger-zone > div { flex: 1 1 280px; }
+  dialog { margin: auto; border: 1px solid #b3261e; border-radius: 18px; padding: 24px; width: min(92vw, 420px); color: var(--ink);
+    background: linear-gradient(170deg, #2a1030, #4a1414); box-shadow: 0 30px 80px #000c; }
+  dialog::backdrop { background: #0009; backdrop-filter: blur(3px); }
+  dialog[open] { animation: dlg .25s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes dlg { from { transform: scale(.9); opacity: 0 } }
+  dialog h2 { font-size: 22px; margin-bottom: 8px; }
+  dialog p { margin-bottom: 10px; line-height: 1.5; }
+  dialog input { width: 100%; margin-top: 6px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .dlg-icon { font-size: 34px; margin-bottom: 6px; }
+  .dlg-actions { justify-content: flex-end; margin-top: 8px; }
+  .linkbtn { background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; font-weight: 700; }
   [hidden] { display: none !important; }
   @media (max-width: 520px) { td.time { display: none; } th.time { display: none; } }
 </style>
@@ -113,7 +126,6 @@
       <div class="row">
         <input id="search" type="search" placeholder="Tìm theo tên…">
         <button class="ghost" id="csvBtn" type="button">Tải CSV</button>
-        <button class="danger" id="clearBtn" type="button">Xoá tất cả</button>
       </div>
       <table>
         <thead><tr><th>Tên</th><th>Vai trò</th><th class="time">Lúc</th><th></th></tr></thead>
@@ -122,7 +134,31 @@
       <div class="empty" id="empty">Chưa có ai check in.</div>
       <div class="err" id="listErr" role="alert"></div>
     </div>
+
+    <div class="card danger-zone">
+      <div>
+        <h2>Dọn sạch sảnh</h2>
+        <p class="muted">Xoá toàn bộ người đã check in, gà trên màn hình sảnh biến mất ngay. Dùng để xoá dữ liệu thử trước giờ mở cửa.</p>
+      </div>
+      <button class="danger" id="clearBtn" type="button">🧹 Dọn sạch sảnh</button>
+    </div>
   </section>
+
+  <dialog id="clearDlg">
+    <form method="dialog" id="clearForm">
+      <div class="dlg-icon">⚠️</div>
+      <h2>Dọn sạch sảnh?</h2>
+      <p>Sẽ xoá <b id="clearCount">0</b> người khỏi sảnh. <b>Không hoàn tác được.</b></p>
+      <p class="muted">Muốn giữ danh sách thì <button type="button" class="linkbtn" id="clearCsv">tải CSV</button> trước.</p>
+      <label class="muted" for="clearType">Gõ <code>XOA</code> để xác nhận</label>
+      <input id="clearType" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="err" id="clearErr" role="alert"></div>
+      <div class="row dlg-actions">
+        <button type="button" class="ghost" id="clearCancel">Huỷ</button>
+        <button type="submit" class="danger" id="clearOk" disabled>Xoá hết</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <script type="module">
@@ -230,12 +266,24 @@
     try { await removeCheckin(p.id); drop(p.id); } catch (err) { btn.disabled = false; $("listErr").textContent = permMsg(err); }
   }
 
-  $("clearBtn").onclick = async () => {
-    const n = people.size;
-    if (prompt(`Xoá toàn bộ ${n} người? Gõ XOA để xác nhận.`)?.trim().toUpperCase() !== "XOA") return;
-    $("listErr").textContent = "";
-    try { await clearCheckins(); people.clear(); render(); } catch (err) { $("listErr").textContent = permMsg(err); }
+  // ---------- Dọn sạch sảnh ----------
+  const dlg = $("clearDlg");
+  $("clearBtn").onclick = () => {
+    $("clearCount").textContent = people.size;
+    $("clearType").value = ""; $("clearErr").textContent = ""; $("clearOk").disabled = true;
+    dlg.showModal(); $("clearType").focus();
   };
+  $("clearType").addEventListener("input", () => { $("clearOk").disabled = $("clearType").value.trim().toUpperCase() !== "XOA"; });
+  $("clearCancel").onclick = () => dlg.close();
+  $("clearCsv").onclick = () => $("csvBtn").click();
+  $("clearForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("clearType").value.trim().toUpperCase() !== "XOA") return;
+    $("clearOk").disabled = true; $("clearOk").textContent = "Đang xoá…";
+    try { await clearCheckins(); people.clear(); render(); dlg.close(); }
+    catch (err) { $("clearErr").textContent = permMsg(err); $("clearOk").disabled = false; }
+    $("clearOk").textContent = "Xoá hết";
+  });
 
   $("addForm").addEventListener("submit", async (e) => {
     e.preventDefault();

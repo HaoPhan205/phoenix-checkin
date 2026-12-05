@@ -8,77 +8,186 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --h: 160px; --accent: #ff8a1f; }
+  :root { --h: 160px; --accent: #ff8a1f; --gold: #ffd36b; --ink: #fff7ec; --glass: #1a0b1fb3; --line: #ffffff26; --horizon: 46vh; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; overflow: hidden; }
   body {
-    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: #fff7ec;
+    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink);
     background:
-      radial-gradient(80% 45% at 50% 100%, #ff7a1a66, transparent 70%),
-      radial-gradient(50% 35% at 50% 62%, #ffb35722, transparent 70%),
-      linear-gradient(180deg, #140a26 0%, #2a0f2c 45%, #4d1616 100%);
+      radial-gradient(70% 40% at 50% var(--horizon), #ff7a1a40, transparent 70%),
+      linear-gradient(180deg, #0d0618 0%, #1e0b26 38%, #3a1220 62%, #4d1616 100%);
   }
-  body.hide-cursor { cursor: none; }
-  #embers { position: fixed; inset: 0; pointer-events: none; }
+
+  /* ---------- Phông nền ---------- */
+  .bg { position: fixed; inset: 0; pointer-events: none; }
+  .beam {
+    position: absolute; top: -12vh; left: var(--x); width: 36vw; height: 135vh; margin-left: -18vw; transform-origin: 50% 0;
+    background: linear-gradient(180deg, var(--tint) 0%, transparent 78%);
+    clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter: blur(10px); mix-blend-mode: screen; opacity: .55;
+    animation: sweep var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes sweep { from { transform: rotate(var(--a0)) } to { transform: rotate(var(--a1)) } }
   .floor {
-    position: fixed; left: -10%; right: -10%; bottom: -30%; height: 75%;
-    background: radial-gradient(60% 50% at 50% 30%, #ffffff14, transparent 70%);
-    transform: perspective(600px) rotateX(55deg); border-top: 2px solid #ffb34733; pointer-events: none;
+    position: absolute; left: -60%; right: -60%; top: var(--horizon); height: 120vh; transform-origin: 50% 0;
+    transform: perspective(500px) rotateX(70deg);
+    background-image: linear-gradient(#ffb3472a 2px, transparent 2px), linear-gradient(90deg, #ffb3472a 2px, transparent 2px);
+    background-size: 90px 90px; animation: glide 8s linear infinite;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 60%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 25%, #000 60%, transparent);
   }
+  @keyframes glide { to { background-position: 0 90px } }
+  .horizon { position: absolute; left: 10%; right: 10%; top: calc(var(--horizon) - 2px); height: 3px; border-radius: 50%;
+    background: linear-gradient(90deg, transparent, #ffb347cc, #fff1c1, #ffb347cc, transparent); filter: blur(2px); box-shadow: 0 0 40px 10px #ff8a1f55; animation: glow 4s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: .55 } }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, #000a); }
+  #sky { position: fixed; inset: 0; pointer-events: none; }
 
-  header { position: fixed; top: 3.5vh; left: 4vw; right: 4vw; display: flex; justify-content: space-between; align-items: flex-start; z-index: 100000; pointer-events: none; }
-  .title .eyebrow { font-size: clamp(12px, 1.3vw, 22px); letter-spacing: .25em; font-weight: 900; color: var(--accent); text-transform: uppercase; }
-  .title h1 { font-size: clamp(28px, 4.2vw, 76px); font-weight: 900; line-height: 1.05; text-shadow: 0 4px 30px #ff6a1a88; }
-  .count { margin-top: 1vh; font-size: clamp(14px, 1.5vw, 26px); font-weight: 800; color: #ffd9b3; }
-  .count b { color: #fff; font-size: 1.4em; }
-  .qr { background: #fff; padding: .8vw; border-radius: 1vw; text-align: center; color: #2a0d00; font-weight: 900; font-size: clamp(10px, .9vw, 16px); box-shadow: 0 10px 40px #0008; }
-  .qr img { width: clamp(90px, 9vw, 180px); height: auto; display: block; margin-bottom: .4vw; }
+  /* ---------- Tiêu đề ---------- */
+  header { position: fixed; top: 3.2vh; left: 3.5vw; right: 3.5vw; display: flex; justify-content: space-between; align-items: flex-start; z-index: 100000; pointer-events: none; }
+  .eyebrow { display: flex; align-items: center; gap: .6em; font-size: clamp(11px, 1.05vw, 20px); letter-spacing: .28em; font-weight: 900; color: var(--accent); text-transform: uppercase; }
+  .live { display: inline-flex; align-items: center; gap: .45em; padding: .25em .7em; border-radius: 999px; background: #e0262633; border: 1px solid #ff5a5a88; color: #ffd0d0; letter-spacing: .15em; font-size: .85em; }
+  .live::before { content: ""; width: .6em; height: .6em; border-radius: 50%; background: #ff4040; box-shadow: 0 0 0 0 #ff4040aa; animation: ping 1.6s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 .6em #ff404000 } 100% { box-shadow: 0 0 0 0 #ff404000 } }
+  h1 {
+    font-size: clamp(26px, 3.6vw, 68px); font-weight: 900; line-height: 1.08; margin: .25em 0 .35em;
+    background: linear-gradient(90deg, #fff7ec 0%, #fff7ec 35%, #ffd36b 45%, #ff8a1f 50%, #ffd36b 55%, #fff7ec 65%, #fff7ec 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 24px #ff6a1a77); animation: shimmer 7s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 100% 0 } to { background-position: -150% 0 } }
+  .count {
+    display: inline-flex; align-items: baseline; gap: .5em; padding: .35em 1em .35em .8em; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: clamp(13px, 1.3vw, 24px); font-weight: 800; color: #ffd9b3;
+  }
+  .count .num { font-size: 1.7em; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; display: inline-block; text-shadow: 0 0 18px #ff8a1f; }
+  .bump { animation: bump .55s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes bump { 40% { transform: scale(1.35) } }
 
-  .legend { position: fixed; bottom: 2.5vh; left: 0; right: 0; display: flex; justify-content: center; gap: 1vw; z-index: 100000; flex-wrap: wrap; }
-  .legend span { padding: .45vw 1.1vw; border-radius: 999px; font-weight: 900; font-size: clamp(11px, 1vw, 18px); background: color-mix(in srgb, var(--c) 75%, #000); border: 2px solid #ffffff30; }
-  .legend b { margin-left: .4em; opacity: .9; }
+  .qr {
+    position: relative; padding: .7vw; border-radius: 1.2vw; text-align: center; background: var(--glass);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 50px #000a;
+  }
+  .qr::before { /* viền lửa xoay */
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; z-index: -1;
+    background: conic-gradient(from var(--spin, 0deg), #ff8a1f, #ffd36b, #ff3d6e, #8a5cff, #ff8a1f);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spinb 6s linear infinite;
+  }
+  @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spinb { to { --spin: 360deg } }
+  .qr .code { background: #fff; padding: .55vw; border-radius: .7vw; }
+  .qr img { width: clamp(84px, 8.5vw, 170px); height: auto; display: block; }
+  .qr .cta { margin-top: .5vw; font-weight: 900; font-size: clamp(10px, .95vw, 17px); letter-spacing: .06em; }
+  .qr .cta span { display: inline-block; animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(-3px) } }
 
+  /* ---------- Thanh vai trò ---------- */
+  .dock {
+    position: fixed; bottom: 2.4vh; left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; gap: .5vw; padding: .45vw .6vw;
+    border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 40px #0009;
+  }
+  .dock .item { display: flex; align-items: center; gap: .5vw; padding: .25vw 1vw .25vw .35vw; border-radius: 999px; font-weight: 900;
+    font-size: clamp(10px, .95vw, 18px); letter-spacing: .03em; background: color-mix(in srgb, var(--c) 35%, transparent); border: 1px solid color-mix(in srgb, var(--c) 80%, #fff 0%); white-space: nowrap; }
+  .dock img { height: clamp(22px, 2.3vw, 42px); width: clamp(22px, 2.3vw, 42px); object-fit: cover; object-position: 50% 15%; border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 60%, #000); border: 2px solid var(--c); }
+  .dock b { display: inline-block; min-width: 1.3em; text-align: center; padding: .05em .4em; border-radius: 999px; background: #0006; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Gà ---------- */
   #stage { position: fixed; inset: 0; }
   .chick { position: absolute; left: 0; top: 0; will-change: transform; }
   .chick .wrap { position: relative; transform-origin: 50% 100%; }
   .chick .body { height: var(--h); transform-origin: 50% 100%; }
   .chick img { height: 100%; width: auto; display: block; filter: drop-shadow(0 6px 6px #0007); }
   .chick.flip img { transform: scaleX(-1); }
-  .chick .shadow { position: absolute; left: 15%; right: 15%; bottom: -4%; height: 10%; border-radius: 50%; background: #0007; filter: blur(4px); z-index: -1; }
+  .chick .shadow { position: absolute; left: 15%; right: 15%; bottom: -4%; height: 10%; border-radius: 50%; background: #0008; filter: blur(4px); z-index: -1; }
   .chick .tag {
-    position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); white-space: nowrap;
-    font-weight: 900; font-size: calc(var(--h) * .13 + 4px); padding: .18em .7em; border-radius: 999px;
-    background: var(--c); color: #fff; border: 2px solid #ffffffcc; box-shadow: 0 4px 12px #0006;
-    max-width: calc(var(--h) * 2.4); overflow: hidden; text-overflow: ellipsis;
+    position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -2px); white-space: nowrap;
+    font-weight: 900; font-size: max(13px, calc(var(--h) * .105 + 5px)); padding: .14em .65em; border-radius: 999px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 85%, #fff), var(--c)); color: #fff; border: 1.5px solid #ffffffb0;
+    box-shadow: 0 3px 10px #0007; text-shadow: 0 1px 2px #0006;
+    max-width: calc(var(--h) * 2.2); overflow: hidden; text-overflow: ellipsis;
   }
+  /* Đông người: chỉ hiện tên luân phiên, gà mới vào / đang tương tác thì luôn hiện */
+  .chick .tag { transition: opacity .5s, translate .5s; }
+  body.crowd .chick .tag { opacity: 0; translate: 0 8px; font-size: max(17px, 1.05vw); }
+  body.crowd .chick:is(.named, .fresh, .busy, .arrive) .tag { opacity: 1; translate: 0 0; }
+  body.crowd .chick:is(.fresh, .busy) { z-index: 40000 !important; }
   .chick.walking .body { animation: waddle .42s ease-in-out infinite; }
   .chick.idle .body { animation: breathe 2.2s ease-in-out infinite; }
   .chick.hop .body { animation: hop .7s ease-out 2; }
   .chick.dance .body { animation: dance .5s ease-in-out 4; }
   .chick.arrive .wrap { animation: drop 1s cubic-bezier(.3,.7,.4,1) both; }
-  .burst { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(#fff6c2, #ff9a1f 60%, transparent 70%); pointer-events: none; animation: burst .9s ease-out forwards; }
+  .chick.arrive .wrap::before { /* vệt lửa khi rơi */
+    content: ""; position: absolute; left: 25%; right: 25%; bottom: 60%; height: 60vh; border-radius: 50% 50% 40% 40%;
+    background: linear-gradient(0deg, #fff1c1, #ffb347 15%, #ff5a1f 45%, transparent); filter: blur(6px); opacity: .9; animation: trail 1s ease-out both;
+  }
+  .chick.leave { transition: opacity .7s, filter .7s; opacity: 0; filter: blur(4px) brightness(2); }
+  @keyframes trail { 0%,60% { opacity: .9; transform: scaleY(1) } 100% { opacity: 0; transform: scaleY(.1); transform-origin: 50% 100% } }
 
   @keyframes waddle { 0%,100% { transform: rotate(-5deg) translateY(0) } 25% { transform: rotate(0) translateY(-8%) } 50% { transform: rotate(5deg) translateY(0) } 75% { transform: rotate(0) translateY(-8%) } }
   @keyframes breathe { 0%,100% { transform: scale(1, 1) } 50% { transform: scale(1.03, .97) } }
   @keyframes hop { 0%,100% { transform: translateY(0) scale(1,1) } 15% { transform: scale(1.1,.88) } 45% { transform: translateY(-35%) scale(.95,1.06) } 80% { transform: translateY(0) scale(1.08,.9) } }
   @keyframes dance { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-12deg) translateY(-6%) } 75% { transform: rotate(12deg) translateY(-6%) } }
   @keyframes drop { 0% { transform: translateY(-110vh) rotate(-20deg) } 70% { transform: translateY(0) scale(1.15,.8) } 85% { transform: translateY(-6%) } 100% { transform: none } }
-  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0 } }
 
-  .toast {
-    position: fixed; left: 50%; top: 22vh; transform: translate(-50%, -20px) scale(.9); opacity: 0; z-index: 100001;
-    display: flex; align-items: center; gap: 1.4vw; padding: 1.2vw 2.6vw 1.2vw 1.4vw; border-radius: 2vw;
-    background: linear-gradient(180deg, #2b1030ee, #4a1515ee); border: 3px solid var(--c); box-shadow: 0 20px 80px #000a, 0 0 60px color-mix(in srgb, var(--c) 60%, transparent);
-    transition: opacity .35s, transform .35s;
+  /* ---------- Hiệu ứng ---------- */
+  .fx { position: absolute; pointer-events: none; z-index: 60000; transform: translate(-50%, -50%); }
+  .burst { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(#fff6c2, #ff9a1f 60%, transparent 70%); pointer-events: none; animation: burst .9s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0 } }
+  .ring { width: calc(var(--h) * 2.4); height: calc(var(--h) * .7); border-radius: 50%; border: 3px solid #ffd36b; box-shadow: 0 0 20px #ff8a1f, inset 0 0 20px #ff8a1f88; animation: ring .9s ease-out forwards; }
+  @keyframes ring { from { transform: translate(-50%,-50%) scale(.1); opacity: 1 } to { transform: translate(-50%,-50%) scale(1.4); opacity: 0 } }
+  .spot { position: absolute; top: 0; width: calc(var(--h) * 2.6); transform: translateX(-50%); pointer-events: none; z-index: 1;
+    background: linear-gradient(180deg, #fff3d000, #fff3d022 60%, #fff3d04d); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+    filter: blur(6px); mix-blend-mode: screen; animation: spot 2.8s ease-in-out forwards; }
+  @keyframes spot { 0% { opacity: 0 } 15%,70% { opacity: 1 } 100% { opacity: 0 } }
+
+  /* ---------- Thông báo người mới ---------- */
+  .arrival { position: fixed; inset: 0; z-index: 100001; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; padding-top: 22vh;
+    background: radial-gradient(55% 30% at 50% 32%, #0009, transparent 70%); opacity: 0; transition: opacity .35s; }
+  .arrival.show { opacity: 1; }
+  .arrival .card {
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 1.6vw; padding: 1.1vw 3vw 1.1vw 1.4vw; border-radius: 2vw;
+    background: linear-gradient(160deg, #2b1030f2, #4a1515f2); border: 2px solid var(--c);
+    box-shadow: 0 24px 90px #000c, 0 0 80px color-mix(in srgb, var(--c) 55%, transparent);
+    transform: translateY(-40px) scale(.7); transition: transform .55s cubic-bezier(.3,1.5,.5,1);
   }
-  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  .toast img { height: clamp(60px, 7vw, 140px); }
-  .toast small { display: block; font-size: clamp(12px, 1.2vw, 22px); font-weight: 800; color: #ffd9b3; }
-  .toast strong { display: block; font-size: clamp(24px, 3.4vw, 64px); font-weight: 900; line-height: 1.1; max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .toast .pill { display: inline-block; margin-top: .4vw; padding: .2vw .9vw; border-radius: 999px; background: var(--c); font-weight: 900; font-size: clamp(11px, 1vw, 18px); }
+  .arrival.show .card { transform: none; }
+  .arrival .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff30 50%, transparent 65%); transform: translateX(-100%); }
+  .arrival.show .card::after { animation: shine 1.2s .35s ease-out; }
+  @keyframes shine { to { transform: translateX(100%) } }
+  .arrival .ava { position: relative; flex: none; width: clamp(70px, 8vw, 160px); height: clamp(70px, 8vw, 160px); display: grid; place-items: center; }
+  .arrival .ava::before { content: ""; position: absolute; inset: -30%; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 70%, #fff) 0 8deg, transparent 8deg 24deg);
+    -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); animation: rays 10s linear infinite; opacity: .55; }
+  @keyframes rays { to { transform: rotate(360deg) } }
+  .arrival img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px #0009); }
+  .arrival.show img { animation: hop .7s .2s ease-out 2; }
+  .arrival small { display: block; font-size: clamp(11px, 1.05vw, 20px); font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .arrival strong { display: block; font-size: clamp(26px, 3.6vw, 68px); font-weight: 900; line-height: 1.12; max-width: 55vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .05em; }
+  .arrival strong span { display: inline-block; white-space: pre; animation: rise .5s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes rise { from { transform: translateY(70%) scale(.6); opacity: 0 } }
+  .pill { display: inline-block; margin-top: .3vw; padding: .2vw .9vw; border-radius: 999px; background: var(--c); font-weight: 900; font-size: clamp(11px, 1vw, 18px); border: 1px solid #ffffff80; }
+
+  /* Mốc số người */
+  .milestone { position: fixed; left: 50%; top: 40vh; z-index: 100002; pointer-events: none; text-align: center; white-space: nowrap;
+    font-weight: 900; font-size: clamp(30px, 5.5vw, 110px); line-height: 1; transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, #fff, #ffd36b 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 0 #7a1200) drop-shadow(0 10px 40px #ff6a1a); animation: mile 3.6s cubic-bezier(.3,1.4,.5,1) forwards; }
+  .milestone small { display: block; font-size: .32em; letter-spacing: .25em; margin-top: .3em; }
+  @keyframes mile { 0% { transform: translate(-50%,-50%) scale(0) rotate(-8deg) } 15% { transform: translate(-50%,-50%) scale(1.1) rotate(2deg) } 22%,80% { transform: translate(-50%,-50%) scale(1); opacity: 1 } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0 } }
+
+  /* Sảnh trống */
+  .empty { position: fixed; left: 50%; top: 64vh; transform: translate(-50%, -50%); text-align: center; z-index: 10; transition: opacity .6s; }
+  .empty.gone { opacity: 0; pointer-events: none; }
+  .empty .egg { font-size: clamp(50px, 6vw, 110px); display: inline-block; animation: wobble-egg 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes wobble-egg { 0%,60%,100% { transform: rotate(0) } 70% { transform: rotate(-12deg) } 80% { transform: rotate(10deg) } 90% { transform: rotate(-5deg) } }
+  .empty p { font-size: clamp(16px, 1.8vw, 34px); font-weight: 900; margin-top: .4em; }
+  .empty span { display: block; font-size: clamp(12px, 1.1vw, 20px); color: #ffd9b3; font-weight: 600; margin-top: .3em; }
 
   .demo { position: fixed; right: 1vw; bottom: 1vh; font-size: 12px; color: #ffd27a; opacity: .7; z-index: 100002; }
-  .help { position: fixed; left: 1vw; bottom: 1vh; font-size: 12px; color: #ffffff55; z-index: 100002; transition: opacity 1s; }
+  .help { position: fixed; left: 1vw; bottom: 1vh; font-size: 12px; color: #ffffff66; z-index: 100002; transition: opacity 1s; }
 
   /* ---------- Tương tác ---------- */
   .chick.busy { z-index: 50000 !important; }
@@ -90,12 +199,12 @@
   }
   .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: .5em solid transparent; border-top-color: #fffaf0; }
   .bubble.out { animation: popout .2s ease-in forwards; }
+  body.crowd .bubble { font-size: max(16px, .95vw); }
   .dizzy { position: absolute; left: 50%; bottom: 92%; transform: translateX(-50%); font-size: calc(var(--h) * .22); animation: spin 1s linear infinite; }
   .chick.brawl .body { animation: brawl .22s ease-in-out infinite; }
   .chick.ko .body { animation: ko 1.6s ease-out forwards; }
   .chick.cheer .body { animation: hop .55s ease-out 3; }
 
-  .fx { position: absolute; pointer-events: none; z-index: 60000; transform: translate(-50%, -50%); }
   .cloud { width: calc(var(--h) * 1.6); height: calc(var(--h) * 1.1); }
   .cloud::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
     background: radial-gradient(circle at 30% 40%, #fff 0 22%, transparent 23%), radial-gradient(circle at 65% 35%, #fff 0 25%, transparent 26%),
@@ -121,33 +230,43 @@
 
   /* ---------- Trình chiếu ---------- */
   .present-btn {
-    position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); z-index: 100003;
-    font: inherit; font-weight: 900; font-size: 18px; padding: 14px 26px; border-radius: 999px; border: 0; cursor: pointer;
-    color: #2a0d00; background: linear-gradient(180deg, #ffb347, #ff7a18); box-shadow: 0 10px 40px #ff7a1877; transition: opacity .6s;
+    position: fixed; left: 50%; bottom: 11vh; transform: translateX(-50%); z-index: 100003;
+    font: inherit; font-weight: 900; font-size: 17px; padding: 13px 26px; border-radius: 999px; border: 1px solid #ffffff55; cursor: pointer;
+    color: #2a0d00; background: linear-gradient(180deg, #ffc46b, #ff7a18); box-shadow: 0 10px 40px #ff7a1877; transition: opacity .6s;
   }
   body.idle .present-btn, body.idle .help { opacity: 0; pointer-events: none; }
   body.presenting .present-btn, body.presenting .help, body.presenting .demo { display: none; }
   body.presenting, body.idle { cursor: none; }
+
+  @media (prefers-reduced-motion: reduce) { .beam, .floor, h1, .qr::before { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="embers"></canvas>
-<div class="floor"></div>
+<div class="bg">
+  <div class="beam" style="--x:18%; --tint:#ffd9a055; --d:11s; --a0:-22deg; --a1:14deg"></div>
+  <div class="beam" style="--x:50%; --tint:#ff8ab055; --d:14s; --a0:12deg; --a1:-12deg"></div>
+  <div class="beam" style="--x:82%; --tint:#c9a0ff55; --d:12s; --a0:20deg; --a1:-16deg"></div>
+  <div class="floor"></div>
+  <div class="horizon"></div>
+  <div class="vignette"></div>
+</div>
+<canvas id="sky"></canvas>
 
 <header>
   <div class="title">
-    <div class="eyebrow" id="subtitle"></div>
+    <div class="eyebrow"><span class="live">LIVE</span><span id="subtitle"></span></div>
     <h1 id="eventName"></h1>
-    <div class="count"><b id="total">0</b> người đã vào sảnh</div>
+    <div class="count"><span class="num" id="total">0</span> người đã vào sảnh</div>
   </div>
-  <div class="qr" id="qr" hidden><img id="qrImg" alt="Mã QR check in">QUÉT ĐỂ CHECK IN</div>
+  <div class="qr" id="qr" hidden><div class="code"><img id="qrImg" alt="Mã QR check in"></div><div class="cta"><span>👆</span> QUÉT ĐỂ CHECK IN</div></div>
 </header>
 
 <div id="stage"></div>
-<div class="legend" id="legend"></div>
-<div class="toast" id="toast"><img id="toastImg" alt=""><div><small>🔥 Vừa vào sảnh</small><strong id="toastName"></strong><span class="pill" id="toastPill"></span></div></div>
+<div class="empty" id="empty"><div class="egg">🥚</div><p>Sảnh đang chờ người đầu tiên…</p><span>Quét mã QR ở góc phải để gà của bạn chạy vào sảnh</span></div>
+<div class="dock" id="dock"></div>
+<div class="arrival" id="arrival"><div class="card"><div class="ava"><img id="arrImg" alt=""></div><div><small>🔥 Vừa đáp xuống sảnh</small><strong id="arrName"></strong><span class="pill" id="arrPill"></span></div></div></div>
 <div class="demo" id="demo" hidden>CHẾ ĐỘ DEMO</div>
-<div class="help" id="help">F / nhấp đúp: trình chiếu toàn màn hình · T: thêm gà thử · Y: cho gà tương tác ngay</div>
+<div class="help" id="help">F / nhấp đúp: trình chiếu · T: thêm gà thử · Y: cho gà tương tác · P: bắn pháo hoa</div>
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
@@ -164,43 +283,78 @@
     $("qr").hidden = false;
   }
 
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let HPX = 150;
+  const H = () => HPX;
+  function bump(el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+
   // ---------- Đếm theo vai trò ----------
   const counts = Object.fromEntries(Object.keys(ROLES).map((k) => [k, 0]));
-  function renderLegend() {
-    $("legend").innerHTML = "";
-    for (const [k, r] of Object.entries(ROLES)) {
-      const s = document.createElement("span");
-      s.style.setProperty("--c", r.color);
-      s.textContent = r.label; const b = document.createElement("b"); b.textContent = counts[k]; s.appendChild(b);
-      $("legend").appendChild(s);
-    }
-    $("total").textContent = Object.values(counts).reduce((a, b) => a + b, 0);
+  const dockNum = {};
+  for (const [k, r] of Object.entries(ROLES)) {
+    const s = document.createElement("div"); s.className = "item"; s.style.setProperty("--c", r.color);
+    s.innerHTML = `<img src="${r.img}" alt=""><span></span><b>0</b>`;
+    s.querySelector("span").textContent = r.label;
+    $("dock").appendChild(s); dockNum[k] = s.querySelector("b");
   }
-  renderLegend();
+  let shownTotal = 0, totalAnim = 0;
+  function renderCounts(changed) {
+    for (const k in counts) dockNum[k].textContent = counts[k];
+    if (changed && dockNum[changed]) bump(dockNum[changed]);
+    const target = Object.values(counts).reduce((a, b) => a + b, 0);
+    if (target === shownTotal) return;
+    if (target > shownTotal) bump($("total"));
+    cancelAnimationFrame(totalAnim);
+    const from = shownTotal, t0 = performance.now();
+    (function step(now) {                                        // số đếm chạy lên dần
+      const p = Math.min(1, (now - t0) / 600);
+      shownTotal = Math.round(from + (target - from) * (1 - (1 - p) ** 3));
+      $("total").textContent = shownTotal;
+      if (p < 1) totalAnim = requestAnimationFrame(step);
+    })(t0);
+  }
 
   // ---------- Gà ----------
   const chicks = [];
   const seen = new Set();
   const loadedAt = Date.now();
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const H = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h")) || 150;
 
   function bounds() {
     const W = innerWidth, Hh = innerHeight;
-    return { x0: W * 0.07, x1: W * 0.93, y0: Hh * 0.46, y1: Hh * 0.88 };
+    const crowd = chicks.length >= CROWD;                       // đông thì nới sàn lên cao hơn
+    return { x0: W * 0.05, x1: W * 0.95, y0: Hh * (crowd ? 0.44 : 0.5), y1: Hh * 0.87 };
   }
+  // Càng đông gà càng nhỏ: 14 con trở xuống giữ cỡ to, 100 con còn ~37%, tối thiểu 28%
+  const CROWD = 30;
+  let measureQ = 0;
   function resize() {
     const n = Math.max(1, chicks.length);
-    const f = Math.max(0.38, Math.min(1, Math.sqrt(14 / n)));
-    document.documentElement.style.setProperty("--h", Math.round(innerHeight * 0.2 * f) + "px");
+    const f = Math.max(0.28, Math.min(1, Math.sqrt(14 / n)));
+    HPX = Math.round(innerHeight * 0.19 * f);
+    document.documentElement.style.setProperty("--h", HPX + "px");
+    $("empty").classList.toggle("gone", chicks.length > 0);
+    document.body.classList.toggle("crowd", chicks.length >= CROWD);
+    // Đo lại kích thước một lần sau khi đổi cỡ, không đo mỗi khung hình
+    cancelAnimationFrame(measureQ);
+    measureQ = requestAnimationFrame(() => { for (const c of chicks) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; } chicks.forEach(place); });
   }
+
+  // Luân phiên hiện tên khi đông
+  function rotateNames() {
+    if (chicks.length < CROWD) return;
+    const k = Math.max(10, Math.round(chicks.length * 0.15));
+    const pool = chicks.filter((c) => !c.el.classList.contains("fresh"));
+    for (const c of chicks) c.el.classList.remove("named");
+    for (let i = 0; i < k && pool.length; i++) pool.splice(Math.floor(Math.random() * pool.length), 1)[0].el.classList.add("named");
+  }
+  setInterval(rotateNames, 5000);
 
   function spawn(item, { fanfare = false, local = false } = {}) {
     const role = ROLES[item.role] ? item.role : "khach";
     const r = ROLES[role];
-    if (!local) { counts[role]++; renderLegend(); }
+    if (!local) { counts[role]++; renderCounts(role); }
 
     const el = document.createElement("div");
     el.className = "chick idle";
@@ -217,8 +371,17 @@
 
     if (fanfare) {
       c.busy = true; el.classList.add("arrive");
-      setTimeout(() => { el.classList.remove("arrive"); sparks(c.x, c.y - H() * 0.3); setAction(c, "dance", 2000); c.busy = false; }, 1000);
-      queueToast(item.name, r);
+      if (arrQ.length < 3) { const sp = fx("spot", c.x, 0, "", 2800); sp.style.height = c.y + "px"; sp.style.transform = "translateX(-50%)"; }
+      setTimeout(() => {
+        el.classList.remove("arrive");
+        fx("ring", c.x, c.y - 4, "", 950);
+        sparks(c.x, c.y - H() * 0.3);
+        sky.burst(c.x, c.y - H() * 0.4, [r.color, "#ffd36b", "#fff1c1"], 40, 0.6);
+        setAction(c, "dance", 2000); c.busy = false;
+      }, 1000);
+      queueArrival(item.name, r);
+      el.classList.add("fresh"); setTimeout(() => el.classList.remove("fresh"), 20000);
+      if (!local) milestone();
     }
   }
 
@@ -226,7 +389,7 @@
     const b = bounds();
     const depth = Math.max(0, Math.min(1, (c.y - b.y0) / (b.y1 - b.y0)));   // 0 = xa, 1 = gần
     const s = 0.72 + depth * 0.4;
-    const w = c.el.offsetWidth || 100, h = c.el.offsetHeight || 100;
+    const w = c.w || HPX * 0.9, h = c.h || HPX;
     c.el.style.transform = `translate(${c.x - w / 2}px, ${c.y - h}px) scale(${s})`;
     c.el.style.transformOrigin = "50% 100%";
     c.el.style.zIndex = Math.round(c.y);
@@ -434,29 +597,51 @@
   })();
 
   // ---------- Thông báo người mới ----------
-  const toastQ = []; let toasting = false;
-  function queueToast(name, r) { toastQ.push({ name, r }); if (!toasting) nextToast(); }
-  function nextToast() {
-    const t = toastQ.shift(); if (!t) { toasting = false; return; }
-    toasting = true;
-    $("toast").style.setProperty("--c", t.r.color);
-    $("toastImg").src = t.r.img; $("toastName").textContent = t.name;
-    $("toastPill").textContent = t.r.label; $("toastPill").style.setProperty("--c", t.r.color);
-    $("toast").classList.add("show");
-    const ms = toastQ.length > 3 ? 1600 : 3000;               // đông người thì hiện nhanh hơn
-    setTimeout(() => { $("toast").classList.remove("show"); setTimeout(nextToast, 400); }, ms);
+  const arrQ = []; let arriving = false;
+  function queueArrival(name, r) { arrQ.push({ name, r }); if (!arriving) nextArrival(); }
+  function nextArrival() {
+    const t = arrQ.shift(); if (!t) { arriving = false; return; }
+    arriving = true;
+    const box = $("arrival");
+    box.style.setProperty("--c", t.r.color);
+    $("arrImg").src = t.r.img;
+    $("arrName").replaceChildren(...[...t.name].map((ch, i) => {       // chữ nảy lên từng ký tự
+      const s = document.createElement("span"); s.textContent = ch; s.style.animationDelay = 0.25 + i * 0.035 + "s"; return s;
+    }));
+    $("arrPill").textContent = t.r.label;
+    box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
+    const ms = arrQ.length > 3 ? 1700 : 3200;                    // đông người thì hiện nhanh hơn
+    setTimeout(() => { box.classList.remove("show"); setTimeout(nextArrival, 450); }, ms);
+  }
+
+  // ---------- Mốc số người: pháo hoa ----------
+  let lastMile = 0;
+  function milestone() {
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const hit = [10, 20, 30, 50, 75, 100].includes(total) || (total > 100 && total % 50 === 0);
+    if (!hit || total <= lastMile) return;
+    lastMile = total;
+    celebrate(total);
+  }
+  function celebrate(n) {
+    if (arriving) return setTimeout(() => celebrate(n), 400);   // chờ thẻ người mới tắt rồi mới bắn
+    const m = document.createElement("div"); m.className = "milestone";
+    m.innerHTML = `✦ ${n} NGƯỜI ✦<small>ĐÃ CÓ MẶT TẠI SẢNH</small>`;
+    document.body.appendChild(m); setTimeout(() => m.remove(), 3700);
+    for (let i = 0; i < 7; i++) setTimeout(() => sky.firework(), i * 280);
   }
 
   // ---------- Nhận dữ liệu real-time ----------
-  // Admin xoá thì gà mờ dần rồi biến mất
+  // Admin xoá thì gà tan thành khói
   function despawn(id) {
     const i = chicks.findIndex((c) => c.id === id);
     if (i < 0) return;
     const [c] = chicks.splice(i, 1);
     seen.delete(id);
-    if (counts[c.role] > 0) { counts[c.role]--; renderLegend(); }
-    c.el.style.transition = "opacity .6s"; c.el.style.opacity = 0;
-    setTimeout(() => c.el.remove(), 650);
+    if (counts[c.role] > 0) { counts[c.role]--; renderCounts(); }
+    fx("comic", c.x, c.y - H() * 0.5, "💨", 700);
+    c.el.classList.add("leave");
+    setTimeout(() => c.el.remove(), 750);
     resize(); chicks.forEach(place);
   }
 
@@ -467,19 +652,17 @@
     const role = ROLES[item.role] ? item.role : "khach";
     if (role !== c.role) {
       if (counts[c.role] > 0) counts[c.role]--;
-      counts[role]++; renderLegend();
+      counts[role]++; renderCounts(role);
       c.role = role;
       c.el.style.setProperty("--c", ROLES[role].color);
-      c.el.querySelector(".body img").src = ROLES[role].img;
+      const img = c.el.querySelector(".body img");
+      img.onload = () => { c.w = c.el.offsetWidth; place(c); };
+      img.src = ROLES[role].img;
+      sparks(c.x, c.y - H() * 0.4, 10); setAction(c, "hop", 1400);
     }
     if (item.name && item.name !== c.name) { c.name = item.name; c.el.querySelector(".tag").textContent = item.name; }
   }
 
-  onCheckin((item) => {
-    if (!item || !item.name || seen.has(item.id)) return;
-    seen.add(item.id);
-    spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
-  }, despawn, restyle);
 
   // ---------- Trình chiếu & phím tắt ----------
   let wakeLock = null;
@@ -504,10 +687,8 @@
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "f") toggleFullscreen();
-    if (k === "t") {
-      const keys = Object.keys(ROLES);
-      spawn({ name: pick(names), role: pick(keys) }, { fanfare: true, local: true });
-    }
+    if (k === "t") spawn({ name: pick(names), role: pick(Object.keys(ROLES)) }, { fanfare: true, local: true });
+    if (k === "p") celebrate(chicks.length);
     if (k === "y") startInteraction();
     if (k === "1") startInteraction("chat");
     if (k === "2") startInteraction("fight");
@@ -523,21 +704,82 @@
   }
   addEventListener("mousemove", wake); wake();
 
-  // ---------- Tàn lửa bay ----------
-  const cv = $("embers"), ctx = cv.getContext("2d"); let embers = [];
-  function fit() { cv.width = innerWidth; cv.height = innerHeight; }
-  fit(); addEventListener("resize", fit);
-  for (let i = 0; i < 70; i++) embers.push({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(1, 3.2), v: rand(15, 50), w: rand(0, 6.28), a: rand(.3, .9) });
-  (function draw() {
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    for (const p of embers) {
-      p.y -= p.v / 60; p.w += 0.02; p.x += Math.sin(p.w) * 0.4;
-      if (p.y < -10) { p.y = cv.height + 10; p.x = rand(0, cv.width); }
-      ctx.beginPath(); ctx.fillStyle = `rgba(255,${Math.round(140 + p.r * 30)},60,${p.a * (p.y / cv.height)})`;
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  // ---------- Bầu trời: tàn lửa, đốm sáng, pháo hoa (1 canvas) ----------
+  const sky = (() => {
+    const cv = $("sky"), ctx = cv.getContext("2d");
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    let W = 0, Hh = 0;
+    function fit() { W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; cv.style.width = W + "px"; cv.style.height = Hh + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    fit(); addEventListener("resize", fit);
+
+    // Vẽ sẵn chấm sáng mờ cho từng màu, rồi chỉ việc dán: nhẹ máy hơn shadowBlur
+    const sprites = new Map();
+    function sprite(color) {
+      if (sprites.has(color)) return sprites.get(color);
+      const s = document.createElement("canvas"); s.width = s.height = 64;
+      const g = s.getContext("2d"), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grd.addColorStop(0, "#ffffff"); grd.addColorStop(0.18, color); grd.addColorStop(1, "transparent");
+      g.fillStyle = grd; g.fillRect(0, 0, 64, 64); sprites.set(color, s); return s;
     }
-    requestAnimationFrame(draw);
+
+    const embers = Array.from({ length: 70 }, () => ({ x: rand(0, W), y: rand(0, Hh), r: rand(4, 11), v: rand(15, 50), w: rand(0, 6.28), a: rand(.3, .9) }));
+    const bokeh = Array.from({ length: 12 }, () => ({ x: rand(0, W), y: rand(0, Hh * 0.5), r: rand(40, 130), v: rand(-6, 6), a: rand(.04, .1), c: pick(["#ffb347", "#ff6a8a", "#c9a0ff", "#ffd36b"]) }));
+    const parts = [], rockets = [];
+    const PAL = ["#ffd36b", "#ff8a1f", "#ff5b3a", "#fff1c1", "#ff6a8a", "#c9a0ff"];
+
+    function burst(x, y, colors = PAL, n = 90, power = 1) {
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2), sp = rand(1, 5.5) * power * (Hh / 900);
+        parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: rand(.010, .018), c: pick(colors), r: rand(8, 16) });
+      }
+    }
+    function firework() {
+      const x = rand(W * 0.15, W * 0.85), ty = rand(Hh * 0.12, Hh * 0.4);
+      rockets.push({ x, y: Hh * 0.95, ty, vy: -(Hh * 0.95 - ty) / 45, c: pick(PAL) });
+    }
+
+    let lastT = performance.now();
+    (function draw(now) {
+      const k = Math.min(3, (now - lastT) / 16.7); lastT = now;   // bù cho máy chậm
+      ctx.clearRect(0, 0, W, Hh);
+      ctx.globalCompositeOperation = "lighter";
+      for (const b of bokeh) {
+        b.x += b.v * 0.016 * k; if (b.x < -b.r) b.x = W + b.r; if (b.x > W + b.r) b.x = -b.r;
+        ctx.globalAlpha = b.a; ctx.drawImage(sprite(b.c), b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+      }
+      const ember = sprite("#ff8a1f");
+      for (const p of embers) {
+        p.y -= p.v / 60 * k; p.w += 0.02 * k; p.x += Math.sin(p.w) * 0.4 * k;
+        if (p.y < -10) { p.y = Hh + 10; p.x = rand(0, W); }
+        ctx.globalAlpha = p.a * (p.y / Hh); ctx.drawImage(ember, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; r.y += r.vy * k;
+        ctx.globalAlpha = 1; ctx.drawImage(sprite(r.c), r.x - 10, r.y - 10, 20, 20);
+        if (Math.random() < 0.8) parts.push({ x: r.x, y: r.y + 6, vx: rand(-.3, .3), vy: rand(.5, 1.5), life: .6, decay: .04, c: r.c, r: 7 });
+        if (r.y <= r.ty) { rockets.splice(i, 1); burst(r.x, r.y, [r.c, pick(PAL), "#fff1c1"], 110, 1.1); }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.vx *= 0.985 ** k; p.vy = p.vy * 0.985 ** k + 0.045 * k; p.x += p.vx * k; p.y += p.vy * k; p.life -= p.decay * k;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.drawImage(sprite(p.c), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      requestAnimationFrame(draw);
+    })(lastT);
+
+    // Thỉnh thoảng bắn một quả pháo hoa cho sảnh có không khí
+    (function ambient() { if (!document.hidden) firework(); setTimeout(ambient, rand(18000, 35000)); })();
+    return { burst, firework };
   })();
+
+  // Bắt đầu nhận dữ liệu sau khi mọi thứ đã sẵn sàng
+  onCheckin((item) => {
+    if (!item || !item.name || seen.has(item.id)) return;
+    seen.add(item.id);
+    spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
+  }, despawn, restyle);
 </script>
 </body>
 </html>
