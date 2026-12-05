@@ -1,0 +1,76 @@
+# Web check in · Gala Tổng Kết Nhà Phoenix
+
+| Trang | Đường dẫn | Dùng cho |
+|---|---|---|
+| Check in | `ten-mien.vercel.app/` (hoặc `/checkin`) | Khách mở trên điện thoại (quét QR) |
+| Sảnh chờ | `ten-mien.vercel.app/lobby` (hoặc `/sanh`) | Chiếu lên màn LED / máy chiếu |
+
+Cấu trúc thư mục:
+
+```
+index.html           trang check in
+lobby.html           trang sảnh chờ real-time
+config.js            ← chỗ DUY NHẤT cần sửa: Firebase, tên chương trình, vai trò
+db.js                kết nối Firebase (không cần đụng)
+assets/*.png         5 hình gà (thay hình xịn thì giữ nguyên tên file)
+vercel.json          cấu hình Vercel
+database.rules.json  luật bảo mật cho Firebase (dán ở bước 1)
+```
+
+---
+
+## Bước 1 · Tạo Firebase (khoảng 5 phút, miễn phí)
+
+1. Vào https://console.firebase.google.com → **Add project / Tạo dự án** → đặt tên (vd `phoenix-gala`) → có thể tắt Google Analytics → Create.
+2. Menu trái **Build → Realtime Database → Create database**
+   - Location: **Singapore (asia-southeast1)** cho nhanh.
+   - Chọn **Start in locked mode** → Enable.
+3. Trong Realtime Database, mở tab **Rules**, xoá hết, dán nội dung file `database.rules.json` → **Publish**.
+4. Bấm ⚙️ **Project settings** → kéo xuống **Your apps** → bấm biểu tượng **`</>`** (Web) → đặt tên app → Register.
+5. Firebase hiện đoạn `const firebaseConfig = { ... }`. Copy các giá trị dán vào `config.js`.
+   - Phải có dòng **`databaseURL`**. Nếu thiếu, lấy link ở đầu trang Realtime Database
+     (dạng `https://phoenix-gala-default-rtdb.asia-southeast1.firebasedatabase.app`).
+
+> Chưa điền Firebase thì web chạy **chế độ demo**: chỉ đồng bộ giữa các tab trên cùng một trình duyệt, đủ để thử giao diện.
+
+## Bước 2 · Deploy lên Vercel
+
+**Cách A: qua GitHub (không cần cài gì)**
+1. Tạo repo mới trên https://github.com/new (để Private cũng được).
+2. Bấm **uploading an existing file**, kéo **toàn bộ nội dung thư mục** (không phải thư mục cha) vào → Commit.
+3. Vào https://vercel.com/new → đăng nhập bằng GitHub → **Import** repo vừa tạo.
+4. Framework Preset: **Other**, để trống Build Command → **Deploy**.
+5. Muốn link đẹp: Project → Settings → Domains → đổi thành vd `phoenix-gala.vercel.app`.
+
+Mỗi lần sửa file trên GitHub, Vercel tự deploy lại.
+
+**Cách B: dùng dòng lệnh**
+```bash
+npm i -g vercel
+cd phoenix-checkin
+vercel --prod
+```
+
+## Bước 3 · Thử trước ngày gala
+
+- Mở `/lobby` trên laptop, mở `/` trên điện thoại → check in → gà rơi xuống sảnh kèm thông báo tên.
+- Ở trang sảnh chờ:
+  - **Nút "Bắt đầu trình chiếu"**, phím **F** hoặc **nhấp đúp**: bật/tắt toàn màn hình. Khi trình chiếu, mọi nút và chữ hướng dẫn được ẩn, chuột ẩn, máy được giữ không tắt màn hình. Bấm **Esc** để thoát.
+  - **T**: thả thêm gà thử (chỉ hiện trên máy đó, không lưu) để xem màn hình đông người trông thế nào.
+  - **Y**: cho một cặp gà tương tác ngay. **1** trò chuyện · **2** đấm nhau · **3** đập tay · **4** thi nhảy (dùng khi MC muốn "câu" khán giả).
+  - Gà tự tương tác mỗi vài giây: gặp nhau giữa sảnh rồi trò chuyện bằng bong bóng thoại, đấm nhau (đám mây bụi, lông bay, một con bị choáng 💫), đập tay hoặc thi nhảy. Sảnh càng đông thì càng nhiều cặp tương tác cùng lúc (tối đa 4).
+  - Câu thoại nằm trong `lobby.html`, tìm `const CHATS`, `TAUNTS`, `AFTER_FIGHT`, `SOLO` để sửa hoặc thêm câu.
+- Mã QR ở góc sảnh tự trỏ về trang check in của tên miền đang dùng. Tắt bằng `showQR: false` trong `config.js`.
+
+## Bước 4 · Xoá dữ liệu thử trước khi mở cửa
+
+Firebase Console → Realtime Database → tab **Data** → di chuột vào nút `checkins` → bấm **⋮ → Delete**.
+Rồi **tải lại** trang sảnh chờ.
+
+## Ghi chú
+
+- Mỗi điện thoại nhớ người đã check in; bấm "Check in cho người khác" để check in tiếp trên cùng máy (dùng cho bàn lễ tân).
+- Sảnh chờ tự thu nhỏ gà khi đông người. Ai check in trước lúc mở trang sảnh thì xuất hiện luôn, không có thông báo; ai check in sau thì rơi xuống kèm pháo lửa.
+- Đổi tên chương trình, dòng phụ, màu, tên vai trò: sửa trong `config.js`.
+- Muốn xem/xuất danh sách: Firebase → Realtime Database → Data → **⋮ → Export JSON**.
+- Gói miễn phí của Firebase chịu được khoảng 100 kết nối cùng lúc. Chỉ có màn sảnh chờ giữ kết nối lâu, điện thoại gửi xong là thôi, nên vài trăm khách vẫn ổn.

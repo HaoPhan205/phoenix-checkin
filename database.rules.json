@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "checkins": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['name', 'role', 'ts']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('role').isString() && newData.child('ts').isNumber()"
+      }
+    }
+  }
+}

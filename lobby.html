@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sảnh chờ · Nhà Phoenix</title>
+<link rel="icon" href="assets/mentor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --h: 160px; --accent: #ff8a1f; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: #fff7ec;
+    background:
+      radial-gradient(80% 45% at 50% 100%, #ff7a1a66, transparent 70%),
+      radial-gradient(50% 35% at 50% 62%, #ffb35722, transparent 70%),
+      linear-gradient(180deg, #140a26 0%, #2a0f2c 45%, #4d1616 100%);
+  }
+  body.hide-cursor { cursor: none; }
+  #embers { position: fixed; inset: 0; pointer-events: none; }
+  .floor {
+    position: fixed; left: -10%; right: -10%; bottom: -30%; height: 75%;
+    background: radial-gradient(60% 50% at 50% 30%, #ffffff14, transparent 70%);
+    transform: perspective(600px) rotateX(55deg); border-top: 2px solid #ffb34733; pointer-events: none;
+  }
+
+  header { position: fixed; top: 3.5vh; left: 4vw; right: 4vw; display: flex; justify-content: space-between; align-items: flex-start; z-index: 100000; pointer-events: none; }
+  .title .eyebrow { font-size: clamp(12px, 1.3vw, 22px); letter-spacing: .25em; font-weight: 900; color: var(--accent); text-transform: uppercase; }
+  .title h1 { font-size: clamp(28px, 4.2vw, 76px); font-weight: 900; line-height: 1.05; text-shadow: 0 4px 30px #ff6a1a88; }
+  .count { margin-top: 1vh; font-size: clamp(14px, 1.5vw, 26px); font-weight: 800; color: #ffd9b3; }
+  .count b { color: #fff; font-size: 1.4em; }
+  .qr { background: #fff; padding: .8vw; border-radius: 1vw; text-align: center; color: #2a0d00; font-weight: 900; font-size: clamp(10px, .9vw, 16px); box-shadow: 0 10px 40px #0008; }
+  .qr img { width: clamp(90px, 9vw, 180px); height: auto; display: block; margin-bottom: .4vw; }
+
+  .legend { position: fixed; bottom: 2.5vh; left: 0; right: 0; display: flex; justify-content: center; gap: 1vw; z-index: 100000; flex-wrap: wrap; }
+  .legend span { padding: .45vw 1.1vw; border-radius: 999px; font-weight: 900; font-size: clamp(11px, 1vw, 18px); background: color-mix(in srgb, var(--c) 75%, #000); border: 2px solid #ffffff30; }
+  .legend b { margin-left: .4em; opacity: .9; }
+
+  #stage { position: fixed; inset: 0; }
+  .chick { position: absolute; left: 0; top: 0; will-change: transform; }
+  .chick .wrap { position: relative; transform-origin: 50% 100%; }
+  .chick .body { height: var(--h); transform-origin: 50% 100%; }
+  .chick img { height: 100%; width: auto; display: block; filter: drop-shadow(0 6px 6px #0007); }
+  .chick.flip img { transform: scaleX(-1); }
+  .chick .shadow { position: absolute; left: 15%; right: 15%; bottom: -4%; height: 10%; border-radius: 50%; background: #0007; filter: blur(4px); z-index: -1; }
+  .chick .tag {
+    position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); white-space: nowrap;
+    font-weight: 900; font-size: calc(var(--h) * .13 + 4px); padding: .18em .7em; border-radius: 999px;
+    background: var(--c); color: #fff; border: 2px solid #ffffffcc; box-shadow: 0 4px 12px #0006;
+    max-width: calc(var(--h) * 2.4); overflow: hidden; text-overflow: ellipsis;
+  }
+  .chick.walking .body { animation: waddle .42s ease-in-out infinite; }
+  .chick.idle .body { animation: breathe 2.2s ease-in-out infinite; }
+  .chick.hop .body { animation: hop .7s ease-out 2; }
+  .chick.dance .body { animation: dance .5s ease-in-out 4; }
+  .chick.arrive .wrap { animation: drop 1s cubic-bezier(.3,.7,.4,1) both; }
+  .burst { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(#fff6c2, #ff9a1f 60%, transparent 70%); pointer-events: none; animation: burst .9s ease-out forwards; }
+
+  @keyframes waddle { 0%,100% { transform: rotate(-5deg) translateY(0) } 25% { transform: rotate(0) translateY(-8%) } 50% { transform: rotate(5deg) translateY(0) } 75% { transform: rotate(0) translateY(-8%) } }
+  @keyframes breathe { 0%,100% { transform: scale(1, 1) } 50% { transform: scale(1.03, .97) } }
+  @keyframes hop { 0%,100% { transform: translateY(0) scale(1,1) } 15% { transform: scale(1.1,.88) } 45% { transform: translateY(-35%) scale(.95,1.06) } 80% { transform: translateY(0) scale(1.08,.9) } }
+  @keyframes dance { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-12deg) translateY(-6%) } 75% { transform: rotate(12deg) translateY(-6%) } }
+  @keyframes drop { 0% { transform: translateY(-110vh) rotate(-20deg) } 70% { transform: translateY(0) scale(1.15,.8) } 85% { transform: translateY(-6%) } 100% { transform: none } }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0 } }
+
+  .toast {
+    position: fixed; left: 50%; top: 22vh; transform: translate(-50%, -20px) scale(.9); opacity: 0; z-index: 100001;
+    display: flex; align-items: center; gap: 1.4vw; padding: 1.2vw 2.6vw 1.2vw 1.4vw; border-radius: 2vw;
+    background: linear-gradient(180deg, #2b1030ee, #4a1515ee); border: 3px solid var(--c); box-shadow: 0 20px 80px #000a, 0 0 60px color-mix(in srgb, var(--c) 60%, transparent);
+    transition: opacity .35s, transform .35s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .toast img { height: clamp(60px, 7vw, 140px); }
+  .toast small { display: block; font-size: clamp(12px, 1.2vw, 22px); font-weight: 800; color: #ffd9b3; }
+  .toast strong { display: block; font-size: clamp(24px, 3.4vw, 64px); font-weight: 900; line-height: 1.1; max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toast .pill { display: inline-block; margin-top: .4vw; padding: .2vw .9vw; border-radius: 999px; background: var(--c); font-weight: 900; font-size: clamp(11px, 1vw, 18px); }
+
+  .demo { position: fixed; right: 1vw; bottom: 1vh; font-size: 12px; color: #ffd27a; opacity: .7; z-index: 100002; }
+  .help { position: fixed; left: 1vw; bottom: 1vh; font-size: 12px; color: #ffffff55; z-index: 100002; transition: opacity 1s; }
+
+  /* ---------- Tương tác ---------- */
+  .chick.busy { z-index: 50000 !important; }
+  .bubble {
+    position: absolute; left: 50%; bottom: calc(100% + var(--h) * .22 + 16px); transform: translateX(-50%);
+    background: #fffaf0; color: #2a0d00; font-weight: 800; font-size: max(15px, calc(var(--h) * .12 + 6px));
+    padding: .45em .8em; border-radius: 1em; width: max-content; max-width: max(220px, calc(var(--h) * 2.6)); text-align: center; line-height: 1.25; box-shadow: 0 6px 18px #0007;
+    animation: pop .25s cubic-bezier(.3,1.6,.6,1) both; transform-origin: 50% 100%;
+  }
+  .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: .5em solid transparent; border-top-color: #fffaf0; }
+  .bubble.out { animation: popout .2s ease-in forwards; }
+  .dizzy { position: absolute; left: 50%; bottom: 92%; transform: translateX(-50%); font-size: calc(var(--h) * .22); animation: spin 1s linear infinite; }
+  .chick.brawl .body { animation: brawl .22s ease-in-out infinite; }
+  .chick.ko .body { animation: ko 1.6s ease-out forwards; }
+  .chick.cheer .body { animation: hop .55s ease-out 3; }
+
+  .fx { position: absolute; pointer-events: none; z-index: 60000; transform: translate(-50%, -50%); }
+  .cloud { width: calc(var(--h) * 1.6); height: calc(var(--h) * 1.1); }
+  .cloud::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 30% 40%, #fff 0 22%, transparent 23%), radial-gradient(circle at 65% 35%, #fff 0 25%, transparent 26%),
+                radial-gradient(circle at 50% 65%, #fff 0 28%, transparent 29%), radial-gradient(circle at 25% 68%, #fff 0 18%, transparent 19%),
+                radial-gradient(circle at 78% 66%, #fff 0 19%, transparent 20%);
+    opacity: .92; filter: drop-shadow(0 6px 10px #0006); animation: wobble .18s ease-in-out infinite; }
+  .cloud span { position: absolute; font-size: calc(var(--h) * .22); animation: flail .5s linear infinite; }
+  .comic { font-family: "Be Vietnam Pro", sans-serif; font-weight: 900; font-size: max(22px, calc(var(--h) * .28)); color: #ffde3b;
+    -webkit-text-stroke: 3px #7a1200; paint-order: stroke fill; animation: comic .6s cubic-bezier(.3,1.6,.6,1) forwards; white-space: nowrap; }
+  .note { font-size: max(18px, calc(var(--h) * .18)); color: #ffe08a; animation: note 1.6s ease-out forwards; }
+  .feather { font-size: max(14px, calc(var(--h) * .12)); animation: feather 1.6s ease-out forwards; }
+
+  @keyframes pop { from { transform: translateX(-50%) scale(0) } to { transform: translateX(-50%) scale(1) } }
+  @keyframes popout { to { transform: translateX(-50%) scale(0); opacity: 0 } }
+  @keyframes spin { to { transform: translateX(-50%) rotate(360deg) } }
+  @keyframes brawl { 0%,100% { transform: translateX(0) rotate(0) } 30% { transform: translateX(calc(var(--dir) * 14%)) rotate(calc(var(--dir) * 8deg)) } 60% { transform: translateX(calc(var(--dir) * -4%)) rotate(calc(var(--dir) * -5deg)) } }
+  @keyframes ko { 0% { transform: rotate(0) } 30% { transform: translateX(calc(var(--dir) * -25%)) rotate(calc(var(--dir) * -540deg)) } 60%,100% { transform: translateX(calc(var(--dir) * -30%)) rotate(calc(var(--dir) * -20deg)) translateY(4%) } }
+  @keyframes wobble { 50% { transform: scale(1.06, .95) rotate(3deg) } }
+  @keyframes flail { 0% { transform: translate(0,0) rotate(0) } 50% { transform: translate(6px,-8px) rotate(40deg) } 100% { transform: translate(0,0) rotate(0) } }
+  @keyframes comic { 0% { transform: translate(-50%,-50%) scale(0) rotate(-20deg) } 60% { transform: translate(-50%,-50%) scale(1.3) rotate(8deg) } 100% { transform: translate(-50%,-50%) scale(1) rotate(-6deg); opacity: 1 } }
+  @keyframes note { from { transform: translate(-50%, 0) } to { transform: translate(calc(-50% + var(--dx)), -120px) rotate(20deg); opacity: 0 } }
+  @keyframes feather { from { transform: translate(-50%,-50%) } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(220deg); opacity: 0 } }
+
+  /* ---------- Trình chiếu ---------- */
+  .present-btn {
+    position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); z-index: 100003;
+    font: inherit; font-weight: 900; font-size: 18px; padding: 14px 26px; border-radius: 999px; border: 0; cursor: pointer;
+    color: #2a0d00; background: linear-gradient(180deg, #ffb347, #ff7a18); box-shadow: 0 10px 40px #ff7a1877; transition: opacity .6s;
+  }
+  body.idle .present-btn, body.idle .help { opacity: 0; pointer-events: none; }
+  body.presenting .present-btn, body.presenting .help, body.presenting .demo { display: none; }
+  body.presenting, body.idle { cursor: none; }
+</style>
+</head>
+<body>
+<canvas id="embers"></canvas>
+<div class="floor"></div>
+
+<header>
+  <div class="title">
+    <div class="eyebrow" id="subtitle"></div>
+    <h1 id="eventName"></h1>
+    <div class="count"><b id="total">0</b> người đã vào sảnh</div>
+  </div>
+  <div class="qr" id="qr" hidden><img id="qrImg" alt="Mã QR check in">QUÉT ĐỂ CHECK IN</div>
+</header>
+
+<div id="stage"></div>
+<div class="legend" id="legend"></div>
+<div class="toast" id="toast"><img id="toastImg" alt=""><div><small>🔥 Vừa vào sảnh</small><strong id="toastName"></strong><span class="pill" id="toastPill"></span></div></div>
+<div class="demo" id="demo" hidden>CHẾ ĐỘ DEMO</div>
+<div class="help" id="help">F / nhấp đúp: trình chiếu toàn màn hình · T: thêm gà thử · Y: cho gà tương tác ngay</div>
+<button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
+
+<script type="module">
+  import { ROLES, EVENT } from "./config.js";
+  import { onCheckin, DEMO } from "./db.js";
+
+  const $ = (id) => document.getElementById(id);
+  $("eventName").textContent = EVENT.name;
+  $("subtitle").textContent = EVENT.subtitle;
+  $("demo").hidden = !DEMO;
+  if (EVENT.showQR) {
+    const url = location.origin.startsWith("http") ? location.origin + "/" : location.href.replace(/lobby(\.html)?.*$/, "");
+    $("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data=" + encodeURIComponent(url);
+    $("qr").hidden = false;
+  }
+
+  // ---------- Đếm theo vai trò ----------
+  const counts = Object.fromEntries(Object.keys(ROLES).map((k) => [k, 0]));
+  function renderLegend() {
+    $("legend").innerHTML = "";
+    for (const [k, r] of Object.entries(ROLES)) {
+      const s = document.createElement("span");
+      s.style.setProperty("--c", r.color);
+      s.textContent = r.label; const b = document.createElement("b"); b.textContent = counts[k]; s.appendChild(b);
+      $("legend").appendChild(s);
+    }
+    $("total").textContent = Object.values(counts).reduce((a, b) => a + b, 0);
+  }
+  renderLegend();
+
+  // ---------- Gà ----------
+  const chicks = [];
+  const seen = new Set();
+  const loadedAt = Date.now();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const H = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--h")) || 150;
+
+  function bounds() {
+    const W = innerWidth, Hh = innerHeight;
+    return { x0: W * 0.07, x1: W * 0.93, y0: Hh * 0.46, y1: Hh * 0.88 };
+  }
+  function resize() {
+    const n = Math.max(1, chicks.length);
+    const f = Math.max(0.38, Math.min(1, Math.sqrt(14 / n)));
+    document.documentElement.style.setProperty("--h", Math.round(innerHeight * 0.2 * f) + "px");
+  }
+
+  function spawn(item, { fanfare = false, local = false } = {}) {
+    const role = ROLES[item.role] ? item.role : "khach";
+    const r = ROLES[role];
+    if (!local) { counts[role]++; renderLegend(); }
+
+    const el = document.createElement("div");
+    el.className = "chick idle";
+    el.style.setProperty("--c", r.color);
+    el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${r.img}" alt=""></div><div class="shadow"></div></div>`;
+    el.querySelector(".tag").textContent = item.name;
+    $("stage").appendChild(el);
+
+    const b = bounds();
+    const c = { el, role, name: item.name, x: rand(b.x0, b.x1), y: rand(b.y0, b.y1), tx: 0, ty: 0,
+                state: "idle", until: performance.now() + rand(500, 2500), speed: rand(0.7, 1.2), busy: false, onArrive: null };
+    face(c, Math.random() < 0.5);
+    chicks.push(c); resize(); place(c);
+
+    if (fanfare) {
+      c.busy = true; el.classList.add("arrive");
+      setTimeout(() => { el.classList.remove("arrive"); sparks(c.x, c.y - H() * 0.3); setAction(c, "dance", 2000); c.busy = false; }, 1000);
+      queueToast(item.name, r);
+    }
+  }
+
+  function place(c) {
+    const b = bounds();
+    const depth = Math.max(0, Math.min(1, (c.y - b.y0) / (b.y1 - b.y0)));   // 0 = xa, 1 = gần
+    const s = 0.72 + depth * 0.4;
+    const w = c.el.offsetWidth || 100, h = c.el.offsetHeight || 100;
+    c.el.style.transform = `translate(${c.x - w / 2}px, ${c.y - h}px) scale(${s})`;
+    c.el.style.transformOrigin = "50% 100%";
+    c.el.style.zIndex = Math.round(c.y);
+  }
+
+  // Ảnh gốc nhìn sang trái; right = true thì lật sang phải
+  function face(c, right) { c.el.classList.toggle("flip", right); c.el.style.setProperty("--dir", right ? 1 : -1); }
+
+  const ACTIONS = ["walking", "idle", "hop", "dance", "brawl", "ko", "cheer"];
+  function setAction(c, state, ms = 1e9) {
+    c.el.classList.remove(...ACTIONS);
+    void c.el.offsetWidth;                                      // chạy lại animation
+    c.el.classList.add(state);
+    c.state = state; c.until = performance.now() + ms;
+  }
+
+  function walkTo(c, x, y) {
+    return new Promise((res) => {
+      c.tx = x; c.ty = y;
+      if (Math.abs(x - c.x) > 4) face(c, x > c.x);
+      c.onArrive = res; setAction(c, "walking");
+    });
+  }
+
+  const SOLO = ["Ò ó o~ 🎤", "Chụp tui đi 📸", "Đói quá à 🍰", "Nay tui đẹp hông? ✨", "Cháy lên nào! 🔥", "Ai bao trà sữa hông? 🧋", "Nhảy với tui đi 💃"];
+
+  function decide(c) {
+    const roll = Math.random(), b = bounds();
+    if (roll < 0.55) {
+      walkTo(c, Math.min(b.x1, Math.max(b.x0, c.x + rand(-0.3, 0.3) * innerWidth)), rand(b.y0, b.y1))
+        .then(() => setAction(c, "idle", rand(800, 3000)));
+    } else if (roll < 0.70) setAction(c, "hop", 1400);
+    else if (roll < 0.80) setAction(c, "dance", 2000);
+    else if (roll < 0.84) { say(c, pick(SOLO)); setAction(c, "hop", 1400); }
+    else setAction(c, "idle", rand(1500, 4000));
+  }
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const v = innerHeight * 0.09;                                 // px/giây
+    for (const c of chicks) {
+      if (c.el.classList.contains("arrive")) continue;
+      if (c.state === "walking") {
+        const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
+        const step = v * c.speed * (c.busy ? 1.5 : 1) * dt;
+        if (d <= step) {
+          c.x = c.tx; c.y = c.ty; setAction(c, "idle");
+          const f = c.onArrive; c.onArrive = null; f && f();
+        } else { c.x += (dx / d) * step; c.y += (dy / d) * step; }
+        place(c);
+      } else if (!c.busy && now > c.until) decide(c);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  addEventListener("resize", () => { resize(); chicks.forEach(place); });
+
+  // ---------- Hiệu ứng ----------
+  function fx(cls, x, y, html, ms, vars = {}) {
+    const e = document.createElement("div");
+    e.className = "fx " + cls; e.style.left = x + "px"; e.style.top = y + "px";
+    for (const k in vars) e.style.setProperty(k, vars[k]);
+    if (html) e.innerHTML = html;
+    $("stage").appendChild(e); setTimeout(() => e.remove(), ms);
+    return e;
+  }
+  function sparks(x, y, n = 16) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, r = rand(60, 140);
+      const s = document.createElement("div"); s.className = "burst";
+      s.style.left = x + "px"; s.style.top = y + "px"; s.style.zIndex = 60001;
+      s.style.setProperty("--dx", Math.cos(a) * r + "px"); s.style.setProperty("--dy", Math.sin(a) * r + "px");
+      $("stage").appendChild(s); setTimeout(() => s.remove(), 950);
+    }
+  }
+  function say(c, text, ms) {
+    c.el.querySelector(".bubble")?.remove();
+    const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
+    c.el.querySelector(".wrap").appendChild(b);
+    ms = ms || Math.min(4200, 1300 + text.length * 55);
+    setTimeout(() => { b.classList.add("out"); setTimeout(() => b.remove(), 220); }, ms);
+    return sleep(ms + 150);
+  }
+
+  // ---------- Tương tác giữa các gà ----------
+  // [câu A nói, câu B đáp, (A chốt)]; "a>b" = chỉ dùng khi vai trò A, B khớp
+  const CHATS = [
+    ["Tối nay có buffet đó!", "Miễn không phải món gà là được 😨"],
+    ["Ê nay lên đồ đẹp dữ", "Lông mới tỉa đó nha ✨", "Đẹp gà luôn 😎"],
+    ["Năm nay vui ha?", "Vui cháy lông luôn 🔥"],
+    ["Deadline xong hết chưa?", "Đốt thành tro hết rồi 🔥", "Đúng chất phượng hoàng 😂"],
+    ["Chụp hình chung hông?", "Đợi tui chỉnh lại mào cái 💅"],
+    ["Nhớ tui hông?", "Nhớ chứ, nhớ ly trà sữa bạn còn nợ 😤", "Ủa vụ đó hả… 🫣"],
+    ["Ai hát hay nhất tối nay?", "Tui chứ ai, ò ó o~ 🎤", "Thôi tui về… 🙉"],
+    ["Năm sau gặp lại nha!", "Phượng hoàng tái sinh mà, lo gì 🐣"],
+    ["Sao bạn nóng vậy?", "Tại tui là phượng hoàng đó 😎"],
+    ["Ủa sao tới trễ vậy?", "Kẹt xe… bay mà vẫn kẹt 🥲"],
+    ["Mai đi cà phê hông?", "Ok, ai bao? 👀", "…tự nhiên bận 🏃"],
+    ["Bạn ăn gì mà lửa dữ vậy?", "Ăn deadline mỗi ngày 🔥"],
+    ["Ê bạn quen tui hông?", "Hông… mà giờ quen nè 🤝"],
+    ["Học hành sao rồi em?", "Dạ… đang tái sinh từ tro tàn ạ 🥲", "Cố lên nha! 💪", "mentor>tansinhvien"],
+    ["Anh chị ơi cho em xin bí kíp!", "Ngủ đủ, nộp bài đúng hạn. Hết 😌", "tansinhvien>mentor"],
+    ["Hồi xưa tụi anh còn cháy hơn 😏", "Dạ dạ, nghe kể mãi rồi ạ 😅", "cuubrosis>*"],
+    ["Bạn nhà nào vậy?", "Khách thôi, mà thấy nhà Phoenix vui quá 🥹", "*>khach"],
+    ["Em mới vào nhà hả?", "Dạ! Còn ngơ ngác lắm ạ 🐣", "Có anh chị lo! 🫶", "brosis>tansinhvien"],
+  ];
+  const TAUNTS = [["Nhìn gì đó?", "Nhìn bạn đó, sao? 😤"], ["Solo hông?", "Ai sợ ai! 🔥"], ["Ai giành cái mic của tui?", "Tui đó, rồi sao 😏"], ["Bạn dẫm chân tui!", "Chân tui đẹp nên vậy 💅"]];
+  const AFTER_FIGHT = [["Thôi hòa nha 😵", "Lần sau nhẹ tay hơn 😎"], ["Tui… để bạn thắng đó 😵‍💫", "Ừ ừ, tin bạn 🙄"], ["Ê rụng lông tui rồi 😭", "Mọc lại liền mà 🔥"]];
+  const COMIC = ["BỐP!", "CHÁT!", "BỤP!", "HUỴCH!", "ỐI!"];
+
+  function roleMatch(rule, a, b) {
+    const [ra, rb] = rule.split(">");
+    return (ra === "*" || ra === a.role) && (rb === "*" || rb === b.role);
+  }
+
+  async function chat(A, B) {
+    const ok = CHATS.filter((l) => !l[l.length - 1].includes(">") || roleMatch(l[l.length - 1], A, B));
+    const roleLines = ok.filter((l) => l[l.length - 1].includes(">"));
+    const line = (roleLines.length && Math.random() < 0.6 ? pick(roleLines) : pick(ok)).filter((t) => !t.includes(">"));
+    await say(A, line[0]); setAction(A, "idle");
+    setAction(B, "hop", 1400); await say(B, line[1]);
+    if (line[2]) { setAction(A, "dance", 1500); await say(A, line[2]); }
+    else { setAction(A, "hop", 1400); await sleep(900); }
+  }
+
+  async function fight(A, B) {
+    const t = pick(TAUNTS);
+    await say(A, t[0]); await say(B, t[1]);
+    const mx = (A.x + B.x) / 2, my = A.y - H() * 0.5;
+    setAction(A, "brawl"); setAction(B, "brawl");
+    const cloud = fx("cloud", mx, my, ["💥", "⭐", "🪶", "💨", "🔥"].map((e, i) =>
+      `<span style="left:${10 + i * 18}%;top:${i % 2 ? 10 : 55}%;animation-delay:${i * 0.1}s">${e}</span>`).join(""), 2300);
+    for (let i = 0; i < 4; i++) {
+      fx("comic", mx + rand(-1, 1) * H() * 0.7, my + rand(-1, 0.3) * H() * 0.6, pick(COMIC), 700);
+      for (let k = 0; k < 2; k++) fx("feather", mx, my, "🪶", 1600, { "--dx": rand(-120, 120) + "px", "--dy": rand(-90, 60) + "px" });
+      await sleep(520);
+    }
+    cloud.remove();
+    const [L, W] = Math.random() < 0.5 ? [A, B] : [B, A];
+    setAction(L, "ko"); setAction(W, "cheer");
+    const dz = document.createElement("div"); dz.className = "dizzy"; dz.textContent = "💫";
+    L.el.querySelector(".wrap").appendChild(dz);
+    const a = pick(AFTER_FIGHT);
+    await sleep(700); await say(L, a[0]); await say(W, a[1]);
+    dz.remove(); setAction(L, "idle");
+  }
+
+  async function highfive(A, B) {
+    await say(A, pick(["Đập tay nào! ✋", "High five! 🙌", "Đỉnh quá bạn ơi!"]));
+    setAction(A, "hop", 800); setAction(B, "hop", 800);
+    await sleep(300);
+    fx("comic", (A.x + B.x) / 2, A.y - H() * 0.85, "✋💥🤚", 900);
+    sparks((A.x + B.x) / 2, A.y - H() * 0.6, 12);
+    await sleep(600);
+    await say(B, pick(["Yeahh! 🔥", "Phoenix số 1! 🏆", "Cháy quá! 🔥"]));
+  }
+
+  async function danceOff(A, B) {
+    await say(A, pick(["Quẩy hông? 💃", "Nhạc lên! 🎶", "Thi nhảy nha!"]));
+    setAction(A, "dance"); setAction(B, "dance");
+    for (let i = 0; i < 6; i++) {
+      for (const c of [A, B]) fx("note", c.x + rand(-20, 20), c.y - H() * 0.9, pick(["♪", "♫", "🎵", "🎶"]), 1600, { "--dx": rand(-60, 60) + "px" });
+      await sleep(420);
+    }
+    await say(B, pick(["Bạn nhảy cũng được đó 😏", "Tui thắng rõ ràng! 🏆", "Mệt quá trời 🥵"]));
+  }
+
+  let active = 0;
+  async function interact(A, B, kind) {
+    active++; A.busy = B.busy = true;
+    A.el.classList.add("busy"); B.el.classList.add("busy");
+    try {
+      // Hẹn gặp ở giữa, đứng cạnh nhau
+      const b = bounds(), gap = H() * 1.2;
+      const my = Math.min(b.y1, Math.max(b.y0, (A.y + B.y) / 2));
+      let mx = Math.min(b.x1 - gap / 2, Math.max(b.x0 + gap / 2, (A.x + B.x) / 2));
+      const [Lc, Rc] = A.x <= B.x ? [A, B] : [B, A];
+      await Promise.race([Promise.all([walkTo(Lc, mx - gap / 2, my), walkTo(Rc, mx + gap / 2, my)]), sleep(12000)]);
+      for (const c of [A, B]) { if (c.onArrive) { c.onArrive = null; } setAction(c, "idle"); }
+      face(Lc, true); face(Rc, false);
+      kind = kind || pick(["chat", "chat", "chat", "chat", "fight", "fight", "highfive", "dance"]);
+      await ({ chat, fight, highfive, dance: danceOff })[kind](A, B);
+      await sleep(600);
+    } catch (e) { console.error(e); }
+    finally {
+      for (const c of [A, B]) { c.busy = false; c.el.classList.remove("busy"); setAction(c, "idle", rand(800, 2000)); }
+      active--;
+    }
+  }
+
+  function startInteraction(kind) {
+    const free = chicks.filter((c) => !c.busy && !c.el.classList.contains("arrive"));
+    if (free.length < 2) return false;
+    const A = pick(free);
+    const B = free.filter((c) => c !== A).sort((p, q) => Math.hypot(p.x - A.x, p.y - A.y) - Math.hypot(q.x - A.x, q.y - A.y))[Math.floor(Math.random() * Math.min(3, free.length - 1))];
+    interact(A, B, kind);
+    return true;
+  }
+
+  (function scheduler() {
+    const maxActive = Math.min(4, Math.max(1, Math.floor(chicks.length / 5)));
+    if (active < maxActive) startInteraction();
+    setTimeout(scheduler, rand(2500, 6000));
+  })();
+
+  // ---------- Thông báo người mới ----------
+  const toastQ = []; let toasting = false;
+  function queueToast(name, r) { toastQ.push({ name, r }); if (!toasting) nextToast(); }
+  function nextToast() {
+    const t = toastQ.shift(); if (!t) { toasting = false; return; }
+    toasting = true;
+    $("toast").style.setProperty("--c", t.r.color);
+    $("toastImg").src = t.r.img; $("toastName").textContent = t.name;
+    $("toastPill").textContent = t.r.label; $("toastPill").style.setProperty("--c", t.r.color);
+    $("toast").classList.add("show");
+    const ms = toastQ.length > 3 ? 1600 : 3000;               // đông người thì hiện nhanh hơn
+    setTimeout(() => { $("toast").classList.remove("show"); setTimeout(nextToast, 400); }, ms);
+  }
+
+  // ---------- Nhận dữ liệu real-time ----------
+  onCheckin((item) => {
+    if (!item || !item.name || seen.has(item.id)) return;
+    seen.add(item.id);
+    spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
+  });
+
+  // ---------- Trình chiếu & phím tắt ----------
+  let wakeLock = null;
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    } catch (e) { console.warn(e); }
+  }
+  document.addEventListener("fullscreenchange", async () => {
+    const on = !!document.fullscreenElement;
+    document.body.classList.toggle("presenting", on);
+    try {
+      if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");   // giữ màn hình không tắt
+      else if (!on && wakeLock) { wakeLock.release(); wakeLock = null; }
+    } catch {}
+  });
+  $("presentBtn").addEventListener("click", toggleFullscreen);
+  addEventListener("dblclick", toggleFullscreen);
+
+  const names = ["Minh Anh", "Gia Huy", "Bảo Ngọc", "Thanh Tâm", "Quốc Khánh", "Hà My", "Đức Thịnh", "Ngọc Hân", "Tuấn Kiệt", "Phương Linh"];
+  addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "f") toggleFullscreen();
+    if (k === "t") {
+      const keys = Object.keys(ROLES);
+      spawn({ name: pick(names), role: pick(keys) }, { fanfare: true, local: true });
+    }
+    if (k === "y") startInteraction();
+    if (k === "1") startInteraction("chat");
+    if (k === "2") startInteraction("fight");
+    if (k === "3") startInteraction("highfive");
+    if (k === "4") startInteraction("dance");
+  });
+
+  // Ẩn chuột và nút khi không động vào
+  let idleT;
+  function wake() {
+    document.body.classList.remove("idle");
+    clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 3000);
+  }
+  addEventListener("mousemove", wake); wake();
+
+  // ---------- Tàn lửa bay ----------
+  const cv = $("embers"), ctx = cv.getContext("2d"); let embers = [];
+  function fit() { cv.width = innerWidth; cv.height = innerHeight; }
+  fit(); addEventListener("resize", fit);
+  for (let i = 0; i < 70; i++) embers.push({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(1, 3.2), v: rand(15, 50), w: rand(0, 6.28), a: rand(.3, .9) });
+  (function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of embers) {
+      p.y -= p.v / 60; p.w += 0.02; p.x += Math.sin(p.w) * 0.4;
+      if (p.y < -10) { p.y = cv.height + 10; p.x = rand(0, cv.width); }
+      ctx.beginPath(); ctx.fillStyle = `rgba(255,${Math.round(140 + p.r * 30)},60,${p.a * (p.y / cv.height)})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+</script>
+</body>
+</html>

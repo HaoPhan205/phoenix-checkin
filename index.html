@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Check in · Nhà Phoenix</title>
+<link rel="icon" href="assets/brosis.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg1:#1b0f2e; --bg2:#4a1414; --ink:#fff7ec; --muted:#f3d9c0; --accent:#ff8a1f; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink); min-height: 100dvh;
+    background: radial-gradient(120% 70% at 50% 110%, #ff6a1a55, transparent 60%), linear-gradient(170deg, var(--bg1), var(--bg2));
+    display: flex; justify-content: center; padding: 28px 18px 40px;
+  }
+  main { width: 100%; max-width: 480px; }
+  .eyebrow { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+  h1 { font-size: 30px; line-height: 1.15; font-weight: 900; margin: 6px 0 4px; }
+  .lead { color: var(--muted); font-size: 15px; margin-bottom: 26px; }
+  label.field { display: block; font-weight: 800; font-size: 15px; margin: 0 0 8px; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 18px; padding: 15px 16px; border-radius: 14px;
+    border: 2px solid #ffffff2a; background: #ffffff12; color: var(--ink); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--accent); background: #ffffff1c; }
+  input::placeholder { color: #ffffff70; }
+  .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 22px 0 26px; }
+  .role {
+    position: relative; cursor: pointer; border-radius: 16px; padding: 10px 8px 12px; text-align: center;
+    background: #ffffff10; border: 2px solid #ffffff1c; transition: transform .15s, border-color .15s, background .15s;
+  }
+  .role:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .role input { position: absolute; opacity: 0; pointer-events: none; }
+  .role img { height: 92px; width: auto; display: block; margin: 0 auto 6px; filter: drop-shadow(0 6px 8px #0006); }
+  .role .name { font-weight: 900; font-size: 14px; letter-spacing: .04em; }
+  .role .desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .role:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, transparent); transform: translateY(-2px); }
+  .role:has(input:checked) img { animation: hop .6s ease; }
+  .role:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button {
+    width: 100%; font: inherit; font-weight: 900; font-size: 18px; padding: 16px; border: 0; border-radius: 16px; cursor: pointer;
+    color: #2a0d00; background: linear-gradient(180deg, #ffb347, #ff7a18); box-shadow: 0 8px 24px #ff7a1855;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .err { color: #ffb4a8; font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
+  .done { text-align: center; padding-top: 30px; }
+  .done img { height: 220px; animation: hop 1s ease infinite; filter: drop-shadow(0 12px 14px #0008); }
+  .done h2 { font-size: 26px; font-weight: 900; margin: 18px 0 6px; }
+  .done p { color: var(--muted); }
+  .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; font-weight: 900; font-size: 13px; margin-top: 10px; background: var(--c); }
+  .link { background: none; box-shadow: none; color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline; margin-top: 28px; }
+  .demo { margin-top: 18px; font-size: 12px; color: #ffd27a; text-align: center; opacity: .8; }
+  [hidden] { display: none !important; }
+  @keyframes hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-14px) rotate(-4deg) } 70% { transform: translateY(0) rotate(3deg) } }
+</style>
+</head>
+<body>
+<main>
+  <form id="form" autocomplete="off">
+    <div class="eyebrow" id="eventName">Nhà Phoenix</div>
+    <h1>Check in vào sảnh 🔥</h1>
+    <p class="lead">Nhập tên và chọn vai trò, gà của bạn sẽ chạy vào sảnh chờ trên màn hình lớn.</p>
+
+    <label class="field" for="name">Tên của bạn</label>
+    <input id="name" type="text" maxlength="40" placeholder="VD: Minh Anh" required>
+
+    <div class="roles" id="roles" role="radiogroup" aria-label="Vai trò"></div>
+
+    <button type="submit" id="submit">Vào sảnh thôi!</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="demo" id="demo" hidden>Chế độ demo: chưa nối Firebase, chỉ đồng bộ trong trình duyệt này.</div>
+  </form>
+
+  <section class="done" id="done" hidden>
+    <img id="doneImg" alt="">
+    <h2 id="doneTitle"></h2>
+    <p>Gà của bạn đang tung tăng trên màn hình sảnh chờ. Nhìn lên thử xem!</p>
+    <span class="pill" id="donePill"></span>
+    <button class="link" id="again" type="button">Check in cho người khác</button>
+  </section>
+</main>
+
+<script type="module">
+  import { ROLES, EVENT } from "./config.js";
+  import { addCheckin, DEMO } from "./db.js";
+
+  const $ = (id) => document.getElementById(id);
+  $("eventName").textContent = EVENT.name;
+  $("demo").hidden = !DEMO;
+
+  // Vẽ các thẻ vai trò
+  Object.entries(ROLES).forEach(([key, r], i) => {
+    const el = document.createElement("label");
+    el.className = "role"; el.style.setProperty("--c", r.color);
+    el.innerHTML = `<input type="radio" name="role" value="${key}" ${i === 1 ? "checked" : ""}>
+      <img src="${r.img}" alt=""><div class="name"></div><div class="desc"></div>`;
+    el.querySelector(".name").textContent = r.label;
+    el.querySelector(".desc").textContent = r.desc;
+    $("roles").appendChild(el);
+  });
+
+  function showDone(item) {
+    const r = ROLES[item.role];
+    $("form").hidden = true; $("done").hidden = false;
+    $("doneImg").src = r.img;
+    $("doneTitle").textContent = `Chào ${item.name}!`;
+    $("donePill").textContent = r.label; $("donePill").style.setProperty("--c", r.color);
+  }
+
+  // Máy này đã check in rồi thì hiện lại gà
+  try { const last = JSON.parse(localStorage.getItem("phoenix_me")); if (last && ROLES[last.role]) showDone(last); } catch {}
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("name").value.replace(/\s+/g, " ").trim();
+    const role = new FormData($("form")).get("role");
+    if (name.length < 2) { $("err").textContent = "Nhập tên giúp mình nha (ít nhất 2 ký tự)."; return; }
+    $("submit").disabled = true; $("err").textContent = "";
+    try {
+      const item = await addCheckin(name, role);
+      localStorage.setItem("phoenix_me", JSON.stringify(item));
+      showDone(item);
+    } catch (err) {
+      console.error(err);
+      $("err").textContent = "Chưa gửi được, kiểm tra mạng rồi thử lại nhé.";
+    } finally { $("submit").disabled = false; }
+  });
+
+  $("again").addEventListener("click", () => {
+    localStorage.removeItem("phoenix_me");
+    $("name").value = ""; $("done").hidden = true; $("form").hidden = false; $("name").focus();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/sanh", "destination": "/lobby.html" },
+    { "source": "/checkin", "destination": "/index.html" }
+  ]
+}
