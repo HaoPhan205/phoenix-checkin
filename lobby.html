@@ -266,7 +266,7 @@
   .countdown.gold { color: #fff3c4; text-shadow: 0 .06em 0 #7a3a00, 0 0 60px #ffd36b; font-size: clamp(60px, 10vw, 200px); }
   .countdown.red { color: #ff3b3b; -webkit-text-stroke: .035em #fff; text-shadow: 0 .06em 0 #5a0000, 0 0 60px #ff3b3b; font-size: clamp(50px, 8vw, 160px); }
   .countdown.ko { font-size: clamp(100px, 20vw, 380px); }
-  .ring { position: absolute; z-index: 50500; width: var(--rw); height: calc(var(--rw) * .42); transform: translate(-50%, -78%); pointer-events: none;
+  .ring { position: absolute; z-index: 1; width: var(--rw); height: calc(var(--rw) * .42); transform: translate(-50%, -92%); pointer-events: none;
     animation: ringin .7s cubic-bezier(.3,1.5,.5,1); transition: opacity .5s, scale .5s; }
   .ring.bye { opacity: 0; scale: .6; }
   @keyframes ringin { from { scale: 0 .2; opacity: 0 } }
@@ -2043,6 +2043,7 @@
     const b = bounds(), cx = innerWidth / 2, cy = b.y0 + (b.y1 - b.y0) * 0.72, gap = H() * 0.95 * k, ctx = { cx, cy, k };
     const ring = document.createElement("div"); ring.className = "ring"; hud.ring = ring;
     ring.style.left = cx + "px"; ring.style.top = cy + "px"; ring.style.setProperty("--rw", (gap * 2 + H() * k * 2.2) + "px");
+    ring.style.zIndex = Math.round(cy) - 1;   // đúng chiều sâu như gà: gà đứng trước đài nằm trên dây, gà đứng sau đài nằm dưới dây
     ring.innerHTML = '<div class="post l"></div><div class="post r"></div><div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div><div class="mat"></div><div class="apron">PHOENIX</div>';
     $("stage").appendChild(ring);
     bigText("LÊN ĐÀI!", "gold", 1100); beep(392, 200, "square", 0.07); beep(523, 400, "square", 0.07, 0.2);
