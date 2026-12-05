@@ -15,11 +15,6 @@
         ".validate": "newData.hasChildren(['name', 'role']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('role').isString() && (!newData.child('gender').exists() || newData.child('gender').val() === 'nam' || newData.child('gender').val() === 'nu')"
       }
     },
-    "spotlight": {
-      ".read": true,
-      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
-      ".validate": "newData.hasChildren(['id', 'ts']) && newData.child('id').isString() && newData.child('ts').isNumber() && (!newData.child('msg').exists() || (newData.child('msg').isString() && newData.child('msg').val().length <= 80))"
-    },
     "draw": {
       ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",

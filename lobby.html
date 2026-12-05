@@ -6,13 +6,13 @@
 <title>Sảnh chờ · Nhà Phoenix</title>
 <link rel="icon" href="assets/mentor.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --h: 160px; --accent: #ff8a1f; --gold: #ffd36b; --ink: #fff7ec; --glass: #1a0b1fb3; --line: #ffffff26; --horizon: 46vh; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; overflow: hidden; }
   body {
-    font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink);
+    font-family: "Nunito", system-ui, sans-serif; color: var(--ink);
     background:
       radial-gradient(70% 40% at 50% var(--horizon), #ff7a1a40, transparent 70%),
       linear-gradient(180deg, #0d0618 0%, #1e0b26 38%, #3a1220 62%, #4d1616 100%);
@@ -190,16 +190,9 @@
     filter: drop-shadow(0 6px 0 #7a1200) drop-shadow(0 10px 40px #ff6a1a); animation: mile 3.6s cubic-bezier(.3,1.4,.5,1) forwards; }
   .milestone small { display: block; font-size: .32em; letter-spacing: .25em; margin-top: .3em; }
 
-  /* Vương miện (admin chọn người tôn vinh) */
-  .chick.crowned { z-index: 47000 !important; }
+  /* Người được xướng tên (quay số) */
   .chick.king { z-index: 52000 !important; }   /* đang làm lễ: trên tất cả */
-  .chick.crowned .tag { opacity: 1 !important; translate: 0 0 !important; color: #3a1200; text-shadow: none; border-color: #fff;
-    background: linear-gradient(180deg, #fff3c4, #ffd36b 55%, #f5a623); box-shadow: 0 0 0 2px #ffd36b, 0 0 22px #ffd36bcc; }
-  .chick .crown { position: absolute; left: 50%; bottom: calc(100% + max(17px, var(--h) * .105 + 5px) * 1.5 + 2px); transform: translateX(-50%) rotate(-8deg);
-    font-size: max(26px, calc(var(--h) * .34)); line-height: 1; filter: drop-shadow(0 0 10px #ffd36b) drop-shadow(0 3px 3px #0008);
-    animation: crownbob 1.8s ease-in-out infinite, crownin .7s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
   @keyframes crownbob { 50% { transform: translateX(-50%) translateY(-12%) rotate(8deg) } }
-  @keyframes crownin { from { scale: 0; opacity: 0 } }
   .spot.king { width: calc(var(--h) * 3.4); background: linear-gradient(180deg, #ffe9a800, #ffe9a840 55%, #ffe9a899);
     animation: spot 9s ease-in-out forwards; z-index: 2; }
   .crown-banner { position: fixed; left: 50%; top: 28vh; z-index: 100002; pointer-events: none; text-align: center; transform: translate(-50%, -50%);
@@ -274,7 +267,7 @@
                 radial-gradient(circle at 78% 66%, #fff 0 19%, transparent 20%);
     opacity: .92; filter: drop-shadow(0 6px 10px #0006); animation: wobble .18s ease-in-out infinite; }
   .cloud span { position: absolute; font-size: calc(var(--h) * .22); animation: flail .5s linear infinite; }
-  .comic { font-family: "Be Vietnam Pro", sans-serif; font-weight: 900; font-size: max(22px, calc(var(--h) * .28)); color: #ffde3b;
+  .comic { font-weight: 900; font-size: max(22px, calc(var(--h) * .28)); color: #ffde3b;
     -webkit-text-stroke: 3px #7a1200; paint-order: stroke fill; animation: comic .6s cubic-bezier(.3,1.6,.6,1) forwards; white-space: nowrap; }
   .note { font-size: max(18px, calc(var(--h) * .18)); color: #ffe08a; animation: note 1.6s ease-out forwards; }
   .feather { font-size: max(14px, calc(var(--h) * .12)); animation: feather 1.6s ease-out forwards; }
@@ -326,6 +319,8 @@
     body.crowd .chick .tag { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { .beam, .floor, h1, .qr::before { animation: none; } }
+  /* Chữ tiêu đề: Baloo 2 tròn trịa, dấu tiếng Việt đẹp */
+  h1, .arrival strong, .milestone, .crown-banner .nm, .draw-head .t, .comic { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -358,7 +353,7 @@
 
 <script type="module">
   import { ROLES, EVENT, CHOICES, imgFor, genderOf, choiceLabel } from "./config.js";
-  import { onCheckin, onSpotlight, onDraw, DEMO } from "./db.js";
+  import { onCheckin, onDraw, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
   $("eventName").textContent = EVENT.name;
@@ -457,7 +452,6 @@
     el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${img}" alt=""></div><div class="shadow"></div></div>`;
     el.querySelector(".tag").textContent = item.name;
     if (ME && item.id === ME) el.classList.add("me");
-    if (spotId && item.id === spotId) setTimeout(() => crownOn(chicks.find((x) => x.el === el)), 0);
     if (wonIds.has(item.id)) el.classList.add("won");
     if (luckyId && item.id === luckyId) el.classList.add("lucky");
     $("stage").appendChild(el);
@@ -1140,22 +1134,6 @@
   }
   (function rainbowLoop() { if (!document.hidden) rainbow(); setTimeout(rainbowLoop, rand(20000, 30000)); })();
 
-  // ---------- Vương miện: admin chọn người, cả sảnh tôn vinh ----------
-  let spotId = null, spotInit = false;
-  function crownOn(c) {
-    if (!c || c.el.querySelector(".crown")) return;
-    const k = document.createElement("div"); k.className = "crown"; k.textContent = "👑";
-    c.el.querySelector(".wrap").appendChild(k); c.el.classList.add("crowned");
-  }
-  function crownOffAll() { for (const c of chicks) { c.el.classList.remove("crowned"); c.el.querySelector(".crown")?.remove(); } }
-
-  async function coronation(c, msg) {
-    while (arriving) await sleep(400);                          // chờ thẻ người mới tắt
-    if (!chicks.includes(c) || spotId !== c.id) return;
-    crownOn(c);
-    return honor(c, "👑", msg);
-  }
-
   // Đưa một con gà ra giữa sân khấu: chữ lớn, pháo hoa, cả sảnh cổ vũ
   async function honor(c, icon, msg) {
     c.busy = true; c.el.classList.add("busy", "king");
@@ -1194,17 +1172,6 @@
     await sleep(2500);
     c.busy = false; c.el.classList.remove("busy", "king"); setAction(c, "idle", rand(1500, 3000));
   }
-
-  function applySpot(spot) {
-    const fresh = spotInit || (spot && Date.now() - spot.ts < 12000);   // mở trang sau khi đã tôn vinh lâu thì chỉ đội vương miện
-    spotInit = true;
-    spotId = spot?.id || null;
-    crownOffAll();
-    const c = spotId && chicks.find((x) => x.id === spotId);
-    if (!c) return;                                                      // gà chưa tải: spawn sẽ tự đội vương miện
-    if (fresh) coronation(c, spot.msg); else crownOn(c);
-  }
-
 
   // ---------- Quay số may mắn: admin bấm quay, đèn chạy qua các con gà rồi dừng ở người trúng ----------
   let drawKey = "", drawInit = false, drawSeq = 0, luckyId = null, wonIds = new Set();
@@ -1276,7 +1243,6 @@
     seen.add(item.id);
     spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
   }, despawn, restyle);
-  onSpotlight(applySpot);
   onDraw(applyDraw);
 </script>
 </body>
