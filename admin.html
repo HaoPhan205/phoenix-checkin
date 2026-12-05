@@ -261,14 +261,14 @@
     <!-- Tab: Quay số -->
     <div data-pane="draw" hidden>
       <div class="card">
-        <h2>🎰 Quay số trên sảnh</h2>
-        <p class="muted">Đèn chạy qua các con gà trên màn sảnh rồi dừng ở người trúng (khoảng 6 giây). Ai đã trúng hoặc bị bỏ qua sẽ không bị quay trúng lại.</p>
+        <h2>🥊 Đại chiến gà · quay số trên sảnh</h2>
+        <p class="muted">Bấm quay: màn sảnh đếm 3-2-1, cả sảnh gà lao vào đánh nhau, gục dần, còn 1 con sống sót là người trúng (khoảng 13 giây). Ai đã trúng hoặc bị đổi sẽ không bị chọn lại.</p>
         <div class="row" style="margin-top:10px">
           <input id="dPrize" class="grow" type="text" maxlength="60" placeholder="Giải thưởng (VD: Giải nhì · tai nghe)">
           <select id="dGrp" aria-label="Ai được quay"><option value="">Tất cả trong sảnh</option></select>
         </div>
         <div class="row" style="margin-top:12px">
-          <button class="spin" id="dSpin" type="button">🎰 Quay số</button>
+          <button class="spin" id="dSpin" type="button">🥊 Bắt đầu đại chiến</button>
           <span class="muted" id="dPool"></span>
         </div>
       </div>
@@ -276,10 +276,11 @@
         <div class="lbl" id="dLbl">Người trúng</div>
         <b class="who" id="dWho"></b>
         <div class="muted" id="dPrz"></div>
+        <div class="hint" id="dHint">Người này có mặt thì bấm <b>Nhận giải</b>. Vắng thì bấm <b>Đổi người</b>: sảnh đánh thêm một trận ngắn để chọn người khác.</div>
         <div class="row">
           <button id="dNext" type="button">✓ Nhận giải & quay tiếp</button>
           <button class="ghost" id="dKeep" type="button">✓ Nhận giải</button>
-          <button class="ghost" id="dSkip" type="button">🔁 Vắng / bỏ qua, quay lại</button>
+          <button class="ghost" id="dSkip" type="button">🔁 Vắng · đổi người</button>
           <button class="ghost sm" id="dClose" type="button">✕ Huỷ lượt này</button>
         </div>
       </div>
@@ -637,7 +638,8 @@
   };
 
   // ---------- Quay số ----------
-  const SPIN_MS = 6500;                         // khớp thời gian đèn chạy trên sảnh
+  // Khớp thời gian đại chiến trên sảnh tới lúc công bố: đếm 3-2-1, hỗn chiến, chung kết
+  const spinMs = (cur) => cur.quick ? 6600 : 12900;
   let draw = {}, revealT = 0;
   for (const [k, r] of Object.entries(ROLES)) $("dGrp").append(Object.assign(document.createElement("option"), { value: k, textContent: r.label }));
   onDraw((d) => { draw = d || {}; renderDraw(); });
@@ -652,15 +654,16 @@
     $("dSpin").disabled = !pool.length || !!cur;
     $("dRes").hidden = !cur;
     if (cur) {
-      const left = cur.ts + SPIN_MS - Date.now();
+      const left = cur.ts + spinMs(cur) - Date.now();
       const rolling = left > 0;
       $("dRes").classList.toggle("rolling", rolling);
-      $("dLbl").textContent = rolling ? "Đang quay trên sảnh…" : "Người trúng";
-      $("dWho").textContent = rolling ? "🎰 ? ? ?" : (p ? p.name : "(đã bị xoá khỏi sảnh)");
+      $("dLbl").textContent = rolling ? "🥊 Gà đang đại chiến trên sảnh…" : "🏆 Người sống sót · mời lên nhận giải";
+      $("dWho").textContent = rolling ? `⏳ ${Math.ceil(left / 1000)}s` : (p ? p.name : "(đã bị xoá khỏi sảnh)");
+      $("dHint").hidden = rolling;
       $("dPrz").textContent = cur.prize ? "🎁 " + cur.prize : "";
       ["dNext", "dKeep", "dSkip"].forEach((id) => $(id).disabled = rolling || !p);
       $("dNext").disabled ||= !pool.length; $("dSkip").disabled ||= !pool.length;
-      clearTimeout(revealT); if (rolling) revealT = setTimeout(renderDraw, left + 50);
+      clearTimeout(revealT); if (rolling) revealT = setTimeout(renderDraw, Math.min(left + 50, 1000));
     }
     const w = Object.entries(draw.winners || {}).sort((a, b) => a[1].ts - b[1].ts);
     $("dCount").textContent = w.length ? `(${w.length})` : "";
@@ -677,18 +680,21 @@
     $("dUnskip").hidden = !nSkip; $("dUnskip").textContent = `Cho ${nSkip} người bị bỏ qua quay lại`;
   }
   const run = (u) => updateDraw(u).catch((e) => toast(permMsg(e), "bad"));
-  function spinUpdates(extra = {}) {
+  function spinUpdates(extra = {}, quick = false) {
     const pool = drawPool();                    // đã loại người đang trúng ở lượt hiện tại
     if (!pool.length) { toast("Hết người để quay", "bad"); return null; }
     const p = pool[Math.floor(Math.random() * pool.length)];
     const prize = $("dPrize").value.trim().slice(0, 60);
-    return { ...extra, cur: { id: p.id, ts: Date.now(), ...(prize ? { prize } : {}) } };
+    return { ...extra, cur: { id: p.id, ts: Date.now(), ...(prize ? { prize } : {}), ...(quick ? { quick: true } : {}) } };
   }
   const award = () => { const c = draw.cur; return { ["winners/" + c.id]: { ts: Date.now(), ...(c.prize ? { prize: c.prize } : {}) } }; };
   $("dSpin").onclick = () => { const u = spinUpdates(); if (u) run(u); };
-  $("dNext").onclick = () => { const u = spinUpdates(award()); if (u) run(u); };
+  $("dNext").onclick = () => { const u = spinUpdates(award()); if (u) run(u); };   // giải kế dùng tên giải đang nhập trong ô
   $("dKeep").onclick = () => run({ ...award(), cur: null });
-  $("dSkip").onclick = () => { const u = spinUpdates({ ["skipped/" + draw.cur.id]: true }); if (u) run(u); };
+  $("dSkip").onclick = () => {
+    $("dPrize").value = draw.cur.prize || $("dPrize").value;   // đổi người vẫn giữ giải đang quay
+    const u = spinUpdates({ ["skipped/" + draw.cur.id]: true }, true); if (u) run(u);
+  };
   $("dClose").onclick = () => run({ cur: null });
   $("dUnskip").onclick = () => run({ skipped: null });
   $("dReset").onclick = () => { if (confirm("Xoá toàn bộ kết quả quay số? Mọi người sẽ được quay lại từ đầu.")) run({ cur: null, winners: null, skipped: null }); };

@@ -88,11 +88,11 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Trang `/admin` có 4 tab:
   - **Lễ tân**: gõ tên thành viên (không dấu cũng được) rồi bấm **Check in**; còn đúng 1 người khớp thì bấm **Enter**. Check in nhầm thì bấm **Hoàn tác** trên thông báo. Khách không có trong danh sách thì nhập ở ô **Khách ngoài danh sách**.
   - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**.
-  - **Quay số**: nhập tên giải (không bắt buộc), chọn nhóm, bấm **🎰 Quay số**. Trên sảnh, đèn chạy qua các con gà khoảng 6 giây rồi dừng ở người trúng, người đó ra giữa sân khấu kèm pháo hoa. Sau đó bấm:
-    - **Nhận giải & quay tiếp**: ghi nhận người trúng và quay luôn người kế.
-    - **Vắng / bỏ qua, quay lại**: người này không có mặt thì bỏ qua và quay người khác.
-    - **Nhận giải**: ghi nhận rồi dừng.
-    Người đã trúng hoặc bị bỏ qua không bị quay lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải.
+  - **Quay số (Đại chiến gà)**: nhập tên giải (không bắt buộc), chọn nhóm, bấm **🥊 Bắt đầu đại chiến**. Màn sảnh đếm 3-2-1, cả sảnh gà lao vào đánh nhau và gục dần, 2 con cuối đấu chung kết, con sống sót là người trúng (khoảng 13 giây). Kết quả hiện to trên sảnh và giữ nguyên tới khi admin bấm tiếp. Trang admin đếm ngược và hiện tên đúng lúc sảnh công bố. Sau đó bấm:
+    - **Nhận giải**: người trúng có mặt, ghi nhận rồi dừng.
+    - **Nhận giải & quay tiếp**: ghi nhận và đánh luôn trận kế (giải lấy theo ô tên giải, đổi trước khi bấm).
+    - **Vắng · đổi người**: người trúng không có mặt, sảnh đánh một trận ngắn (khoảng 6 giây) để chọn người khác, giữ nguyên giải.
+    Người đã trúng hoặc bị đổi không bị chọn lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải. Muốn có tiếng "bíp" khi đánh thì bấm vào màn sảnh một lần (VD nút Bắt đầu trình chiếu). Phím **Q** trên sảnh: đánh thử, không lưu.
   - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
   - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.
 - Danh sách thành viên và quay số cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
