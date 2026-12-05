@@ -2063,7 +2063,8 @@
 
 
   // ---------- Võ đài: 2 con đấu có thanh máu, nhiều chiêu, W luôn thắng sau màn lật kèo ----------
-  // Thời lượng cố định (để admin công bố đúng lúc): lên đài 1.3s + ROUND 0.8s + N lượt × 0.6s + gồng 0.5s + tuyệt chiêu 1.4s + K.O. 1s
+  // Thời lượng cố định, khớp config: đại chiến = 10300 hỗn chiến + 14000 đài = 24300ms; đổi người = 3800 + 10400 = 14200ms.
+  // Đài = lên đài & ROUND 1 (≤2100) + N lượt × 600ms + 2 lần nghỉ giữa hiệp × 900ms + gồng, tuyệt chiêu, K.O. (2900)
   const RING_TALK = [["Lên đây! 😤", "Sợ gì! 🔥"], ["Hôm nay mày xong rồi 👊", "Nói nhiều quá! 😏"], ["Quà là của tui! 🎁", "Mơ đi cưng 😎"],
     ["Tui tập võ 3 năm rồi đó 🥋", "Tui tập 4 năm 😏"], ["Đánh nhẹ thôi nha 🥺", "Không hứa 😈"], ["Mẹ tui đang coi đó! 📺", "Mẹ tui cũng coi! 📺"]];
   const RING_MOVES = [
@@ -2079,8 +2080,13 @@
     ["🌽 BẮP RANG BẮN TỈA", (A, D) => { for (let i = 0; i < 3; i++) setTimeout(() => throwAt(A, D, "🌽", 230), i * 70); }],
     ["💃 VŨ ĐIỆU GÂY LÚ", (A, D, c) => { setAction(A, "dance"); A.el.classList.add("hype"); setTimeout(() => A.el.classList.remove("hype"), 560); fx("comic big", D.x, c.cy - H() * c.k * 1.2, "💫😵‍💫", 600); }],
     ["🧲 KÉO LÔNG ĐUÔI", (A, D, c) => { setAction(A, "brawl"); fx("feather", D.x, c.cy - H() * c.k * 0.4, "🪶", 900, { "--dx": "0px", "--dy": "-80px" }); fx("comic big", D.x, c.cy - H() * c.k * 1.1, "ÁI DA!", 600); }],
+    ["🪽 BAY LƯỢN", (A, D, c) => { setAction(A, "hop", 500); throwAt(A, D, "🪽", 360); setTimeout(() => fx("feather", D.x, c.cy - H() * c.k * 0.6, "🪶", 700, { "--dx": "0px", "--dy": "-60px" }), 300); }],
+    ["🪢 TRÓI DÂY", (A, D, c) => { throwAt(A, D, "🪢", 300); setTimeout(() => fx("comic big", D.x, c.cy - H() * c.k * 1.1, "TRÓI!", 500), 300); }],
+    ["🧨 PHÁO TỊT", (A, D, c) => { throwAt(A, D, "🧨", 300); setTimeout(() => fx("boom", D.x, c.cy - H() * c.k * 0.6, "💥", 500), 300); }],
+    ["🦅 LAO XUỐNG", (A, D, c) => { setAction(A, "hop", 500); fx("feather", D.x, c.cy - H() * c.k * 2, "🦅", 600, { "--dx": "0px", "--dy": H() * c.k * 1.5 + "px" }); setTimeout(() => fx("comic big", D.x, c.cy - H() * c.k * 1.1, "RẦM!", 500), 330); }],
   ];
   async function ringFight(W, R, hud, alive, { quick = false } = {}) {
+    const tR0 = performance.now(), RING_MS = quick ? 10400 : 14000;
     const k = Math.max(1, Math.min(3, innerHeight * 0.17 / H()));
     document.body.style.setProperty("--fin", k);
     const b = bounds(), cx = innerWidth / 2, cy = b.y0 + (b.y1 - b.y0) * 0.72, gap = H() * 0.95 * k, ctx = { cx, cy, k };
@@ -2104,7 +2110,7 @@
     const tn = pick(RING_TALK); say(L, tn[0], 900); setTimeout(() => alive() && say(Rt, tn[1], 900), 400);
     await sleep(300);
 
-    // thanh máu
+    // thanh máu: mỗi con vào đài với máu ngẫu nhiên (40–100%), có lúc hơn lúc kém cho kịch tính
     hud.reel.hidden = true;
     const hp = hud.head.querySelector(".hpbox"); hp.hidden = false;
     const sides = { [L.id]: hp.children[0], [Rt.id]: hp.children[2] };
@@ -2112,52 +2118,93 @@
     sides[Rt.id].querySelector("b").textContent = shortName(Rt.name);
     const HP = {};
     const setHP = (c, v) => { HP[c.id] = Math.max(0, Math.min(100, Math.round(v))); const u = sides[c.id].querySelector("u"); u.style.width = HP[c.id] + "%"; u.dataset.lv = HP[c.id] > 50 ? "hi" : HP[c.id] > 25 ? "mid" : "lo"; };
-    setHP(W, 100); setHP(R, 100);
+    setHP(W, rand(40, 100)); setHP(R, rand(40, 100));
     bigText("ROUND 1 · FIGHT!", "red", 800); beep(1800, 120, "sine", 0.1); beep(1800, 120, "sine", 0.1, 0.25);
     await sleep(800);
 
-    // Các lượt đánh ngẫu nhiên; W bị dồn tới sát nút ở lượt cuối
-    // Lượt đánh ngẫu nhiên: ai đánh, chiêu nào, trúng / né / chí mạng / hồi máu đều random.
-    // Lượt cuối R đánh đưa W xuống sát nút rồi W tung tuyệt chiêu lật kèo (thời gian không đổi để khớp admin).
-    const N = quick ? 4 : 8;
-    let moves = [...RING_MOVES].sort(() => Math.random() - 0.5);
+    // 3 hiệp, mỗi lượt đúng 600ms: đánh thường / CHÍ MẠNG / NÉ / CHẶN (khiên) / COMBO 2 đòn / HỒI MÁU.
+    // Bị trúng có lúc phản đòn ngay. Máu ≤30 thì đòn nổi nóng (NỘ, mạnh hơn).
+    // Trước tuyệt chiêu: W không xuống dưới 6, R không dưới 8 (chạm sàn thì coi như né).
+    // Lượt cuối R đánh đưa W xuống sát nút, rồi W tung tuyệt chiêu lật kèo.
+    const SLOT = 600, ROUNDS = 3, N = quick ? 6 : 12;
+    const roundOf = (t) => Math.floor(t * ROUNDS / N);   // 3 hiệp, các lượt chia đều cho mỗi hiệp
+    const floorOf = (c) => (c === W ? 6 : 8);
+    const until = (t) => sleep(Math.max(0, t - performance.now()));
+    const hurtFx = (c) => { c.el.classList.remove("hit"); void c.el.offsetWidth; c.el.classList.add("hit"); };
+    let deck = [];
+    const nextMove = () => { if (!deck.length) deck = [...RING_MOVES].sort(() => Math.random() - 0.5); return deck.pop(); };
+    const dodge = (D) => { setAction(D, "hop", 500); fx("comic big", D.x, cy - H() * k * 1.2, pick(["NÉ! 😝", "HỤT RỒI! 🙃", "TRƯỢT! 😜"]), 550); beep(1200, 60, "sine", 0.05); };
+    // Trúng đòn: không xuống dưới sàn, hết chỗ thì coi như né. Trả về true nếu trúng.
+    const land = (A, D, base, crit) => {
+      const room = HP[D.id] - floorOf(D);
+      if (room < 2) { dodge(D); return false; }
+      const dmg = Math.round(Math.min(base * (crit ? 1.6 : 1) * (HP[A.id] <= 30 ? 1.5 : 1), room));
+      setHP(D, HP[D.id] - dmg); hurtFx(D);
+      fx("dmg", D.x, cy - H() * k * 1.3, (crit ? "💥-" : "-") + dmg, 800);
+      beep(rand(140, 220), 80, "square", 0.07); if (dmg >= 16 || crit) shake();
+      if (Math.random() < 0.3) say(D, pick(["Ui da!! 😣", "Chịu hông nổi!! 😵", "Đau quá! 🥲", "Hừm, được đó 😤"]), 800);
+      if (D === W && HP[W.id] <= 15) heartSnd();
+      return true;
+    };
+    // D bị trúng thì đánh trả A ngay trong lượt
+    const counter = (A, D) => {
+      setAction(D, "brawl", 400); fx("feather", D.x, cy - H() * k * 0.5, "🪽", 600, { "--dx": (A.x - D.x) + "px", "--dy": "0px" });
+      fx("comic big", D.x, cy - H() * k * 1.2, "PHẢN ĐÒN!", 500);
+      setTimeout(() => { if (alive()) land(D, A, rand(2, 7), false); }, 200);
+    };
+    // Đòn kết liễu của R: đưa W xuống sát nút
+    const finish = (D) => {
+      const nv = Math.max(2, Math.min(HP[D.id], Math.round(rand(6, 14)))), dmg = HP[D.id] - nv;
+      setHP(D, nv); hurtFx(D); fx("dmg", D.x, cy - H() * k * 1.3, "-" + dmg, 800); beep(180, 120, "square", 0.08); shake();
+      if (HP[D.id] <= 15) heartSnd();
+    };
+
     for (let t = 0; t < N; t++) {
       if (!alive()) return false;
-      const last = t === N - 1;
+      if (t > 0 && roundOf(t) !== roundOf(t - 1)) {          // hết hiệp: nghỉ rồi sang hiệp mới (ROUND 2, ROUND 3 chung kết)
+        const r = roundOf(t) + 1;
+        bigText(r === ROUNDS ? "ROUND 3 · CHUNG KẾT!" : `ROUND ${r} · ĐẤU TIẾP!`, "red", 900); beep(1800, 120, "sine", 0.1); beep(1800, 120, "sine", 0.1, 0.25);
+        await sleep(900); if (!alive()) return false;
+      }
+      const t0 = performance.now(), end = t0 + SLOT, last = t === N - 1;
       const atk = last ? R : (Math.random() < 0.5 ? R : W), def = atk === W ? R : W;
-      if (!moves.length) moves = [...RING_MOVES].sort(() => Math.random() - 0.5);
       const roll = Math.random();
-      const kind = last ? "hit" : roll < 0.14 ? "miss" : roll < 0.26 && HP[atk.id] < 75 ? "heal" : "hit";
+      const kind = last ? "hit" : roll < 0.1 ? "miss" : roll < 0.18 && HP[atk.id] < 75 ? "heal" : roll < 0.28 ? "block" : roll < 0.36 ? "combo" : "hit";
+
       if (kind === "heal") {
         const [hn, he] = pick([["🧋 HỒI MÁU", "🧋"], ["🍗 ĂN ĐÙI GÀ", "🍗"], ["🥛 UỐNG SỮA", "🥛"]]);
         fx("movename", cx, cy - H() * k * 2, hn, 650); setAction(atk, "dance");
-        prop(atk, he, "phone"); await sleep(280);
+        prop(atk, he, "phone"); await until(t0 + 280); if (!alive()) return false;
         const add = Math.round(rand(8, 20)); setHP(atk, HP[atk.id] + add);
         fx("dmg heal", atk.x, cy - H() * k * 1.3, "+" + add, 800); beep(880, 120, "triangle", 0.06);
-        await sleep(320); atk.el.querySelector(".prop")?.remove();
+        await until(end); atk.el.querySelector(".prop")?.remove();
         continue;
       }
-      const [name, anim] = moves.pop();
-      const crit = kind === "hit" && !last && Math.random() < 0.22;
-      // Giới hạn để trận luôn lật được: W không rớt dưới 6 trước tuyệt chiêu, R không dưới 8. Chạm giới hạn thì coi như né.
-      const cap = last ? Infinity : def === W ? HP[W.id] - 6 : HP[R.id] - 8;
-      const miss = kind === "miss" || cap < 2;
-      fx("movename", cx, cy - H() * k * 2, crit ? "💥 CHÍ MẠNG! " + name : name, 650);
+
+      const [name, anim] = nextMove();
+      const crit = !last && Math.random() < 0.22;
+      const tag = kind === "combo" ? "🔁 COMBO ×2 · " : crit ? "💥 CHÍ MẠNG! " : !last && HP[atk.id] <= 30 ? "😡 NỘ! " : "";
+      fx("movename", cx, cy - H() * k * 2, tag + name, 650);
       anim(atk, def, ctx);
-      await sleep(280);
-      if (!alive()) return false;
-      if (miss) {
-        setAction(def, "hop", 500); fx("comic big", def.x, cy - H() * k * 1.2, pick(["NÉ! 😝", "HỤT RỒI! 🙃", "TRƯỢT! 😜"]), 550); beep(1200, 60, "sine", 0.05);
-      } else {
-        const dmg = last ? Math.max(2, HP[W.id] - Math.round(rand(6, 14))) : Math.round(Math.min(rand(4, 20) * (crit ? 1.6 : 1), cap));
-        def.el.classList.remove("hit"); void def.el.offsetWidth; def.el.classList.add("hit");
-        setHP(def, HP[def.id] - dmg); fx("dmg", def.x, cy - H() * k * 1.3, (crit ? "💥-" : "-") + dmg, 800);
-        beep(rand(140, 220), 80, "square", 0.07); if (dmg >= 16 || crit) shake();
-        if (Math.random() < 0.3) say(def, pick(["Ui da!! 😣", "Chịu hông nổi!! 😵", "Đau quá! 🥲", "Hừm, được đó 😤"]), 800);
-        if (def === W && HP[W.id] <= 15) heartSnd();
+      await until(t0 + 280); if (!alive()) return false;
+
+      if (last) finish(def);
+      else if (kind === "miss") dodge(def);
+      else if (kind === "block") {
+        setAction(def, "brawl", 500); fx("comic big", def.x, cy - H() * k * 1.2, "🛡️ CHẶN!", 550); beep(520, 70, "square", 0.06);
+        const d = Math.min(Math.round(rand(1, 3)), Math.max(0, HP[def.id] - floorOf(def)));
+        if (d > 0) { setHP(def, HP[def.id] - d); fx("dmg", def.x, cy - H() * k * 1.3, "-" + d, 700); }
       }
-      await sleep(320);
+      else if (kind === "combo") {
+        land(atk, def, rand(3, 10), crit);
+        const [, anim2] = nextMove(); anim2(atk, def, ctx);
+        await until(t0 + 480); if (!alive()) return false;
+        land(atk, def, rand(3, 10), Math.random() < 0.22);
+      }
+      else if (land(atk, def, rand(3, 14), crit) && Math.random() < 0.25) counter(atk, def);
+      await until(end);
     }
+
     // Gồng + tuyệt chiêu lật kèo
     if (!alive()) return false;
     say(W, pick(["Chưa xong đâu… 😤", "Tới lượt tui!! 🔥", "Gồng lên nào!! 💪", "Vì phần quà!! 🎁"]), 900);
@@ -2180,6 +2227,7 @@
     setTimeout(() => R.el.classList.add("out"), 900);
     setAction(W, "cheer", 1500);
     await sleep(1000);
+    await until(tR0 + RING_MS);                          // đài luôn đúng thời lượng để khớp config (admin, sảnh)
     return true;
   }
 
