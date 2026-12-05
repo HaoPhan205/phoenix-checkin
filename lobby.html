@@ -115,12 +115,14 @@
   body.crowd .chick:is(.named, .fresh, .busy, .arrive) .tag { opacity: 1; translate: 0 0; }
   body.crowd .chick:is(.fresh, .busy) { z-index: 40000 !important; }
   .chick.speaking { z-index: 50001 !important; }   /* con đang nói nằm trên cùng để bong bóng không bị che */
-  /* Tên 7 màu: thỉnh thoảng một con gà ngẫu nhiên, 2 giây */
+  /* 7 sắc cầu vồng: thỉnh thoảng một con gà ngẫu nhiên đổi màu cả thân lẫn tên, 6 giây */
   .chick.rainbow { z-index: 46000 !important; }
   .chick.rainbow .tag { opacity: 1 !important; translate: 0 0 !important; color: #fff; text-shadow: 0 1px 3px #000a; border-color: #fff;
     background: linear-gradient(90deg, #ff3b3b, #ff9f1a, #ffe11a, #3ccf4e, #1aa3ff, #4b4bff, #b04bff, #ff3b3b) 0 0 / 300% 100%;
-    animation: seven 2s linear; box-shadow: 0 0 18px #ffffffaa; }
-  @keyframes seven { 0% { background-position: 0 0; scale: 1 } 15% { scale: 1.15 } 30%,100% { scale: 1 } 100% { background-position: 150% 0 } }
+    animation: seven 1.5s linear infinite; box-shadow: 0 0 18px #ffffffaa; }
+  @keyframes seven { from { background-position: 0 0 } to { background-position: 150% 0 } }
+  .chick.rainbow .body img { animation: rainbowbody 1.4s linear infinite; }
+  @keyframes rainbowbody { from { filter: hue-rotate(0deg) saturate(1.8) brightness(1.15) drop-shadow(0 0 10px #fff) } to { filter: hue-rotate(360deg) saturate(1.8) brightness(1.15) drop-shadow(0 0 10px #fff) } }
   /* Gà của chính người đang xem trên điện thoại */
   .chick.me { z-index: 45000 !important; }
   .chick.me .tag { opacity: 1 !important; translate: 0 0 !important; background: linear-gradient(180deg, #fff1c1, #ffb347); color: #3a1200; text-shadow: none; border-color: #fff; box-shadow: 0 0 0 3px #ff8a1f, 0 0 24px #ffb347; }
@@ -230,8 +232,8 @@
   @keyframes tense { 25% { translate: -3px 1px } 75% { translate: 3px -1px } }
   .reel.win { border-color: #ffd36b; color: #3a1200; background: linear-gradient(180deg, #fff3c4, #ffd36b 55%, #f5a623); box-shadow: 0 0 0 8px #ffd36b55, 0 0 70px #ffd36b; animation: winpop .5s cubic-bezier(.3,1.8,.5,1); }
   @keyframes winpop { from { scale: 1.35 } }
-  .fx.flash { position: fixed; inset: 0; left: 0 !important; top: 0 !important; z-index: 100003; background: radial-gradient(circle, #fffbe8, #ffd36b88 60%, transparent); animation: flash .7s ease-out forwards; pointer-events: none; }
-  @keyframes flash { from { opacity: 1 } to { opacity: 0 } }
+  .fx.bigflash { position: fixed; inset: 0; left: 0 !important; top: 0 !important; transform: none; z-index: 100003; background: radial-gradient(circle, #fffbe8, #ffd36b88 60%, transparent); animation: bigflash .7s ease-out forwards; pointer-events: none; }
+  @keyframes bigflash { from { opacity: 1 } to { opacity: 0 } }
   .chick.out { opacity: .2; filter: grayscale(1); transition: opacity .5s, filter .5s; }
   .chick.out .tag { opacity: 0 !important; }
   .chick.fin { z-index: 51000 !important; }
@@ -243,6 +245,72 @@
     font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: clamp(90px, 16vw, 300px); line-height: 1; white-space: nowrap;
     color: #ffde3b; -webkit-text-stroke: .04em #7a1200; text-shadow: 0 .06em 0 #7a1200, 0 0 60px #ff6a1a; animation: cdpop .65s ease-out forwards; }
   @keyframes cdpop { 0% { transform: translate(-50%,-50%) scale(2.2); opacity: 0 } 25% { transform: translate(-50%,-50%) scale(1); opacity: 1 } 75% { opacity: 1 } 100% { transform: translate(-50%,-50%) scale(.85); opacity: 0 } }
+  /* Đại chiến: kiểu bị hạ, đạn bay, võ đài, thanh máu */
+  .chick.launch .wrap { animation: launch .9s cubic-bezier(.3,.6,.6,1) forwards; }
+  @keyframes launch { to { translate: calc(var(--dir, 1) * -45vw) -75vh; rotate: calc(var(--dir, 1) * -900deg); opacity: 0 } }
+  .chick.burnt .body { filter: brightness(.3) sepia(.6); }
+  .chick.zap .body { animation: zap .12s steps(2) 5; }
+  @keyframes zap { 50% { filter: invert(1) brightness(2) } }
+  .chick.hit .body { animation: hitk .3s ease-out; }
+  @keyframes hitk { 30% { filter: brightness(3); translate: calc(var(--dir, 1) * -12%) 0 } }
+  .fx.proj { font-size: max(26px, calc(var(--h) * .32)); animation: proj var(--t, .42s) linear forwards; z-index: 60001; }
+  @keyframes proj { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(900deg) } }
+  .fx.bolt { width: 8px; transform: translateX(-50%); background: linear-gradient(#fff, #9ff0ff 60%, #fff); box-shadow: 0 0 25px 8px #9ff0ff, 0 0 60px #3cc8ff;
+    clip-path: polygon(0 0, 100% 0, 100% 30%, 300% 32%, 100% 60%, 200% 62%, 100% 100%, 0 100%); animation: bolt .45s steps(3) forwards; }
+  @keyframes bolt { 0%,60% { opacity: 1 } 30% { opacity: .3 } 100% { opacity: 0 } }
+  .fx.flame { font-size: max(24px, calc(var(--h) * .3)); white-space: nowrap; animation: flame .6s ease-out forwards; filter: drop-shadow(0 0 12px #ff6a1a); }
+  @keyframes flame { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.8); opacity: 0 } }
+  .fx.boom { font-size: max(80px, calc(var(--h) * 1.4)); animation: boom .9s ease-out forwards; z-index: 60002; }
+  @keyframes boom { 0% { transform: translate(-50%,-50%) scale(.2) } 30% { transform: translate(-50%,-50%) scale(1.3) } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0 } }
+  .fx.comic.big { font-size: max(34px, calc(var(--h) * var(--fin, 1) * .35)); z-index: 60003; }
+  body.shake #stage { animation: shk .35s linear; }
+  @keyframes shk { 20% { translate: -10px 6px } 40% { translate: 9px -6px } 60% { translate: -7px -4px } 80% { translate: 5px 5px } }
+  .countdown.gold { color: #fff3c4; text-shadow: 0 .06em 0 #7a3a00, 0 0 60px #ffd36b; font-size: clamp(60px, 10vw, 200px); }
+  .countdown.red { color: #ff3b3b; -webkit-text-stroke: .035em #fff; text-shadow: 0 .06em 0 #5a0000, 0 0 60px #ff3b3b; font-size: clamp(50px, 8vw, 160px); }
+  .countdown.ko { font-size: clamp(100px, 20vw, 380px); }
+  .ring { position: absolute; z-index: 50500; width: var(--rw); height: calc(var(--rw) * .42); transform: translate(-50%, -78%); pointer-events: none;
+    animation: ringin .7s cubic-bezier(.3,1.5,.5,1); transition: opacity .5s, scale .5s; }
+  .ring.bye { opacity: 0; scale: .6; }
+  @keyframes ringin { from { scale: 0 .2; opacity: 0 } }
+  .ring .mat { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; border-radius: 10px; transform: perspective(700px) rotateX(58deg); transform-origin: 50% 100%;
+    background: radial-gradient(60% 70% at 50% 50%, #3d7bff, #1c3fa8); box-shadow: inset 0 0 0 5px #ffffff55, 0 30px 50px #000c; }
+  .ring .apron { position: absolute; left: 1%; right: 1%; bottom: -16%; height: 18%; border-radius: 0 0 8px 8px; display: grid; place-items: center;
+    background: linear-gradient(#d4202a, #7a0d12); color: #ffd36b; font-weight: 900; letter-spacing: .4em; font-size: max(12px, calc(var(--rw) * .045)); box-shadow: 0 10px 30px #000a; }
+  .ring .post { position: absolute; bottom: 30%; width: max(8px, calc(var(--rw) * .018)); height: 70%; border-radius: 4px; background: linear-gradient(90deg, #888, #eee, #888); }
+  .ring .post.l { left: 9%; } .ring .post.r { right: 9%; }
+  .ring .rope { position: absolute; left: 9%; right: 9%; height: max(3px, calc(var(--rw) * .008)); border-radius: 3px; box-shadow: 0 0 10px #fff8; }
+  .ring .r1 { bottom: 52%; background: #ff3b3b; } .ring .r2 { bottom: 70%; background: #fff; } .ring .r3 { bottom: 88%; background: #3c7bff; }
+  .hpbox[hidden], .reel[hidden] { display: none; }
+  .hpbox { display: flex; align-items: center; gap: .6em; margin: .4em auto 0; font-size: clamp(14px, 1.6vw, 32px); }
+  .hpbox .side { flex: 1; min-width: 8em; text-align: left; }
+  .hpbox .side.r { text-align: right; }
+  .hpbox b { display: block; font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: 1.3em; color: #fff; text-shadow: 0 2px 8px #000; }
+  .hpbox i { display: flex; height: .9em; width: 12em; border-radius: 99px; background: #0009; border: 2px solid #fff; overflow: hidden; }
+  .hpbox .side.r i { justify-content: flex-end; }
+  .hpbox u { display: block; height: 100%; width: 100%; transition: width .35s cubic-bezier(.3,1.4,.5,1), background .3s; background: linear-gradient(#7dff9a, #19b34a); }
+  .hpbox u[data-lv="mid"] { background: linear-gradient(#ffe37a, #f0a500); }
+  .hpbox u[data-lv="lo"] { background: linear-gradient(#ff8a8a, #d81b1b); animation: blink .4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .4 } }
+  .hpbox .vs { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 2em; color: #ffde3b; -webkit-text-stroke: .04em #7a1200; text-shadow: 0 0 20px #ff6a1a; }
+  /* Tiết mục luân phiên */
+  .scene-cap { position: fixed; left: 50%; bottom: 13vh; z-index: 100000; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+    padding: .35em 1.1em; border-radius: 99px; font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: clamp(16px, 1.8vw, 36px); letter-spacing: .06em;
+    color: #fff; background: linear-gradient(90deg, #ff3b6ecc, #ff8a1fcc, #ffd36bcc); box-shadow: 0 0 0 3px #fff4, 0 10px 40px #ff6a1a88; animation: capin .6s cubic-bezier(.3,1.6,.5,1); transition: opacity .5s, translate .5s; }
+  .scene-cap.out { opacity: 0; translate: 0 20px; }
+  @keyframes capin { from { transform: translateX(-50%) scale(.3); opacity: 0 } }
+  .chick.hype .body { animation: dance .28s ease-in-out infinite !important; }
+  .chick.beat .body { animation: beat .33s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1,1); filter: brightness(1) } 50% { transform: scale(1.06,.92) translateY(-4%); filter: brightness(1.45) saturate(1.4) drop-shadow(0 0 10px #ff8a1f) } }
+  .chick .prop { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); font-size: max(18px, calc(var(--h) * .3)); pointer-events: none; z-index: 2; }
+  .chick .prop.book { left: 30%; bottom: 25%; }
+  .chick .prop.shades { bottom: 62%; left: 46%; font-size: max(14px, calc(var(--h) * .2)); animation: crownin .5s cubic-bezier(.3,1.6,.5,1); }
+  .chick .prop.desk { bottom: -6%; font-size: max(26px, calc(var(--h) * .5)); }
+  .chick .prop.phone { left: 75%; bottom: 70%; animation: crownbob 1.2s ease-in-out infinite; }
+  @keyframes crownin { from { scale: 0; opacity: 0 } }
+  body.party .beam { animation-duration: .5s !important; opacity: .85; }
+  body.party .bg::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; animation: strobe 1.2s steps(4) infinite;
+    background: radial-gradient(40% 30% at 30% 40%, #ff3b6e44, transparent), radial-gradient(40% 30% at 70% 40%, #3cc8ff44, transparent); }
+  @keyframes strobe { 25% { filter: hue-rotate(90deg) } 50% { filter: hue-rotate(180deg); opacity: .4 } 75% { filter: hue-rotate(270deg) } }
   /* Thẻ kết quả: giữ trên sảnh tới khi admin bấm tiếp */
   .win-card { position: fixed; left: 50%; top: 17vh; z-index: 100001; transform: translateX(-50%); pointer-events: none; transition: opacity .6s;
     display: flex; align-items: center; gap: clamp(12px, 1.6vw, 30px); padding: clamp(12px, 1.4vw, 26px) clamp(20px, 2.6vw, 50px) clamp(12px, 1.4vw, 26px) clamp(12px, 1.4vw, 26px);
@@ -951,6 +1019,249 @@
     return true;
   }
 
+  // ---------- Tiết mục luân phiên trên sảnh (cả nhóm cùng diễn) ----------
+  const STOP = Symbol("stop");
+  const isBrother = (c) => c.role === "brosis" && c.gender === "nam", isSister = (c) => c.role === "brosis" && c.gender !== "nam";
+  const isAlumBro = (c) => c.role === "cuubrosis" && c.gender === "nam", isAlumSis = (c) => c.role === "cuubrosis" && c.gender !== "nam";
+  function caption(t, ms) {
+    document.querySelector(".scene-cap")?.remove();
+    const e = document.createElement("div"); e.className = "scene-cap"; e.textContent = t; document.body.appendChild(e);
+    setTimeout(() => { e.classList.add("out"); setTimeout(() => e.remove(), 500); }, ms);
+  }
+  // Chọn n con rảnh, ưu tiên theo điều kiện, thiếu thì lấy con bất kỳ
+  function cast(prefs, n) {
+    const free = freeChicks().sort(() => Math.random() - 0.5), out = [];
+    for (const f of prefs) { const c = free.find((x) => !out.includes(x) && f(x)) || free.find((x) => !out.includes(x)); if (c) out.push(c); }
+    for (const c of free) { if (out.length >= n) break; if (!out.includes(c)) out.push(c); }
+    return out.slice(0, Math.max(prefs.length, n));
+  }
+  const notes = (c, set = ["♪", "♫", "🎵", "🎶"]) => fx("note", c.x + rand(-20, 20), c.y - H() * 0.9, pick(set), 1600, { "--dx": rand(-60, 60) + "px" });
+  const confetti = (x, y, n = 70) => sky.burst(x, y, ["#ff3b6e", "#ffd36b", "#3cc8ff", "#7dff9a", "#b04bff", "#fff"], n, 1);
+  const clampX = (x) => { const b = bounds(); return Math.min(b.x1, Math.max(b.x0, x)); };
+  const clampY = (y) => { const b = bounds(); return Math.min(b.y1, Math.max(b.y0, y)); };
+
+  async function scene(name, crew, fn) {
+    if (crew.length < 2 || restoreBattle) return false;
+    active++;
+    for (const c of crew) { c.busy = true; c.onArrive = null; c.el.classList.add("busy"); }
+    const step = async (ms) => { await sleep(ms); if (restoreBattle || !crew.every((c) => chicks.includes(c))) throw STOP; };
+    const go = (pairs, ms = 7000) => Promise.race([Promise.all(pairs.map(([c, x, y]) => walkTo(c, clampX(x), clampY(y)))), sleep(ms)])
+      .then(() => { for (const [c] of pairs) if (c.onArrive) c.onArrive = null; if (restoreBattle) throw STOP; });
+    try { caption(name, 5000); await fn(step, go); }
+    catch (e) { if (e !== STOP) console.error(e); }
+    finally {
+      document.body.classList.remove("party");
+      for (const c of crew) {
+        c.el.classList.remove("beat", "hype"); c.el.querySelector(".prop")?.remove();
+        if (restoreBattle) continue;                               // đang đại chiến: để trận đánh quản lý
+        c.busy = false; c.el.classList.remove("busy"); c.speed = c._scSp || c.speed; delete c._scSp; setAction(c, "idle", rand(800, 2000));
+      }
+      active--;
+    }
+    return true;
+  }
+  const prop = (c, emoji, cls = "") => { c.el.querySelector(".prop")?.remove(); const e = document.createElement("div"); e.className = "prop " + cls; e.textContent = emoji; c.el.querySelector(".wrap").appendChild(e); return e; };
+  const stageC = () => { const b = bounds(); return { cx: innerWidth / 2, cy: b.y0 + (b.y1 - b.y0) * 0.55, b }; };
+
+  const SCENES = {
+    // Brother và Sister thi nhảy, cả sảnh cổ vũ
+    async danceBattle() {
+      const crew = cast([isBrother, isSister], 8);
+      return scene("💃 PHOENIX DANCE BATTLE 🕺", crew, async (step, go) => {
+        const [A, B, ...fans] = crew, { cx, cy } = stageC(), g = H() * 0.9;
+        await go([[A, cx - g, cy], [B, cx + g, cy], ...fans.map((f, i) => [f, cx + (i - (fans.length - 1) / 2) * H() * 0.95, cy - H() * 0.9])]);
+        face(A, true); face(B, false); fans.forEach((f) => face(f, f.x < cx));
+        await say(A, pick(["Brother lên sàn! 🕺", "Xem tui nè! 😎"]), 1200);
+        for (const [who, other] of [[A, B], [B, A], [A, B], [B, A]]) {
+          setAction(who, "dance"); who.el.classList.add("hype"); setAction(other, "idle");
+          for (let i = 0; i < 3; i++) { notes(who); await step(330); }
+          who.el.classList.remove("hype");
+          fans.forEach((f) => Math.random() < 0.5 && setAction(f, "cheer", 900));
+        }
+        setAction(A, "dance"); setAction(B, "dance"); A.el.classList.add("hype"); B.el.classList.add("hype");
+        await step(900);
+        const W = Math.random() < 0.5 ? A : B;
+        fans.forEach((f) => setAction(f, "cheer", 1800));
+        fans.slice(0, 3).forEach((f, i) => setTimeout(() => say(f, pick(["Hòa đi mà 🤣", `${shortName(W.name)} đỉnh! 🔥`, "Nữa đi! 👏"]), 1200), i * 300));
+        sparks(W.x, W.y - H() * 0.8, 18); await say(W, pick(["Tui thắng nha! 🏆", "Dễ ợt 😎"]), 1500);
+      });
+    },
+    // Mentor đang đọc sách, bất ngờ vứt sách rồi quẩy
+    async mentorParty() {
+      const crew = cast([(c) => c.role === "mentor"], 4);
+      return scene("📖 MENTOR BẤT NGỜ QUẨY", crew, async (step, go) => {
+        const [M, ...watch] = crew, { cx, cy } = stageC();
+        await go([[M, cx, cy], ...watch.map((w, i) => [w, cx + (i % 2 ? 1 : -1) * H() * (1.4 + i * 0.4), cy + rand(-0.4, 0.4) * H()])]);
+        watch.forEach((w) => face(w, w.x < M.x)); setAction(M, "idle");
+        prop(M, "📖", "book"); await say(M, pick(["Đọc sách cho nghiêm túc… 🤓", "Tập trung, tập trung… 📚"]), 1600);
+        await step(700);
+        M.el.querySelector(".prop")?.remove();
+        fx("fly", M.x, M.y - H() * 0.6, "📖", 950, { "--dx": H() * 2.5 + "px" });
+        fx("comic", M.x, M.y - H() * 1.1, "QUẨY!!", 800); beep(880, 120, "square", 0.05);
+        M.el.classList.add("hype"); setAction(M, "dance");
+        for (let i = 0; i < 8; i++) { notes(M); if (i === 2) watch.forEach((w) => setAction(w, "hop", 700)); if (i === 3 && watch[0]) say(watch[0], "😱 Mentor quẩy kìa!!", 1300); await step(300); }
+        watch.forEach((w) => setAction(w, "dance"));
+        await say(M, pick(["Thầy cũng biết quẩy chứ bộ 😎", "Hết giờ học rồi!! 🔥"]), 1500);
+      });
+    },
+    // Hai tân sinh viên rụt rè, BroSis kéo vào nhảy chung
+    async freshmen() {
+      const crew = cast([(c) => c.role === "tansinhvien", (c) => c.role === "tansinhvien", (c) => c.role === "brosis", (c) => c.role === "brosis"], 4);
+      return scene("🐣 TÂN SINH VIÊN NHẬP HỘI", crew, async (step, go) => {
+        const [F1, F2, B1, B2 = B1] = crew, { cx, cy, b } = stageC();
+        F1._scSp = F1.speed; F2._scSp = F2.speed; F1.speed = F2.speed = 0.45;      // bước rụt rè
+        await go([[F1, b.x0 + H(), cy], [F2, b.x0 + H() * 0.2, cy + H() * 0.3], [B1, cx + H(), cy], [B2, cx + H() * 2, cy]], 4000);
+        face(F1, true); face(F2, true);
+        await say(F1, pick(["Ơ… cho em nhập hội với 🥺", "Mọi người ơi… em mới tới 👉👈"]), 1600);
+        face(B1, false); face(B2, false);
+        await say(B1, pick(["Vô đây quẩy chung nè! 🙌", "Ngại gì, vô luôn! 🔥"]), 1400);
+        F1.speed = F2.speed = 2.5;
+        await go([[B1, cx - H() * 0.6, cy], [B2, cx + H() * 0.6, cy], [F1, cx - H() * 1.8, cy], [F2, cx + H() * 1.8, cy]], 4000);
+        [F1, B1, B2, F2].forEach((c) => setAction(c, "dance"));
+        for (let i = 0; i < 6; i++) { notes(pick(crew)); await step(330); }
+        hearts(F1, 4); hearts(F2, 4);
+        await say(F2, pick(["Nhà Phoenix vui quá trời 🥹", "Em thương nhà mình rồi 💖"]), 1500);
+      });
+    },
+    // Brother chơi DJ, Sister khuấy động, lửa nhấp nháy theo beat
+    async dj() {
+      const crew = cast([isBrother, isSister], 10);
+      return scene("🎧 PHOENIX DJ · DROP THE BEAT", crew, async (step, go) => {
+        const [D, S, ...crowd] = crew, { cx, cy } = stageC();
+        await go([[D, cx, cy - H() * 0.9], [S, cx, cy + H() * 0.1], ...crowd.map((c, i) => [c, cx + (i - (crowd.length - 1) / 2) * H() * 0.9, cy + H() * 0.9 + (i % 2) * H() * 0.3])]);
+        prop(D, "🎛️", "desk"); face(S, Math.random() < 0.5);
+        await say(D, "Drop the beat!! 🎧", 1100);
+        document.body.classList.add("party");
+        crew.forEach((c) => { c.el.classList.add("beat"); if (c !== D) setAction(c, "dance"); });
+        await say(S, pick(["Giơ tay lên nào!! 🙌", "Mọi người ơi quẩy lên!! 🔥"]), 1200);
+        for (let i = 0; i < 12; i++) {
+          if (i % 3 === 0) beep(i % 6 ? 110 : 82, 120, "sine", 0.18);
+          notes(pick(crew)); if (i % 4 === 0) crowd.forEach((c) => setAction(c, pick(["dance", "cheer"])));
+          await step(330);
+        }
+        confetti(cx, cy - H() * 1.5);
+        await say(D, "Phoenix in the house!! 🔥", 1300);
+      });
+    },
+    // Hội cựu trở lại: bước vào cực ngầu, đeo kính đen rồi nhảy
+    async alumni() {
+      const crew = cast([isAlumBro, isAlumSis], 6);
+      return scene("😎 HỘI CỰU TRỞ LẠI", crew, async (step, go) => {
+        const [A, B, ...fans] = crew, { cx, cy, b } = stageC();
+        A._scSp = A.speed; B._scSp = B.speed; A.speed = B.speed = 0.6;              // bước chậm như phim
+        A.x = b.x0; B.x = b.x1; place(A); place(B);
+        await go([[A, cx - H() * 0.6, cy], [B, cx + H() * 0.6, cy], ...fans.map((f, i) => [f, cx + (i % 2 ? 1 : -1) * H() * (1.8 + i * 0.3), cy + H() * 0.5])], 5000);
+        face(A, true); face(B, false);
+        prop(A, "🕶️", "shades"); prop(B, "🕶️", "shades"); beep(196, 300, "sawtooth", 0.05);
+        await say(A, pick(["Tụi anh chị trở lại rồi đây 😎", "Huyền thoại đã về 🔥"]), 1400);
+        setAction(A, "dance"); setAction(B, "dance"); A.el.classList.add("hype"); B.el.classList.add("hype");
+        fans.forEach((f) => { face(f, f.x < cx); setAction(f, "cheer", 2000); });
+        if (fans[0]) say(fans[0], pick(["Huyền thoại! 🙌", "Ngầu quá trời 😍"]), 1300);
+        for (let i = 0; i < 6; i++) { notes(pick([A, B])); await step(330); }
+      });
+    },
+    // Chuyến tàu Phoenix: 8 con nối đuôi quanh sảnh
+    async train() {
+      const prefs = CHOICES.map((ch) => (c) => c.role === ch.role && (!ROLES[ch.role].gendered || c.gender === ch.gender));
+      const crew = cast(prefs, 8).slice(0, 8);
+      return scene("🚂 CHUYẾN TÀU PHOENIX", crew, async (step, go) => {
+        const { cx, cy, b } = stageC(), rx = (b.x1 - b.x0) * 0.38, ry = (b.y1 - b.y0) * 0.38;
+        const P = (t) => [cx + Math.cos(t) * rx, cy + Math.sin(t) * ry];
+        const lag = 0.32;                                         // khoảng cách giữa các toa
+        crew.forEach((c) => { c._scSp = c.speed; c.speed = 3; });
+        await go(crew.map((c, i) => [c, ...P(-i * lag)]), 4000);
+        await say(crew[0], "Tàu Phoenix khởi hành! 🚂 Tu tuuu!", 1300);
+        crew.forEach((c) => (c.speed = 2.2));
+        for (let k = 1; k <= 22; k++) {
+          crew.forEach((c, i) => walkTo(c, ...P(k * 0.3 - i * lag)));
+          if (k % 5 === 0) { fx("comic", crew[0].x, crew[0].y - H(), "TU TUUU 🚂", 700); beep(330, 200, "triangle", 0.06); beep(440, 200, "triangle", 0.06, 0.2); }
+          if (k % 3 === 0) notes(pick(crew));
+          await step(330);
+        }
+        crew.forEach((c) => { c.onArrive = null; setAction(c, "cheer", 1500); });
+        await say(crew.at(-1), "Hết ga rồi, xuống tàu! 🛑", 1300);
+      });
+    },
+    // Flashmob: từng con chạy ra từ các góc, xếp đội hình, nhảy đồng bộ
+    async flashmob() {
+      const crew = cast([], Math.min(9, freeChicks().length));
+      return scene("⚡ FLASHMOB", crew, async (step, go) => {
+        const { cx, cy, b } = stageC(), n = crew.length, cols = Math.ceil(Math.sqrt(n)), gx = H() * 1.05, gy = H() * 0.75;
+        const corners = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]];
+        crew.forEach((c) => { c._scSp = c.speed; c.speed = 4; });
+        await go(crew.map((c, i) => [c, ...corners[i % 4]]), 3500);
+        for (let i = 0; i < n; i++) {                              // lần lượt chạy vào đội hình
+          const c = crew[i], r = Math.floor(i / cols), q = i % cols;
+          walkTo(c, cx + (q - (cols - 1) / 2) * gx, cy + (r - 0.5) * gy).then(() => setAction(c, "idle"));
+          fx("comic", c.x, c.y - H(), "⚡", 500); await step(280);
+        }
+        await step(1200);
+        crew.forEach((c) => { c.onArrive = null; face(c, true); });
+        await say(crew[0], "5, 6, 7, 8! 💃", 1000);
+        for (let i = 0; i < 8; i++) {                              // nhảy đồng bộ: cùng quay, cùng nhún
+          const right = i % 2 === 0;
+          crew.forEach((c) => { face(c, right); setAction(c, i % 4 === 3 ? "hop" : "dance"); });
+          beep(i % 2 ? 660 : 440, 90, "square", 0.04);
+          await step(420);
+        }
+        crew.forEach((c) => setAction(c, "cheer", 1500)); confetti(cx, cy - H() * 1.4, 50);
+        fx("comic", cx, cy - H() * 1.6, "FLASHMOB! ⚡", 1200);
+        await step(1000);
+      });
+    },
+    // Selfie nhóm, có một con nhảy vào photobomb
+    async groupSelfie() {
+      const crew = cast([], Math.min(6, freeChicks().length));
+      if (crew.length < 3) return false;
+      return scene("🤳 PHOENIX SELFIE", crew, async (step, go) => {
+        const bomber = crew.pop(), { cx, cy, b } = stageC(), g = H() * 0.6;
+        await go(crew.map((c, i) => [c, cx + (i - (crew.length - 1) / 2) * g, cy + (i % 2) * H() * 0.15]));
+        crew.forEach((c) => face(c, false)); prop(crew[0], "🤳", "phone");
+        await say(crew[0], pick(["Chen vô chụp chung nè! 📸", "Ai cũng phải lên hình nha!"]), 1300);
+        for (const t of ["3…", "2…"]) { fx("comic", cx, cy - H() * 1.2, t, 500); crew.forEach((c) => setAction(c, "hop", 500)); await step(450); }
+        bomber._scSp = bomber.speed; bomber.speed = 6;
+        bomber.x = b.x1; place(bomber);
+        await go([[bomber, cx + g * (crew.length / 2 + 0.3), cy - H() * 0.2]], 1200);
+        face(bomber, false); setAction(bomber, "hop", 700); fx("comic", bomber.x, bomber.y - H() * 1.1, "PHOTOBOMB! 😜", 1100);
+        fx("comic", cx, cy - H() * 1.2, "1…", 400); await step(400);
+        fx("flash", cx, cy - H() * 0.5, "", 600); fx("comic", cx, cy - H() * 1.2, "TÁCH! 📸", 900); beep(1200, 60, "square", 0.06);
+        await step(700);
+        await say(crew[1] || crew[0], pick(["Ai vậy trời 😂", "Chụp lại!! 😤"]), 1200);
+        await say(bomber, pick(["Đẹp nhất tấm hình luôn 😜", "Không có tui là thiếu 😎"]), 1300);
+      });
+    },
+    // Quẩy bung nóc: cả sảnh bật nhảy, confetti, đèn bùng nổ
+    async raiseTheRoof() {
+      const crew = cast([], Math.min(24, freeChicks().length));
+      return scene("🎉 QUẨY BUNG NÓC 🎉", crew, async (step) => {
+        const { cx, cy, b } = stageC();
+        await say(crew[0], "Cả nhà ơi… QUẨY!!! 🔥", 1100);
+        document.body.classList.add("party");
+        for (let i = 0; i < 10; i++) {
+          crew.forEach((c) => { setAction(c, i % 2 ? "hop" : "dance"); c.el.classList.add("beat"); });
+          if (i % 2 === 0) confetti(rand(b.x0, b.x1), rand(innerHeight * 0.15, cy - H()), 60);
+          if (i % 3 === 0) sky.firework();
+          fx("comic", rand(b.x0, b.x1), rand(b.y0, b.y1) - H(), pick(["🎊", "🎉", "🔥", "✨"]), 900);
+          beep(i % 2 ? 130 : 98, 140, "sine", 0.16);
+          await step(400);
+        }
+        crew.forEach((c) => setAction(c, "cheer", 1600));
+        crew.slice(0, 4).forEach((c, i) => setTimeout(() => say(c, pick(["PHOENIX!! 🔥", "Bung nóc luôn!! 🎉", "Ò Ó O! 🐓"]), 1100), i * 350));
+        await step(1200);
+      });
+    },
+  };
+  const SCENE_ORDER = Object.keys(SCENES); let sceneBag = [];
+  function runScene(name) {
+    if (restoreBattle || freeChicks().length < 4) return;
+    if (!name) { if (!sceneBag.length) sceneBag = [...SCENE_ORDER].sort(() => Math.random() - 0.5); name = sceneBag.pop(); }   // lần lượt đủ 9 tiết mục rồi mới lặp
+    SCENES[name]();
+  }
+  (function sceneLoop() {
+    if (!document.hidden && chicks.length >= 4) runScene();
+    setTimeout(sceneLoop, rand(35000, 60000));
+  })();
+
   (function scheduler() {
     const maxActive = Math.min(5, Math.max(1, Math.floor(chicks.length / 5)));
     if (active < maxActive) {
@@ -1070,6 +1381,8 @@
     if (k === "9") startInteraction("rps");
     if (k === "0") squad();
     if (k === "r") rainbow();
+    if (k === "z") runScene();                                     // tiết mục kế tiếp
+    if ("asdghjklx".includes(k) && k.length === 1) runScene(SCENE_ORDER["asdghjklx".indexOf(k)]);
     if (k === "q" && chicks.length) { const seq = ++drawSeq; endDraw(seq); setLucky(null); spin(pick(chicks), "Thử quay số", seq); }
   });
 
@@ -1151,16 +1464,16 @@
     return { burst, firework };
   })();
 
-  // ---------- Tên 7 màu: cứ 20–30 giây, một con gà ngẫu nhiên đổi màu tên trong 2 giây ----------
+  // ---------- 7 sắc cầu vồng: cứ 8–14 giây, một con gà ngẫu nhiên đổi màu cả thân lẫn tên trong 6 giây ----------
   function rainbow() {
     const pool = chicks.filter((c) => !c.el.classList.contains("arrive") && !c.el.classList.contains("rainbow"));
     if (!pool.length) return;
     const c = pick(pool);
     c.el.classList.add("rainbow");
     sparks(c.x, c.y - H() * 1.05, 8);
-    setTimeout(() => c.el.classList.remove("rainbow"), 2000);
+    setTimeout(() => c.el.classList.remove("rainbow"), 6000);
   }
-  (function rainbowLoop() { if (!document.hidden) rainbow(); setTimeout(rainbowLoop, rand(20000, 30000)); })();
+  (function rainbowLoop() { if (!document.hidden) rainbow(); setTimeout(rainbowLoop, rand(8000, 14000)); })();
 
   // Đưa một con gà ra giữa sân khấu: chữ lớn, pháo hoa, cả sảnh cổ vũ
   async function honor(c, icon, msg) {
@@ -1229,7 +1542,7 @@
   function endDraw(seq) {
     if (seq !== drawSeq) return;
     restoreBattle?.();
-    document.querySelectorAll(".draw-head, .win-card, .countdown").forEach((e) => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); });
+    document.querySelectorAll(".draw-head, .win-card, .countdown, .ring").forEach((e) => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); });
   }
   function winCard(c, prize, animate) {
     document.querySelectorAll(".win-card").forEach((e) => e.remove());
@@ -1240,18 +1553,25 @@
     if (prize) w.querySelector(".pz").textContent = "🎁 " + prize;
     document.body.appendChild(w);
   }
-  // Đại chiến: cả sảnh đánh nhau, gà lần lượt bị hạ, còn đúng 1 con sống sót = người trúng
+  // Đại chiến: cả sảnh đánh loạn xạ, gà lần lượt bị hạ bằng đủ kiểu, 2 con cuối lên võ đài, con sống sót = người trúng
   let restoreBattle = null;
-  const OUCH = ["Á á á! 😵", "Tha tui! 🏳️", "Tui chưa ăn gì mà 😭", "Hẹn kiếp sau! 👻", "Ai đánh lén tui?! 😤", "Thôi về ngủ 😴", "Còn qua môn được hông 🥲", "Ủa gì kỳ vậy 😵‍💫"];
+  const OUCH = ["Á á á! 😵", "Tha tui! 🏳️", "Tui chưa ăn gì mà 😭", "Hẹn kiếp sau! 👻", "Ai đánh lén tui?! 😤", "Thôi về ngủ 😴", "Còn qua môn được hông 🥲", "Ủa gì kỳ vậy 😵‍💫", "Mẹ ơi cứu con 😭", "Chơi dơ quá nha! 😤"];
   const WIN = ["Tui là trùm! 😎", "Ai cản nổi tui! 🔥", "Quà về tay tui rồi! 🎁", "Phoenix vô địch! 🏆"];
+  const RINGTALK = [["Lên đây! 😤", "Sợ gì! 🔥"], ["Hôm nay mày xong rồi 👊", "Nói nhiều quá! 😏"], ["Quà là của tui! 🎁", "Mơ đi cưng 😎"]];
+  const bigText = (t, cls = "", ms = 900) => { const e = document.createElement("div"); e.className = "countdown " + cls; e.textContent = t; e.style.animationDuration = ms + "ms"; document.body.appendChild(e); setTimeout(() => e.remove(), ms); };
+  const shake = () => { document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 400); };
+  const cloudAt = (x, y, ms = 900) => fx("cloud", x, y, ["💥", "⭐", "🪶", "💨"].map((e, i) => `<span style="left:${10 + i * 22}%;top:${i % 2 ? 10 : 55}%;animation-delay:${i * 0.1}s">${e}</span>`).join(""), ms);
+  const throwAt = (A, B, emoji, ms = 420) => fx("proj", A.x, A.y - H() * 0.6, emoji, ms, { "--dx": (B.x - A.x) + "px", "--dy": (B.y - A.y) + "px", "--t": ms + "ms" });
+
   async function spin(winner, prize, seq, quick = false) {
     for (let i = 0; i < 15 && arriving; i++) await sleep(400);
     if (seq !== drawSeq) return;
-    const alive = () => seq === drawSeq;
+    const alive = () => seq === drawSeq, tStart = performance.now();
     restoreBattle?.();
-    document.querySelectorAll(".draw-head, .win-card, .countdown").forEach((e) => e.remove());
+    document.querySelectorAll(".draw-head, .win-card, .countdown, .ring").forEach((e) => e.remove());
     const head = document.createElement("div"); head.className = "draw-head";
-    head.innerHTML = `<div><span class="ic">🥊</span><span class="t">ĐẠI CHIẾN GÀ</span></div>${prize ? '<div class="p"></div>' : ""}<div class="reel"><span>Ai sẽ sống sót?</span></div>`;
+    head.innerHTML = `<div><span class="ic">🥊</span><span class="t">ĐẠI CHIẾN GÀ</span></div>${prize ? '<div class="p"></div>' : ""}<div class="reel"><span>Ai sẽ sống sót?</span></div>
+      <div class="hpbox" hidden><div class="side"><b></b><i><u></u></i></div><div class="vs">VS</div><div class="side r"><b></b><i><u></u></i></div></div>`;
     if (prize) head.querySelector(".p").textContent = "🎁 " + prize;
     document.body.appendChild(head);
     const reel = head.querySelector(".reel"), reelTxt = reel.querySelector("span");
@@ -1260,95 +1580,172 @@
     // Mọi con dừng việc đang làm
     const all = chicks.filter((c) => !c.el.classList.contains("arrive"));
     if (!all.includes(winner)) all.push(winner);
-    all.forEach((c) => { c.busy = true; c.onArrive = null; c.el.querySelector(".bubble")?.remove(); c.el.querySelector(".dizzy")?.remove(); setAction(c, "idle"); });
+    all.forEach((c) => { c.busy = true; c.onArrive = null; c._sp ??= c.speed; c.el.querySelector(".bubble")?.remove(); c.el.querySelector(".dizzy")?.remove(); setAction(c, "idle"); });
+    let ring = null;
     restoreBattle = () => {
       restoreBattle = null;
-      for (const c of all) { c.el.classList.remove("out", "fin"); c.el.querySelector(".dizzy")?.remove(); c.busy = false; if (chicks.includes(c)) setAction(c, "idle", rand(300, 1500)); }
+      ring?.remove(); document.body.classList.remove("shake");
+      for (const c of all) {
+        c.el.classList.remove("out", "fin", "launch", "burnt", "zap", "hit");
+        c.el.querySelector(".dizzy")?.remove(); c.busy = false; if (c._sp) { c.speed = c._sp; delete c._sp; }
+        if (chicks.includes(c)) setAction(c, "idle", rand(300, 1500));
+      }
     };
 
     // 3 · 2 · 1 · ĐÁNH!
     for (const [t, f] of quick ? [["ĐỔI NGƯỜI!", 880]] : [["3", 440], ["2", 440], ["1", 440], ["ĐÁNH!!", 880]]) {
       if (!alive()) break;
-      const cd = document.createElement("div"); cd.className = "countdown"; cd.textContent = t;
-      document.body.appendChild(cd); setTimeout(() => cd.remove(), 650);
-      beep(f, t.length > 1 ? 400 : 150, "square", 0.08);
+      bigText(t, "", 650); beep(f, t.length > 1 ? 400 : 150, "square", 0.08);
       await sleep(600);
     }
     if (!alive()) return;
 
-    // Hỗn chiến
+    // ---------- Hỗn chiến ----------
     const live = new Set(all);
-    all.forEach((c) => { face(c, Math.random() < 0.5); setAction(c, "brawl"); });
+    all.forEach((c) => { face(c, Math.random() < 0.5); setAction(c, "brawl"); c.speed = 3.2; });
     const others = all.filter((c) => c !== winner).sort(() => Math.random() - 0.5);
-    const runner = others.pop();                                        // người vào chung kết với người trúng
+    const runner = others.pop();                                        // con vào chung kết với người trúng
+    const safe = new Set([winner, runner]);                             // 2 con này không bị hạ trong hỗn chiến
     show(`Còn ${live.size} 🐔`);
+    const b0 = bounds();
     let chaosOn = true;
-    (async () => {                                                      // khói bụi, chữ POW khắp sảnh
+    (async () => {                                                      // chạy loạn, khói bụi khắp sảnh
       while (chaosOn && alive()) {
-        const arr = [...live]; const c = pick(arr);
-        if (c) {
-          const mx = c.x, my = c.y - H() * 0.5;
-          fx("cloud", mx, my, ["💥", "⭐", "🪶", "💨"].map((e, i) => `<span style="left:${10 + i * 22}%;top:${i % 2 ? 10 : 55}%;animation-delay:${i * 0.1}s">${e}</span>`).join(""), 900);
-          fx("comic", mx + rand(-1, 1) * H() * 0.5, my - H() * 0.3, pick(COMIC), 700);
-          fx("feather", mx, my, "🪶", 1400, { "--dx": rand(-120, 120) + "px", "--dy": rand(-90, 60) + "px" });
+        const arr = [...live];
+        for (let j = 0; j < Math.max(1, Math.round(arr.length / 12)); j++) {
+          const c = pick(arr); if (!c) break;
+          walkTo(c, Math.min(b0.x1, Math.max(b0.x0, c.x + rand(-1, 1) * H() * 3)), Math.min(b0.y1, Math.max(b0.y0, c.y + rand(-1, 1) * H() * 1.2)))
+            .then(() => live.has(c) && chaosOn && setAction(c, pick(["brawl", "brawl", "hop", "dance"])));
         }
-        await sleep(arr.length > 20 ? 180 : 320);
+        const c = pick(arr);
+        if (c) { cloudAt(c.x, c.y - H() * 0.5); fx("comic", c.x + rand(-1, 1) * H() * 0.5, c.y - H() * 0.8, pick(COMIC), 700); fx("feather", c.x, c.y - H() * 0.5, "🪶", 1400, { "--dx": rand(-120, 120) + "px", "--dy": rand(-90, 60) + "px" }); }
+        await sleep(arr.length > 20 ? 220 : 380);
       }
     })();
-    const knock = (c) => {
-      live.delete(c);
-      setAction(c, "ko"); face(c, Math.random() < 0.5);
-      const dz = document.createElement("div"); dz.className = "dizzy"; dz.textContent = "💫"; c.el.querySelector(".wrap").appendChild(dz);
-      setTimeout(() => { if (!c.el.classList.contains("lucky")) c.el.classList.add("out"); }, 700);
-      show(`Còn ${live.size} 🐔`); beep(rand(180, 320), 60, "square", 0.05);
-      if (live.size < 12 || Math.random() < 0.12) say(c, pick(OUCH), 1300);
+
+    // Kiểu bị hạ
+    const fallen = (c, style) => {
+      live.delete(c); c.onArrive = null; c.tx = c.x; c.ty = c.y;
+      face(c, Math.random() < 0.5);
+      if (style === "launch") { c.el.classList.add("launch"); setAction(c, "ko"); }
+      else {
+        setAction(c, "ko");
+        if (style === "burnt") c.el.classList.add("burnt");
+        if (style === "zap") c.el.classList.add("zap");
+        const dz = document.createElement("div"); dz.className = "dizzy"; dz.textContent = style === "burnt" ? "💨" : "💫"; c.el.querySelector(".wrap").appendChild(dz);
+      }
+      setTimeout(() => { if (!c.el.classList.contains("lucky")) c.el.classList.add("out"); }, style === "launch" ? 900 : 800);
+      show(`Còn ${live.size} 🐔`);
+      if (live.size < 12 || Math.random() < 0.1) say(c, pick(OUCH), 1300);
     };
-    const T = quick ? 2500 : 7000, n = others.length, t0 = performance.now();
-    for (let i = 0; i < n && alive(); i++) {                            // đầu trận gục hàng loạt, cuối trận thưa dần
-      const due = T * ((i + 1) / n) ** 2 - (performance.now() - t0);
+    const attacker = (v) => { const arr = [...live].filter((c) => c !== v); return arr.sort((p, q) => Math.hypot(p.x - v.x, p.y - v.y) - Math.hypot(q.x - v.x, q.y - v.y))[Math.floor(Math.random() * Math.min(3, arr.length))]; };
+    const ATTACKS = {
+      punch: async (v) => { const A = attacker(v); if (A) { face(A, v.x > A.x); setAction(A, "brawl"); }
+        cloudAt(v.x, v.y - H() * 0.5, 600); fx("comic", v.x, v.y - H(), pick(COMIC), 600); beep(rand(160, 260), 60, "square", 0.05); await sleep(250); fallen(v, "ko"); },
+      kick: async (v) => { const A = attacker(v); if (A) { face(A, v.x > A.x); setAction(A, "hop", 600); }
+        fx("comic", v.x, v.y - H(), pick(["SÚT!", "BAY!", "VÈO!"]), 600); beep(600, 120, "sawtooth", 0.05); await sleep(150); fallen(v, "launch"); },
+      egg: async (v) => { const A = attacker(v); if (!A) return fallen(v, "ko"); face(A, v.x > A.x); throwAt(A, v, "🥚"); await sleep(420);
+        fx("comic", v.x, v.y - H() * 0.8, "🍳", 900); beep(300, 80, "square", 0.05); fallen(v, "ko"); },
+      slipper: async (v) => { const A = attacker(v); if (!A) return fallen(v, "ko"); face(A, v.x > A.x); throwAt(A, v, "🩴"); await sleep(420);
+        fx("comic", v.x, v.y - H() * 0.9, "CHÁT!", 700); beep(220, 90, "square", 0.06); fallen(v, "ko"); },
+      bolt: async (v) => { const e = fx("bolt", v.x, 0, "", 450); e.style.height = (v.y - H() * 0.3) + "px"; beep(90, 300, "sawtooth", 0.08); shake(); await sleep(120); fallen(v, "zap"); },
+      fire: async (v) => { const A = attacker(v); if (A) { face(A, v.x > A.x); fx("flame", A.x, A.y - H() * 0.5, "🔥🔥🔥", 600, { "--dx": (v.x - A.x) + "px", "--dy": (v.y - A.y) + "px" }); }
+        await sleep(300); fx("comic", v.x, v.y - H() * 0.9, "🔥", 800); fallen(v, "burnt"); },
+    };
+    const STYLES = ["punch", "punch", "kick", "kick", "egg", "slipper", "bolt", "fire"];
+    const bomb = async (vs) => {
+      const cx = vs.reduce((t, c) => t + c.x, 0) / vs.length, cy = vs.reduce((t, c) => t + c.y, 0) / vs.length;
+      const bm = fx("proj", cx, cy - innerHeight * 0.5, "💣", 600, { "--dx": "0px", "--dy": innerHeight * 0.5 + "px", "--t": "600ms" });
+      await sleep(600);
+      fx("boom", cx, cy - H() * 0.4, "💥", 900); sky.burst(cx, cy - H() * 0.4, ["#ff8a1f", "#ffd36b", "#fff"], 50, 0.8); shake();
+      beep(60, 500, "sawtooth", 0.12); beep(40, 600, "sine", 0.2);
+      vs.forEach((v) => fallen(v, "launch"));
+    };
+    const T = quick ? 2500 : 7000, t0 = performance.now(), victims = others;
+    const pending = [];
+    for (let i = 0; i < victims.length && alive();) {
+      const due = T * ((i + 1) / victims.length) ** 2 - (performance.now() - t0);
       if (due > 0) await sleep(due);
-      knock(others[i]);
+      if (!alive()) break;
+      const left = victims.length - i;
+      if (left > 6 && Math.random() < 0.1) { const vs = victims.slice(i, i + 3 + Math.floor(Math.random() * 3)); i += vs.length; pending.push(bomb(vs)); continue; }
+      pending.push(ATTACKS[pick(STYLES)](victims[i])); i++;
     }
-    if (n === 0) await sleep(1500);
+    await Promise.all(pending);
+    // Hỗn chiến luôn kết thúc đúng mốc, để admin công bố cùng lúc với sảnh
+    const pad = (quick ? 3800 : 10300) - (performance.now() - tStart); if (pad > 0) await sleep(pad);
     chaosOn = false;
     if (!alive()) return restoreBattle?.();
 
-    // Chung kết 1–1
+    // ---------- Chung kết trên võ đài ----------
     if (runner) {
-      show("⚔️ CHUNG KẾT ⚔️"); reel.classList.add("tense");
-      setTimeout(() => alive() && show(`${shortName(winner.name)} ⚔️ ${shortName(runner.name)}`), 900);
-      winner.el.classList.add("fin"); runner.el.classList.add("fin");
-      // Sảnh đông thì gà nhỏ: phóng to 2 con chung kết cho cả hội trường thấy
       const k = Math.max(1, Math.min(3, innerHeight * 0.17 / H()));
       document.body.style.setProperty("--fin", k);
-      const b = bounds(), cx = innerWidth / 2, cy = b.y0 + (b.y1 - b.y0) * 0.7, gap = H() * 0.95 * k;
+      const b = bounds(), cx = innerWidth / 2, cy = b.y0 + (b.y1 - b.y0) * 0.72, gap = H() * 0.95 * k;
+      // võ đài mọc lên giữa sảnh
+      ring = document.createElement("div"); ring.className = "ring";
+      ring.style.left = cx + "px"; ring.style.top = cy + "px"; ring.style.setProperty("--rw", (gap * 2 + H() * k * 2.2) + "px");
+      ring.innerHTML = '<div class="post l"></div><div class="post r"></div><div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div><div class="mat"></div><div class="apron">PHOENIX</div>';
+      $("stage").appendChild(ring);
+      bigText("LÊN ĐÀI!", "gold", 1100); beep(392, 200, "square", 0.07); beep(523, 400, "square", 0.07, 0.2);
+      show(`${shortName(winner.name)} ⚔️ ${shortName(runner.name)}`); reel.classList.add("tense");
+      winner.el.classList.add("fin"); runner.el.classList.add("fin");
       const [L, R] = Math.random() < 0.5 ? [winner, runner] : [runner, winner];
-      for (const c of [L, R]) { c.speed = c.speed || 1; c._sp = c.speed; c.speed = 5; }
-      await Promise.race([Promise.all([walkTo(L, cx - gap, cy), walkTo(R, cx + gap, cy)]), sleep(1200)]);
-      for (const [c, x] of [[L, cx - gap], [R, cx + gap]]) { c.speed = c._sp; if (c.onArrive) { c.onArrive = null; c.x = x; c.y = cy; place(c); } }
+      L.speed = R.speed = 7;
+      await Promise.race([Promise.all([walkTo(L, cx - gap, cy), walkTo(R, cx + gap, cy)]), sleep(1000)]);
+      for (const [c, x] of [[L, cx - gap], [R, cx + gap]]) if (c.onArrive) { c.onArrive = null; c.x = x; c.y = cy; place(c); }
+      face(L, true); face(R, false); setAction(L, "hop", 600); setAction(R, "hop", 600);
+      const sp = fx("spot king", cx, 0, "", 9000); sp.style.height = cy + "px"; sp.style.transform = "translateX(-50%)";
       if (!alive()) return restoreBattle?.();
-      face(L, true); face(R, false);
-      const tn = pick(TAUNTS); say(L, tn[0], 900); setTimeout(() => alive() && say(R, tn[1], 900), 450);
-      setAction(L, "brawl"); setAction(R, "brawl");
-      heartSnd();
-      const cloud = fx("cloud", cx, cy - H() * 0.5, ["💥", "⭐", "🪶", "💨", "🔥"].map((e, i) =>
-        `<span style="left:${10 + i * 18}%;top:${i % 2 ? 10 : 55}%;animation-delay:${i * 0.1}s">${e}</span>`).join(""), 2000);
-      for (let i = 0; i < 4 && alive(); i++) {
-        fx("comic", cx + rand(-1, 1) * H() * 0.6, cy - H() * rand(0.6, 1.1), pick(COMIC), 600);
-        if (i === 2) heartSnd();
-        await sleep(450);
-      }
-      cloud.remove();
-      if (!alive()) return restoreBattle?.();
-      knock(runner); runner.el.classList.remove("fin"); reel.classList.remove("tense");
+      const tn = pick(RINGTALK); say(L, tn[0], 900); setTimeout(() => alive() && say(R, tn[1], 900), 400);
       await sleep(300);
+
+      // thanh máu
+      reel.hidden = true;
+      const hp = head.querySelector(".hpbox"); hp.hidden = false;
+      const sides = { [L.id]: hp.children[0], [R.id]: hp.children[2] };
+      sides[L.id].querySelector("b").textContent = shortName(L.name);
+      sides[R.id].querySelector("b").textContent = shortName(R.name);
+      const HP = { [winner.id]: 100, [runner.id]: 100 };
+      const setHP = (c, v) => { HP[c.id] = Math.max(0, v); const u = sides[c.id].querySelector("u"); u.style.width = HP[c.id] + "%"; u.dataset.lv = HP[c.id] > 50 ? "hi" : HP[c.id] > 25 ? "mid" : "lo"; };
+      setHP(winner, 100); setHP(runner, 100);
+      bigText("ROUND 1 · FIGHT!", "red", 800); beep(1800, 120, "sine", 0.1); beep(1800, 120, "sine", 0.1, 0.25);
+      await sleep(800);
+
+      // kịch bản: người trúng bị dồn tới sát nút rồi lật kèo
+      const W = winner, Rn = runner;
+      const script = quick
+        ? [[Rn, 30, 450], [W, 25, 450], [Rn, 55, 650], [W, 75, 500]]
+        : [[Rn, 18, 450], [W, 15, 450], [Rn, 25, 450], [Rn, 22, 500], [W, 20, 450], [Rn, 25, 750], [W, 30, 600], [W, 35, 500]];
+      const MOVES = ["BỐP!", "CHÁT!", "HUỴCH!", "ĐẤM!", "CÚ ĐÁ!", "MỔ!"];
+      for (const [atk, dmg, ms] of script) {
+        if (!alive()) return restoreBattle?.();
+        const def = atk === W ? Rn : W;
+        setAction(atk, "brawl"); setAction(def, "idle");
+        def.el.classList.remove("hit"); void def.el.offsetWidth; def.el.classList.add("hit");
+        cloudAt((L.x + R.x) / 2, cy - H() * k * 0.5, 500);
+        fx("comic big", def.x, cy - H() * k * 1.1, pick(MOVES), 650);
+        setHP(def, HP[def.id] - dmg); beep(rand(140, 220), 80, "square", 0.07);
+        if (dmg >= 25) shake();
+        if (def === W && HP[W.id] <= 15) { heartSnd(); say(W, "Chưa xong đâu… 😤", 900); }
+        await sleep(ms);
+      }
+      // K.O.
+      if (!alive()) return restoreBattle?.();
+      setHP(Rn, 0);
+      bigText("K.O.!", "red ko", 1200); fx("bigflash", 0, 0, "", 700); shake();
+      [0, 0.28, 0.56].forEach((t) => beep(1760, 250, "sine", 0.1, t));
+      fallen(Rn, "launch"); Rn.el.classList.remove("fin");
+      setAction(W, "cheer", 1500);
+      await sleep(1000);
     }
     if (!alive() || !chicks.includes(winner)) return restoreBattle?.();
 
-    // CÔNG BỐ
+    // ---------- CÔNG BỐ ----------
+    head.querySelector(".hpbox").hidden = true; reel.hidden = false; reel.classList.remove("tense");
     show(winner.name); reel.classList.add("win"); setLucky(winner.id);
     setAction(winner, "cheer", 2000); say(winner, pick(WIN), 1800);
-    fanfareSnd(); fx("flash", 0, 0, "", 700);
+    fanfareSnd(); fx("bigflash", 0, 0, "", 700);
     sparks(winner.x, winner.y - H() * 0.6, 28);
     sky.burst(winner.x, winner.y - H() * 0.5, ["#ffd36b", "#fff1c1", "#9ff0ff", "#ff8a1f"], 90, 1);
     await sleep(1100);
@@ -1356,11 +1753,11 @@
     head.style.opacity = 0; setTimeout(() => head.remove(), 600);
     winCard(winner, prize, true);
     for (let i = 0; i < 4; i++) setTimeout(() => alive() && sky.firework(), 1500 + i * 700);
-    setTimeout(() => alive() && restoreBattle?.(), 1600);              // gà bị hạ đứng dậy cổ vũ
-    winner.busy = false;
-    await sleep(1700);
-    if (alive()) await honor(winner, null);
+    setTimeout(() => { if (alive()) { ring?.classList.add("bye"); setTimeout(() => restoreBattle?.(), 500); } }, 1600);   // dỡ võ đài, gà bị hạ đứng dậy cổ vũ
+    await sleep(2200);
+    if (alive()) { winner.busy = false; await honor(winner, null); }
   }
+
   function applyDraw(d) {
     d ||= {};
     wonIds = new Set(Object.keys(d.winners || {})); markWinners();
