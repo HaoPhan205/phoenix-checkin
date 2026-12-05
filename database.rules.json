@@ -19,11 +19,11 @@
       ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "cur": {
-        ".validate": "newData.hasChildren(['id', 'ts']) && newData.child('id').isString() && newData.child('ts').isNumber() && (!newData.child('prize').exists() || (newData.child('prize').isString() && newData.child('prize').val().length <= 60))"
+        ".validate": "newData.hasChildren(['id', 'ts']) && newData.child('id').isString() && newData.child('ts').isNumber() && (!newData.child('prize').exists() || (newData.child('prize').isString() && newData.child('prize').val().length <= 60)) && (!newData.child('game').exists() || (newData.child('game').isString() && newData.child('game').val().length <= 20)) && (!newData.child('grp').exists() || (newData.child('grp').isString() && newData.child('grp').val().length <= 20))"
       },
       "winners": {
         "$id": {
-          ".validate": "newData.hasChildren(['ts']) && newData.child('ts').isNumber() && (!newData.child('prize').exists() || (newData.child('prize').isString() && newData.child('prize').val().length <= 60))"
+          ".validate": "newData.hasChildren(['ts']) && newData.child('ts').isNumber() && (!newData.child('prize').exists() || (newData.child('prize').isString() && newData.child('prize').val().length <= 60)) && (!newData.child('game').exists() || (newData.child('game').isString() && newData.child('game').val().length <= 20))"
         }
       },
       "skipped": {

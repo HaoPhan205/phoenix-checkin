@@ -85,3 +85,18 @@ export function choiceLabel(role, gender) {
   const c = CHOICES.find((c) => c.role === k && (!ROLES[k].gendered || c.gender === (gender === "nu" ? "nu" : "nam")));
   return c ? c.label : ROLES[k].label;
 }
+
+// Minigame quay số trên sảnh. Admin chọn game, sảnh đọc đúng bảng này để chạy đúng thời lượng.
+// ms: thời lượng đầy đủ, quickMs: khi bấm "Đổi người" (đánh lại nhanh).
+export const GAMES = {
+  battle: { name: "Đại chiến gà", emoji: "🥊", ms: 19900, quickMs: 11200, desc: "Cả sảnh đánh loạn xạ, 2 con cuối lên đài" },
+  race: { name: "Đua gà", emoji: "🏁", ms: 16000, quickMs: 8000, desc: "Chạy đua vượt nhau, ai về nhất là người trúng" },
+  spotlight: { name: "Đèn sân khấu", emoji: "🔦", ms: 14000, quickMs: 7000, desc: "Đèn nhảy từ gà này sang gà khác rồi dừng lại" },
+  rebirth: { name: "Phượng hoàng tái sinh", emoji: "🔥", ms: 16000, quickMs: 8000, desc: "Cháy thành tro, rồi hồi sinh rực rỡ" },
+  egg: { name: "Đập trứng vàng", emoji: "🥚", ms: 15000, quickMs: 8000, desc: "Đập từng quả, quả vàng cuối cùng nở ra người trúng" },
+  chairs: { name: "Tranh ghế", emoji: "🪑", ms: 18000, quickMs: 9000, desc: "Nhạc tắt là tranh ghế, con cuối cùng ngồi ghế thắng" },
+  claw: { name: "Máy gắp gà", emoji: "🕹️", ms: 15000, quickMs: 8000, desc: "Gắp hụt vài lần, lần cuối gắp trúng người trúng" },
+  slot: { name: "Máy xèng", emoji: "🎰", ms: 13000, quickMs: 7000, desc: "3 ô quay, ra 3 hình giống nhau là người trúng" },
+};
+// Lựa chọn "ngẫu nhiên" chỉ có ở trang admin: admin tự bốc một game khác game vừa chơi.
+export const GAME_RANDOM = "random";

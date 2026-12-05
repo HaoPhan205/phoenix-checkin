@@ -436,6 +436,43 @@
   @media (prefers-reduced-motion: reduce) { .beam, .floor, h1, .qr::before { animation: none; } }
   /* Chữ tiêu đề: Baloo 2 tròn trịa, dấu tiếng Việt đẹp */
   h1, .arrival strong, .milestone, .crown-banner .nm, .draw-head .t, .comic { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; font-weight: 800; }
+  /* ---------- Quay số: minigame trên sảnh ---------- */
+  .dimlayer { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #02010a; opacity: 0; z-index: 45500; pointer-events: none; transition: opacity .6s; }
+  .dimlayer.on { opacity: .86; }
+  .spotbeam { position: absolute; width: calc(var(--h) * 2.6); height: calc(var(--h) * 2.6); border-radius: 50%; transform: translate(-50%, -50%); z-index: 45550; pointer-events: none;
+    background: radial-gradient(circle, #fff8dcf0 0%, #ffe08a88 30%, #ffe08a22 55%, transparent 70%); transition: left .09s linear, top .09s linear; }
+  .chick.lit { z-index: 46000 !important; }
+  .chick.lit .body { filter: brightness(1.5) drop-shadow(0 0 14px #ffe08a); }
+  .chick.ashed { opacity: 0 !important; transition: opacity .5s; }
+  .chick.rebirth .wrap { animation: rebirth 1.6s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes rebirth { 0% { scale: .2; filter: brightness(3) } 55% { scale: 1.7; filter: brightness(2.2) } 100% { scale: 1.35; filter: brightness(1.2) } }
+  .ash { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--h) * .4); opacity: .8; pointer-events: none; z-index: 45000; }
+  .pile { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--h) * .9); letter-spacing: -.1em; pointer-events: none; z-index: 47000; }
+  .pile.flare { animation: flare .5s ease-in-out infinite alternate; }
+  @keyframes flare { to { filter: drop-shadow(0 0 18px #ff8a1f) brightness(1.4); } }
+  .drawegg { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--h) * .95); line-height: 1; pointer-events: none; z-index: 47000; }
+  .drawegg.wobble { animation: wob .35s linear 2; }
+  @keyframes wob { 25% { rotate: -12deg } 75% { rotate: 12deg } }
+  .drawegg.golden { filter: drop-shadow(0 0 16px #ffd36b) hue-rotate(35deg) brightness(1.25); }
+  .fx.gpop { animation: popup 1.3s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  .fx.gpop img { height: calc(var(--h) * 1.1); display: block; }
+  @keyframes popup { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) } 30% { opacity: 1; transform: translate(-50%, -110%) scale(1.1) } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1) } }
+  .chair { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--h) * .8); line-height: 1; pointer-events: none; z-index: 45000; }
+  .finishline { position: absolute; width: 8px; transform: translate(-50%, -50%); background: repeating-linear-gradient(#fff 0 10px, #111 10px 20px); z-index: 45000; pointer-events: none; }
+  .photo { position: absolute; transform: translate(-50%, -50%) rotate(-4deg); background: #fff; padding: 8px 8px 22px; border-radius: 6px; box-shadow: 0 10px 30px #000a; z-index: 47800; text-align: center; color: #222; font-weight: 800; pointer-events: none; }
+  .photo img { height: calc(var(--h) * 1.1); display: block; margin: 0 auto; }
+  .photo small { font-size: 14px; letter-spacing: .1em; }
+  .claw { position: absolute; width: 0; height: 0; transform: translate(-50%, 0); z-index: 47000; pointer-events: none; }
+  .claw .rope { position: absolute; left: 0; bottom: 100%; width: 3px; transform: translateX(-50%); background: #e8e8e8; height: 0; box-shadow: 0 0 6px #0008; }
+  .claw .jaw { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); font-size: calc(var(--h) * .9); line-height: 1; }
+  .slotbox { position: absolute; transform: translate(-50%, -50%); background: linear-gradient(#2b1450, #120624); border: 3px solid #ffd36b; border-radius: 18px; padding: 10px 12px 12px; z-index: 47500; text-align: center; color: #fff; box-shadow: 0 0 40px #ffd36b66; pointer-events: none; }
+  .slotbox .sb-top { font-family: "Baloo 2", sans-serif; font-weight: 800; color: #ffd36b; letter-spacing: .12em; margin-bottom: 8px; }
+  .slotbox .reels { display: flex; gap: 8px; justify-content: center; }
+  .slotreel { width: var(--rs); height: var(--rs); overflow: hidden; border-radius: 10px; background: #fff; border: 2px solid #ffd36b; }
+  .slotreel .strip img { display: block; width: 100%; height: var(--rs); object-fit: contain; }
+  .slotbox .board { margin-top: 10px; background: #000; border: 2px solid #ff3b6e; border-radius: 8px; overflow: hidden; white-space: nowrap; height: 1.8em; line-height: 1.8em; color: #ffd36b; font-weight: 800; }
+  .slotbox .board span { display: inline-block; animation: slotmarq 6s linear infinite; }
+  @keyframes slotmarq { from { transform: translateX(60%) } to { transform: translateX(-100%) } }
 </style>
 </head>
 <body>
@@ -468,7 +505,7 @@
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
-  import { ROLES, EVENT, CHOICES, imgFor, genderOf, choiceLabel } from "./config.js";
+  import { ROLES, EVENT, CHOICES, GAMES, imgFor, genderOf, choiceLabel } from "./config.js";
   import { onCheckin, onDraw, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
@@ -1839,7 +1876,8 @@
     if (k === "i") runScene("lap");
     if (k === "u") runScene("catwalk");
     if (k.length === 1 && "asdghjklxecvbnm".includes(k)) runScene(SCENE_ORDER["asdghjklxecvbnm".indexOf(k)]);
-    if (k === "q" && chicks.length) { const seq = ++drawSeq; endDraw(seq); setLucky(null); spin(pick(chicks), "Thử quay số", seq, true, true); }
+    if (k === "q" && chicks.length) testSpin(pick(GAME_KEYS));
+    if (e.shiftKey && /^Digit[1-8]$/.test(e.code) && chicks.length) testSpin(GAME_KEYS[+e.code.slice(5) - 1]);
   });
 
   // Ẩn chuột và nút khi không động vào
@@ -2140,7 +2178,365 @@
     return true;
   }
 
-  async function spin(winner, prize, seq, quick = false, test = false) {
+  // ---------- Quay số: minigame trên sảnh ----------
+  // Người trúng do admin bốc sẵn (draw.cur.id). Minigame chỉ là màn trình diễn, luôn kết thúc ra đúng người đó.
+  const ABORT = Symbol("abort");
+  const CHEERS = ["Dô ta!! 📣", "Cố lên!! 🔥", "Hú hú!! 🎉", "Ráng nữa đi!! 😤", "Giỏi quá!! 👏", "Wow wow!! 🤩"];
+  const hashSeed = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // mulberry32: cùng seed thì cùng dãy số trên mọi máy
+  function rngFrom(seed) {
+    let a = seed | 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const gameMs = (cur) => { const g = GAMES[cur?.game] || GAMES.battle; return cur?.quick ? g.quickMs : g.ms; };
+  // Khán giả dạt sang hai bên sân khấu, xếp dãy 4 người, quay mặt vào giữa
+  function sideSpots(list, cx, cy, span) {
+    const b = bounds();
+    return list.map((c, j) => {
+      const left = j % 2 === 0, i = Math.floor(j / 2), col = Math.floor(i / 4), row = i % 4;
+      const x = cx + (left ? -1 : 1) * (span + H() * (0.9 + col * 0.95));
+      return [c, Math.min(b.x1, Math.max(b.x0, x)), clampY(cy + H() * (0.1 + row * 0.24))];
+    });
+  }
+
+  // Khung chung cho mọi minigame: khóa gà, hiện tiêu đề, dọn dẹp, công bố người trúng giống đại chiến
+  async function spinGame(game, winner, prize, seq, quick, test, seed, grp) {
+    for (let i = 0; i < 15 && arriving; i++) await sleep(400);
+    if (seq !== drawSeq) return;
+    const alive = () => seq === drawSeq, tStart = performance.now();
+    restoreBattle?.();
+    document.querySelectorAll(".draw-head, .win-card, .countdown, .ring").forEach((e) => e.remove());
+    const meta = GAMES[game], ms = quick ? meta.quickMs : meta.ms, rnd = rngFrom(seed);
+    const head = document.createElement("div"); head.className = "draw-head";
+    head.innerHTML = `<div><span class="ic">${meta.emoji}</span><span class="t">${meta.name}</span></div>${prize ? '<div class="p"></div>' : ""}<div class="reel"><span>${meta.desc}</span></div>`;
+    if (prize) head.querySelector(".p").textContent = "🎁 " + prize;
+    document.body.appendChild(head);
+    const reel = head.querySelector(".reel"), reelTxt = reel.querySelector("span");
+    const show = (t) => { reelTxt.textContent = t; reel.classList.remove("bump"); void reel.offsetWidth; reel.classList.add("bump"); };
+    const all = chicks.filter((c) => !c.el.classList.contains("arrive"));
+    if (!all.includes(winner)) all.push(winner);
+    all.forEach((c) => { c.busy = true; c.onArrive = null; c._sp ??= c.speed; c.el.querySelector(".bubble")?.remove(); c.el.querySelector(".dizzy")?.remove(); setAction(c, "idle"); });
+    const tmp = [];
+    let cleaned = false, cheerOn = false, cheerSpots = [];
+    const restore = () => {
+      if (cleaned) return;
+      cleaned = true; cheerOn = false; restoreBattle = null;
+      head.remove(); tmp.forEach((e) => e.remove()); document.body.classList.remove("shake");
+      for (const c of all) {
+        c.el.classList.remove("out", "fin", "launch", "burnt", "zap", "hit", "ult", "spinatk", "lit", "ashed", "rebirth");
+        c.el.querySelectorAll(".dizzy, .prop").forEach((e) => e.remove());
+        c.busy = false; if (c._sp) { c.speed = c._sp; delete c._sp; }
+        if (chicks.includes(c)) setAction(c, "idle", rand(300, 1500));
+      }
+    };
+    restoreBattle = restore;
+    const { cx, cy, b } = stageC();
+    const rest = all.filter((c) => c !== winner), grpPool = rest.filter((c) => !grp || c.role === grp);
+    const shuffle = (arr) => [...arr].sort(() => rnd() - 0.5);
+    const G = {
+      game, winner, quick, ms, rnd, cx, cy, b, all, tmp, show, shuffle, tStart,
+      stage: [winner],
+      cast(n) { const pool = shuffle(grpPool.length >= n - 1 ? grpPool : rest); this.stage = [winner, ...pool.slice(0, Math.max(0, n - 1))]; return this.stage; },
+      get crowd() { return all.filter((c) => !this.stage.includes(c)); },
+      T: (t) => t * (ms / meta.ms),                       // co thời gian theo thời lượng của game (chế độ đổi người)
+      wait: async (t) => { await sleep(t); if (!alive()) throw ABORT; },
+      mk(cls, x, y, html = "") { const e = document.createElement("div"); e.className = cls; e.style.left = x + "px"; e.style.top = y + "px"; if (html) e.innerHTML = html; $("stage").appendChild(e); tmp.push(e); return e; },
+      place: (c, x, y) => { c.x = x; c.y = y; place(c); },
+      walk: async (c, x, y, max = 2000) => { await Promise.race([walkTo(c, x, y), sleep(max)]); if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); } },
+      // Khán giả đi dạt sang hai bên rồi cổ vũ (nhóm gà không lên sân khấu)
+      async crowdTo(span) {
+        const spots = sideSpots(this.crowd, cx, cy, span);
+        if (spots.length) {
+          await Promise.race([Promise.all(spots.map(([c, x, y]) => walkTo(c, x, y))), sleep(3500)]);
+          spots.forEach(([c, x, y]) => { if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); } face(c, c.x < cx); setAction(c, "cheer"); });
+        }
+        cheerSpots = spots;
+        if (!cheerOn) {
+          cheerOn = true;
+          (async () => { while (cheerOn && alive() && !cleaned) { if (cheerSpots.length) say(pick(cheerSpots)[0], pick(CHEERS), 900); await sleep(rand(600, 1000)); } })();
+        }
+        return spots;
+      },
+    };
+    try { await GAME_FN[game](G); } catch (e) { if (e !== ABORT) console.error(e); }
+    cheerOn = false;
+    const left = tStart + ms - performance.now();              // đợi đến đúng lúc admin công bố
+    if (left > 0 && alive()) await sleep(left);
+    if (!alive()) return restore();
+    // Công bố người trúng: giống đại chiến
+    show(winner.name); reel.classList.add("win"); if (!test) setLucky(winner.id);
+    setAction(winner, "cheer", 2000); say(winner, pick(WIN), 1800);
+    fanfareSnd(); fx("bigflash", 0, 0, "", 700);
+    sparks(winner.x, winner.y - H() * 0.6, 28);
+    sky.burst(winner.x, winner.y - H() * 0.5, ["#ffd36b", "#fff1c1", "#9ff0ff", "#ff8a1f"], 90, 1);
+    await sleep(1100);
+    if (!alive()) return restore();
+    head.style.opacity = 0; setTimeout(() => head.remove(), 600);
+    const card = winCard(winner, prize, true);
+    if (test) setTimeout(() => { card.style.opacity = 0; setTimeout(() => card.remove(), 600); }, 4000);
+    for (let i = 0; i < 4; i++) setTimeout(() => alive() && sky.firework(), 1500 + i * 700);
+    setTimeout(() => { if (alive()) restore(); }, 1600);
+    await sleep(2200);
+    if (alive()) { winner.busy = false; await honor(winner, null); }
+  }
+
+  // ----- Các minigame: mỗi cái nhận G, kết thúc luôn ra đúng G.winner -----
+  // Đua gà: mô phỏng trước theo seed, người trúng được chỉnh để về nhất; ảnh finish khi về đích
+  async function gRace(G) {
+    const { cx, cy, b, winner, T, wait, mk, rnd } = G, lanes = G.cast(7), n = lanes.length;
+    const x0 = Math.max(b.x0, cx - H() * 8), x1 = Math.min(b.x1, cx + H() * 8), K = 40;
+    const laneY = (i) => b.y0 + (b.y1 - b.y0) * (0.22 + 0.56 * (i + 0.5) / n);
+    const prof = lanes.map(() => ({ base: 0.8 + rnd() * 0.4, f: 0.4 + rnd() * 0.5, ph: rnd() * 6.28, amp: 0.25 + rnd() * 0.35 }));
+    const sim = (boost) => {
+      const cum = lanes.map(() => 0), path = [], fin = lanes.map(() => -1);
+      for (let t = 0; t < 400; t++) {
+        lanes.forEach((c, i) => {
+          if (fin[i] >= 0) return;
+          const p = prof[i]; cum[i] += p.base * (i === 0 ? boost : 1) * (1 + p.amp * Math.sin(p.f * t + p.ph));
+          if (cum[i] >= K) fin[i] = t;
+        });
+        path.push(cum.map((v) => Math.min(1, v / K)));
+        if (fin.every((f) => f >= 0)) break;
+      }
+      return { path, fin };
+    };
+    let boost = 1, S = sim(boost);
+    for (let g = 0; g < 200; g++) {
+      const others = S.fin.slice(1).map((f) => (f < 0 ? 1e9 : f));
+      if (S.fin[0] >= 0 && S.fin[0] < Math.min(...others)) break;
+      boost += 0.03; S = sim(boost);
+    }
+    lanes.forEach((c, i) => { c.x = x0; c.y = laneY(i); place(c); face(c, true); setAction(c, "idle"); });
+    mk("finishline", x1, (b.y0 + b.y1) / 2).style.height = (b.y1 - b.y0) * 0.8 + "px";
+    await G.crowdTo(H() * 9 + H());
+    const weights = S.path.map((_, t) => (t > S.fin[0] - 6 && t <= S.fin[0] ? 2.2 : 1));
+    const W = weights.reduce((a, c) => a + c, 0), total = T(11000);
+    const LEAD = ["Đang dẫn đầu! 🥇", "Bứt tốc!! 🚀", "Ai bắt kịp tui không? 😎", "Nóng quá nóng quá! 🔥"];
+    let lead = -1;
+    for (let t = 0; t < S.path.length; t++) {
+      S.path[t].forEach((p, i) => { const c = lanes[i]; c.x = x0 + (x1 - x0) * p; place(c); if (!(S.fin[i] >= 0 && t > S.fin[i])) setAction(c, "hop", 260); });
+      if (t % 8 === 0) { const lp = S.path[t].indexOf(Math.max(...S.path[t])); if (lp !== lead) { lead = lp; say(lanes[lp], pick(LEAD), 1000); } }
+      if (t === S.fin[0]) {
+        mk("photo", x1 + H() * 1.2, laneY(0) - H() * 0.5, `<img src="${imgFor(winner.role, winner.gender)}" alt=""><small>📸 FINISH</small>`);
+        beep(1320, 200, "square", 0.08);
+      }
+      await wait(total * weights[t] / W);
+    }
+    await wait(T(600));
+  }
+
+  // Đèn sân khấu: tắt đèn, vệt sáng nhảy nhanh rồi chậm dần, dừng ở người trúng
+  async function gSpotlight(G) {
+    const { cx, cy, winner, T, wait, mk, rnd } = G, n = Math.min(10, G.all.length), stage = G.cast(n);
+    stage.forEach((c, i) => { G.place(c, cx + (i - (n - 1) / 2) * H() * 0.95, cy); face(c, false); setAction(c, "idle"); });
+    await G.crowdTo((n / 2) * H() * 0.95 + H() * 0.8);
+    const dim = G.mk("dimlayer", 0, 0), beam = G.mk("spotbeam", cx, cy);
+    setTimeout(() => dim.classList.add("on"), 30);
+    await wait(T(600));
+    const J = 18, ds = Array.from({ length: J }, (_, k) => 70 + k * k * 5), sum = ds.reduce((a, c) => a + c, 0), scale = T(14000 * 0.7 - 600) / sum;
+    let prev = -1;
+    for (let k = 0; k < J; k++) {
+      let idx = 0;
+      if (k < J - 1 && n > 1) {                       // chọn ngẫu nhiên khác ô vừa sáng (không lặp vô hạn khi n = 2)
+        const opts = Array.from({ length: n - 1 }, (_, i) => i + 1), alt = opts.filter((i) => i !== prev);
+        idx = (alt.length ? alt : opts)[Math.floor(rnd() * (alt.length || opts.length))];
+      }
+      prev = idx;
+      stage.forEach((c) => c.el.classList.remove("lit"));
+      const c = stage[idx]; c.el.classList.add("lit");
+      beam.style.left = c.x + "px"; beam.style.top = (c.y - H() * 0.55) + "px";
+      beep(600 + k * 40, 50, "square", 0.04);
+      await wait(ds[k] * scale);
+    }
+    setAction(winner, "dance", 2000);
+    await wait(T(900));
+    dim.classList.remove("on");
+    await wait(T(500));
+  }
+
+  // Phượng hoàng tái sinh: gà lần lượt cháy thành tro, đống tro bùng lửa, người trúng hồi sinh
+  async function gRebirth(G) {
+    const { cx, cy, winner, T, wait, mk, rnd } = G, n = Math.min(6, G.all.length), stage = G.cast(n);
+    stage.forEach((c, i) => { G.place(c, cx + (i - (n - 1) / 2) * H() * 1.05, cy); face(c, c.x < cx); setAction(c, "idle"); });
+    await G.crowdTo((n / 2) * H() * 1.05 + H() * 0.8);
+    const burn = stage.filter((c) => c !== winner).sort(() => rnd() - 0.5), per = T(16000 * 0.6) / Math.max(1, burn.length);
+    for (const c of burn) {
+      setAction(c, "hop", 400); c.el.classList.add("burnt");
+      fx("comic big", c.x, c.y - H() * 1.5, pick(["ÁI, NÓNG!! 🔥", "CHÁY RỒI! 🔥", "Hừ hực 🔥🔥"]), 700);
+      cloudAt(c.x, c.y - H() * 0.5, 800);
+      beep(160 + rnd() * 120, 180, "sawtooth", 0.05);
+      await wait(per * 0.6);
+      c.el.classList.add("ashed"); mk("ash", c.x, c.y - H() * 0.1, "💨");
+      await wait(per * 0.4);
+    }
+    const pile = mk("pile flare", cx, cy - H() * 0.1, "🪨🔥🪨");
+    await wait(T(600));
+    winner.el.classList.remove("ashed"); G.place(winner, cx, cy); setAction(winner, "idle");
+    winner.el.classList.add("rebirth");
+    fx("bigflash", 0, 0, "", 700); shake(); sky.burst(cx, cy - H() * 0.5, ["#ff8a1f", "#ffd36b", "#fff"], 80, 1);
+    fx("comic big", cx, cy - H() * 2.2, "🔥 PHƯỢNG HOÀNG TÁI SINH! 🔥", 1800);
+    pile.remove();
+    setAction(winner, "dance", 3000);
+    await wait(T(1800));
+  }
+
+  // Đập trứng vàng: 8–12 quả, mỗi quả nứt lộ gà "trượt rồi", quả vàng cuối cùng nở ra người trúng
+  async function gEgg(G) {
+    const { cx, cy, winner, T, wait, mk, rnd } = G, K = 8 + Math.floor(rnd() * 5), gi = Math.floor(rnd() * K);
+    G.cast(1);
+    const ex = (i) => cx + (i - (K - 1) / 2) * H() * 1.1, ey = cy - H() * 0.4;
+    const eggs = Array.from({ length: K }, (_, i) => mk("drawegg", ex(i), ey, "🥚"));
+    G.place(winner, cx, cy + H() * 0.4); winner.el.classList.add("ashed"); face(winner, false); setAction(winner, "idle");
+    await G.crowdTo((K / 2) * H() * 1.1 + H());
+    const avail = Math.max(1500, G.tStart + G.ms * 0.8 - performance.now());     // thời gian còn lại cho các quả trứng
+    const order = [...Array(K).keys()].filter((i) => i !== gi).sort(() => rnd() - 0.5), per = Math.max(60, (avail - K * T(350) - T(500)) / K);
+    for (const i of order) {
+      const e = eggs[i]; e.classList.add("wobble"); await wait(T(350));
+      e.classList.remove("wobble"); e.textContent = "💥";
+      const other = pick(G.all.filter((c) => c !== winner));
+      if (other) fx("gpop", ex(i), ey - H() * 0.7, `<img src="${imgFor(other.role, other.gender)}" alt="">`, 1300);
+      fx("comic big", ex(i), ey - H() * 1.3, pick(["Trượt rồi! 😝", "Hụt! 🐣", "Ế, không phải! 😜", "Gà con đâu rồi?! 😂"]), 900);
+      beep(300 + rnd() * 200, 120, "triangle", 0.06);
+      await wait(per);
+    }
+    const g = eggs[gi];
+    g.classList.add("wobble"); await wait(T(500)); g.classList.remove("wobble");
+    g.classList.add("golden"); g.textContent = "✨";
+    fx("bigflash", 0, 0, "", 700); sparks(ex(gi), ey, 30); fanfareSnd();
+    fx("comic big", ex(gi), ey - H() * 1.4, "🏆 TRỨNG VÀNG!!", 1500);
+    winner.el.classList.remove("ashed"); setAction(winner, "hop", 800);
+    await G.walk(winner, ex(gi), ey + H() * 0.3, Math.max(600, T(1200)));
+    setAction(winner, "dance", 3000);
+    say(winner, pick(["Trứng vàng là của tui! 🥇", "Ra rồi nè! 🐥", "Gà vàng đây! ✨"]), 1500);
+  }
+
+  // Tranh ghế: nhạc nổi lên, nhạc tắt thì tranh ghế, mỗi vòng loại gần một nửa, người trúng luôn có ghế
+  async function gChairs(G) {
+    const { cx, cy, b, winner, T, wait, mk, rnd } = G;
+    let players = [winner, ...G.cast(8).slice(1)];
+    const RX = Math.min(b.x1 - b.x0, H() * 12) / 2, RY = RX * 0.3;
+    const onRing = (a, rx, ry) => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, players.length))));
+    const roundMs = T(18000 * 0.85) / rounds;
+    let angOff = rnd() * 6.28;
+    while (players.length > 1) {
+      const P = players.length, C = Math.ceil(P / 2);
+      const chairPos = Array.from({ length: C }, (_, i) => onRing(angOff + (i / C) * 6.283, RX * 0.55, RY * 0.55));
+      const chairEls = chairPos.map(([x, y]) => mk("chair", x, y, "🪑"));
+      bigText("🎵 NHẠC NỔI LÊN!", "", T(900));
+      const steps = 7;
+      for (let s = 0; s < steps; s++) {
+        angOff += 0.42;
+        players.forEach((c, i) => { const a = angOff + (i / P) * 6.283; const [x, y] = onRing(a, RX, RY); G.place(c, x, y); face(c, Math.cos(a) < 0); setAction(c, "hop", 300); });
+        if (s % 2 === 0) beep(520, 60, "square", 0.04);
+        await wait(roundMs * 0.45 / steps);
+      }
+      bigText("🛑 DỪNG!!", "red", T(700)); beep(880, 300, "square", 0.08);
+      // Người trúng giành ghế trước, còn lại lao theo thứ tự ngẫu nhiên
+      const order = [winner, ...G.shuffle(players.slice(1))], taken = new Set(), sit = new Map();
+      for (const c of order) {
+        let best = -1, bd = 1e9;
+        chairPos.forEach(([x, y], i) => { if (taken.has(i)) return; const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = i; } });
+        if (best >= 0) { taken.add(best); sit.set(c, chairPos[best]); }
+      }
+      await Promise.race([Promise.all(players.map((c) => {
+        const p = sit.get(c) || [clampX(cx + (c.x < cx ? -1 : 1) * RX * 1.3), clampY(cy + RY * 0.8)];
+        return walkTo(c, p[0], p[1]);
+      })), sleep(T(1000))]);
+      const losers = players.filter((c) => !sit.has(c));
+      players.forEach((c) => { c.onArrive = null; const p = sit.get(c); if (p) { G.place(c, p[0], p[1]); setAction(c, "dance", 1500); } });
+      losers.forEach((c, i) => {
+        const x = clampX(cx + (i % 2 ? 1 : -1) * RX * 1.35), y = clampY(cy + RY * (0.4 + (i % 3) * 0.25));
+        G.place(c, x, y); setAction(c, "ko"); c.el.classList.add("out");
+        fx("comic big", x, y - H() * 1.4, "😵 OUT!!", 900);
+      });
+      await wait(roundMs * 0.15);
+      chairEls.forEach((e) => e.remove());
+      players = players.filter((c) => sit.has(c));
+      await wait(roundMs * 0.15);
+    }
+    setAction(winner, "dance", 3000);
+    bigText("🏆 GHẾ VÀNG!", "gold", T(900));
+    await wait(T(900));
+  }
+
+  // Máy gắp gà: gắp hụt 2 lần, lần cuối gắp trúng người trúng và nhấc lên
+  async function gClaw(G) {
+    const { cx, cy, b, winner, T, wait, mk, rnd } = G, stage = G.cast(Math.min(12, G.all.length));
+    const span = Math.min(b.x1 - b.x0, H() * 14) / 2, top = b.y0 - H() * 0.5;
+    stage.forEach((c) => { G.place(c, cx + (rnd() * 2 - 1) * span * 0.85, cy + H() * (0.1 + rnd() * 0.7)); face(c, rnd() < 0.5); setAction(c, "idle"); });
+    await G.crowdTo(span + H() * 0.8);
+    const claw = mk("claw", cx, top, '<div class="rope"></div><div class="jaw">🪝</div>');
+    const rope = claw.querySelector(".rope"), jaw = claw.querySelector(".jaw");
+    const moveClaw = (x, y, ms) => {
+      claw.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms ease-in-out`;
+      rope.style.transition = `height ${ms}ms ease-in-out`;
+      claw.style.left = x + "px"; claw.style.top = y + "px"; rope.style.height = Math.max(0, y - top) + "px";
+      return wait(ms);
+    };
+    for (let m = 0; m < 2; m++) {
+      const target = pick(stage.filter((c) => c !== winner)) || winner;
+      await moveClaw(target.x, target.y - H() * 0.6, T(1000));
+      jaw.textContent = "✊"; await wait(T(400));
+      setAction(target, "hop", 400);
+      fx("comic big", target.x, target.y - H() * 1.6, pick(["HỤT RỒI! 😜", "Gần lắm! 😝", "Hông trúng nha! 🙃"]), 900);
+      jaw.textContent = "🪝";
+      await moveClaw(target.x, top, T(900));
+    }
+    await moveClaw(winner.x, winner.y - H() * 0.6, T(1000));
+    jaw.textContent = "✊"; await wait(T(400));
+    setAction(winner, "hop", 3000);
+    claw.style.transition = "none"; rope.style.transition = "none";
+    const steps = 16, y0 = winner.y - H() * 0.6;
+    for (let s = 1; s <= steps; s++) {
+      const y = y0 + (top - y0) * (s / steps);
+      claw.style.top = y + "px"; rope.style.height = Math.max(0, y - top) + "px";
+      G.place(winner, winner.x, y + H() * 0.6);
+      await wait(T(1600) / steps);
+    }
+    fx("comic big", cx, top + H() * 0.5, "🎉 TRÚNG RỒI!", 1200); fanfareSnd();
+    await wait(T(1200));
+  }
+
+  // Máy xèng: 3 ô quay hình gà, ô dừng lần lượt, ra 3 hình người trúng rồi tên chạy trên bảng đèn
+  async function gSlot(G) {
+    const { cx, cy, winner, all, T, wait, mk, rnd } = G, RS = Math.max(96, H() * 2.2), NI = 22, pics = all.filter((c) => c !== winner);
+    G.place(winner, cx, cy + H() * 1.3); face(winner, false); setAction(winner, "idle");
+    await G.crowdTo(RS * 1.8 + H());
+    const box = mk("slotbox", cx, cy - RS * 0.9, '<div class="sb-top">🎰 PHOENIX SLOT</div><div class="reels"></div><div class="board"><span></span></div>');
+    box.style.setProperty("--rs", RS + "px"); box.style.width = (RS * 3 + H()) + "px";
+    const reelsEl = box.querySelector(".reels"), board = box.querySelector(".board span");
+    const strips = [];
+    for (let r = 0; r < 3; r++) {
+      const reel = document.createElement("div"); reel.className = "slotreel";
+      const strip = document.createElement("div"); strip.className = "strip";
+      strip.innerHTML = Array.from({ length: NI }, (_, i) => { const p = i === NI - 1 ? winner : pick(pics) || winner; return `<img src="${imgFor(p.role, p.gender)}" alt="">`; }).join("");
+      reel.appendChild(strip); reelsEl.appendChild(reel); strips.push(strip);
+    }
+    await wait(T(300));
+    const durs = [3000, 4200, 5400].map((d) => T(d));
+    strips.forEach((s, r) => { s.style.transition = `transform ${durs[r]}ms cubic-bezier(.15,.7,.2,1)`; s.style.transform = `translateY(${-(NI - 1) * RS}px)`; });
+    durs.forEach((d) => setTimeout(() => beep(900, 90, "square", 0.05), d));
+    await wait(Math.max(...durs) + 200);
+    board.textContent = `★ ${winner.name} ★   ★ ${winner.name} ★   ★ ${winner.name} ★   `;
+    setAction(winner, "dance", 2500); fanfareSnd();
+    await wait(T(1200));
+  }
+
+  const GAME_FN = { race: gRace, spotlight: gSpotlight, rebirth: gRebirth, egg: gEgg, chairs: gChairs, claw: gClaw, slot: gSlot };
+  const GAME_KEYS = Object.keys(GAMES);
+  // Thử tay: Q = game ngẫu nhiên, Shift+1..8 = đúng từng game (không ghi vào Firebase)
+  function testSpin(game) {
+    const seq = ++drawSeq; endDraw(seq); setLucky(null);
+    spin(pick(chicks), "Thử: " + GAMES[game].name, seq, true, true, game, hashSeed("test" + seq + Date.now()), "");
+  }
+  // Điểm vào chung: đại chiến dùng luôn bản cũ, game khác đi qua spinGame
+  async function spin(winner, prize, seq, quick = false, test = false, game = "battle", seed = 0, grp = "") {
+    if (game === "battle" || !GAME_FN[game]) return spinBattle(winner, prize, seq, quick, test);
+    return spinGame(game, winner, prize, seq, quick, test, seed, grp);
+  }
+
+  async function spinBattle(winner, prize, seq, quick = false, test = false) {
     for (let i = 0; i < 15 && arriving; i++) await sleep(400);
     if (seq !== drawSeq) return;
     const alive = () => seq === drawSeq, tStart = performance.now();
@@ -2290,9 +2686,9 @@
     if (!cur) return setLucky(null);
     const c = chicks.find((x) => x.id === cur.id);
     if (!c) return setLucky(cur.id);
-    if (first && Date.now() - cur.ts > 11000) { setLucky(cur.id); return winCard(c, cur.prize, false); }   // mở trang sau khi quay xong: hiện luôn kết quả
+    if (first && Date.now() - cur.ts > gameMs(cur) + 1500) { setLucky(cur.id); return winCard(c, cur.prize, false); }   // mở trang sau khi quay xong: hiện luôn kết quả
     setLucky(null);
-    spin(c, cur.prize, seq, !!cur.quick);
+    spin(c, cur.prize, seq, !!cur.quick, false, cur.game || "battle", hashSeed(cur.id + ":" + cur.ts), cur.grp || "");
   }
 
   // Bắt đầu nhận dữ liệu sau khi mọi thứ đã sẵn sàng

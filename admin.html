@@ -152,6 +152,13 @@
   }
   /* Chữ tiêu đề: Baloo 2 tròn trịa, dấu tiếng Việt đẹp */
   h1, h2, .kpi .val { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; font-weight: 800; }
+  .gpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+  .gcard { text-align: left; color: var(--ink); background: #0000002e; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+  .gcard .e { font-size: 26px; line-height: 1.1; }
+  .gcard b { font-size: 15px; }
+  .gcard small { color: var(--muted); font-size: 12px; }
+  .gcard .d { color: var(--dim); font-size: 12px; line-height: 1.35; margin-top: 2px; }
+  .gcard.on { border-color: var(--gold); box-shadow: 0 0 0 2px #ffd36b55; background: #ffd36b1a; }
 </style>
 </head>
 <body>
@@ -261,14 +268,15 @@
     <!-- Tab: Quay số -->
     <div data-pane="draw" hidden>
       <div class="card">
-        <h2>🥊 Đại chiến gà · quay số trên sảnh</h2>
-        <p class="muted">Bấm quay: màn sảnh đếm 3-2-1, cả sảnh gà lao vào đánh nhau, gục dần, 2 con cuối lên võ đài đấu chung kết, con sống sót là người trúng (khoảng 20 giây). Ai đã trúng hoặc bị đổi sẽ không bị chọn lại.</p>
-        <div class="row" style="margin-top:10px">
+        <h2>🎲 Quay số trên sảnh</h2>
+        <p class="muted">Chọn một minigame rồi bấm quay. Người trúng được bốc ngẫu nhiên từ danh sách (ai đã trúng hoặc bị đổi sẽ không bị chọn lại). Sảnh chỉ diễn màn, luôn kết thúc đúng người này.</p>
+        <div class="gpick" id="gpick"></div>
+        <div class="row" style="margin-top:12px">
           <input id="dPrize" class="grow" type="text" maxlength="60" placeholder="Giải thưởng (VD: Giải nhì · tai nghe)">
           <select id="dGrp" aria-label="Ai được quay"><option value="">Tất cả trong sảnh</option></select>
         </div>
         <div class="row" style="margin-top:12px">
-          <button class="spin" id="dSpin" type="button">🥊 Bắt đầu đại chiến</button>
+          <button class="spin" id="dSpin" type="button">🎲 Bắt đầu quay</button>
           <span class="muted" id="dPool"></span>
         </div>
       </div>
@@ -276,7 +284,7 @@
         <div class="lbl" id="dLbl">Người trúng</div>
         <b class="who" id="dWho"></b>
         <div class="muted" id="dPrz"></div>
-        <div class="hint" id="dHint">Người này có mặt thì bấm <b>Nhận giải</b>. Vắng thì bấm <b>Đổi người</b>: sảnh đánh thêm một trận ngắn (khoảng 11 giây) để chọn người khác.</div>
+        <div class="hint" id="dHint">Người này có mặt thì bấm <b>Nhận giải</b>. Vắng thì bấm <b>Đổi người</b>: sảnh diễn lại một màn ngắn cùng game để chọn người khác.</div>
         <div class="row">
           <button id="dNext" type="button">✓ Nhận giải & quay tiếp</button>
           <button class="ghost" id="dKeep" type="button">✓ Nhận giải</button>
@@ -349,7 +357,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script type="module">
-  import { ROLES, EVENT, CHOICES, GENDERS, genderOf, roleKey, choiceLabel, imgFor } from "./config.js";
+  import { ROLES, EVENT, CHOICES, GENDERS, GAMES, GAME_RANDOM, genderOf, roleKey, choiceLabel, imgFor } from "./config.js";
   import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut,
            onMembers, addMembers, setMember, removeMember, clearMembers, onDraw, updateDraw } from "./db.js";
 
@@ -639,7 +647,7 @@
 
   // ---------- Quay số ----------
   // Khớp thời gian đại chiến trên sảnh tới lúc công bố: đếm 3-2-1, hỗn chiến, chung kết
-  const spinMs = (cur) => cur.quick ? 11200 : 19900;
+  const spinMs = (cur) => { const g = GAMES[cur.game] || GAMES.battle; return cur.quick ? g.quickMs : g.ms; };
   let draw = {}, revealT = 0;
   for (const [k, r] of Object.entries(ROLES)) $("dGrp").append(Object.assign(document.createElement("option"), { value: k, textContent: r.label }));
   onDraw((d) => { draw = d || {}; renderDraw(); });
@@ -657,7 +665,8 @@
       const left = cur.ts + spinMs(cur) - Date.now();
       const rolling = left > 0;
       $("dRes").classList.toggle("rolling", rolling);
-      $("dLbl").textContent = rolling ? "🥊 Gà đang đại chiến trên sảnh…" : "🏆 Người sống sót · mời lên nhận giải";
+      const gm = GAMES[cur.game] || GAMES.battle;
+      $("dLbl").textContent = rolling ? `${gm.emoji} ${gm.name} đang diễn trên sảnh…` : "🏆 Người trúng · mời lên nhận giải";
       $("dWho").textContent = rolling ? `⏳ ${Math.ceil(left / 1000)}s` : (p ? p.name : "(đã bị xoá khỏi sảnh)");
       $("dHint").hidden = rolling;
       $("dPrz").textContent = cur.prize ? "🎁 " + cur.prize : "";
@@ -673,27 +682,52 @@
       const del = el("button", "ghost sm", "Huỷ giải"); del.type = "button";
       del.onclick = () => { if (confirm("Huỷ giải của người này? Họ sẽ được quay lại.")) run({ ["winners/" + id]: null }); };
       const tdA = el("td", "act"); tdA.append(del);
-      tr.append(el("td", "time", i + 1), el("td", "name", people.get(id)?.name || "(đã xoá)"), el("td", "", x.prize || ""), el("td", "time", fmt(x.ts)), tdA);
+      tr.append(el("td", "time", i + 1), el("td", "name", people.get(id)?.name || "(đã xoá)"), el("td", "", ((GAMES[x.game || "battle"]?.emoji || "") + " " + (x.prize || "")).trim()), el("td", "time", fmt(x.ts)), tdA);
       return tr;
     }));
     const nSkip = Object.keys(draw.skipped || {}).length;
     $("dUnskip").hidden = !nSkip; $("dUnskip").textContent = `Cho ${nSkip} người bị bỏ qua quay lại`;
   }
   const run = (u) => updateDraw(u).catch((e) => toast(permMsg(e), "bad"));
-  function spinUpdates(extra = {}, quick = false) {
+  // Minigame: nhớ lựa chọn trên máy; "ngẫu nhiên" tự bốc một game khác game vừa chơi
+  const GAME_KEYS = Object.keys(GAMES);
+  const pickedGame = () => localStorage.getItem("phoenix_draw_game") || GAME_RANDOM;
+  function resolveGame(sel) {
+    if (sel !== GAME_RANDOM && GAMES[sel]) return sel;
+    const last = localStorage.getItem("phoenix_last_game"), pool = GAME_KEYS.filter((k) => k !== last);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function spinUpdates(extra = {}, quick = false, game = pickedGame()) {
     const pool = drawPool();                    // đã loại người đang trúng ở lượt hiện tại
     if (!pool.length) { toast("Hết người để quay", "bad"); return null; }
     const p = pool[Math.floor(Math.random() * pool.length)];
-    const prize = $("dPrize").value.trim().slice(0, 60);
-    return { ...extra, cur: { id: p.id, ts: Date.now(), ...(prize ? { prize } : {}), ...(quick ? { quick: true } : {}) } };
+    const prize = $("dPrize").value.trim().slice(0, 60), g = resolveGame(game), grp = $("dGrp").value;
+    localStorage.setItem("phoenix_last_game", g);
+    return { ...extra, cur: { id: p.id, ts: Date.now(), game: g, ...(prize ? { prize } : {}), ...(quick ? { quick: true } : {}), ...(grp ? { grp } : {}) } };
   }
-  const award = () => { const c = draw.cur; return { ["winners/" + c.id]: { ts: Date.now(), ...(c.prize ? { prize: c.prize } : {}) } }; };
+  const award = () => { const c = draw.cur; return { ["winners/" + c.id]: { ts: Date.now(), game: c.game || "battle", ...(c.prize ? { prize: c.prize } : {}) } }; };
+  function renderPicker() {
+    const sel = pickedGame();
+    document.querySelectorAll(".gcard").forEach((b) => b.classList.toggle("on", b.dataset.g === sel));
+    const g = GAMES[sel];
+    $("dSpin").textContent = g ? `${g.emoji} Bắt đầu: ${g.name}` : "🎲 Bắt đầu quay ngẫu nhiên";
+  }
+  for (const k of [...GAME_KEYS, GAME_RANDOM]) {
+    const g = GAMES[k], b = document.createElement("button");
+    b.type = "button"; b.className = "gcard"; b.dataset.g = k;
+    b.innerHTML = g
+      ? `<span class="e">${g.emoji}</span><b>${g.name}</b><small>${Math.round(g.ms / 1000)}s · đổi người ${Math.round(g.quickMs / 1000)}s</small><span class="d">${g.desc}</span>`
+      : `<span class="e">🎲</span><b>Ngẫu nhiên</b><small>tự bốc một game khác game vừa chơi</small>`;
+    b.onclick = () => { localStorage.setItem("phoenix_draw_game", k); renderPicker(); };
+    $("gpick").append(b);
+  }
+  renderPicker();
   $("dSpin").onclick = () => { const u = spinUpdates(); if (u) run(u); };
   $("dNext").onclick = () => { const u = spinUpdates(award()); if (u) run(u); };   // giải kế dùng tên giải đang nhập trong ô
   $("dKeep").onclick = () => run({ ...award(), cur: null });
   $("dSkip").onclick = () => {
-    $("dPrize").value = draw.cur.prize || $("dPrize").value;   // đổi người vẫn giữ giải đang quay
-    const u = spinUpdates({ ["skipped/" + draw.cur.id]: true }, true); if (u) run(u);
+    $("dPrize").value = draw.cur.prize || $("dPrize").value;   // đổi người vẫn giữ giải và game đang quay
+    const u = spinUpdates({ ["skipped/" + draw.cur.id]: true }, true, draw.cur.game || "battle"); if (u) run(u);
   };
   $("dClose").onclick = () => run({ cur: null });
   $("dUnskip").onclick = () => run({ skipped: null });
