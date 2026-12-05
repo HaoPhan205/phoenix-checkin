@@ -95,7 +95,7 @@ export const GAMES = {
   rebirth: { name: "Phượng hoàng tái sinh", emoji: "🔥", ms: 16000, quickMs: 8000, desc: "Cháy thành tro, rồi hồi sinh rực rỡ" },
   egg: { name: "Đập trứng vàng", emoji: "🥚", ms: 15000, quickMs: 8000, desc: "Đập từng quả, quả vàng cuối cùng nở ra người trúng" },
   chairs: { name: "Tranh ghế", emoji: "🪑", ms: 18000, quickMs: 9000, desc: "Nhạc tắt là tranh ghế, con cuối cùng ngồi ghế thắng" },
-  claw: { name: "Máy gắp gà", emoji: "🕹️", ms: 15000, quickMs: 8000, desc: "Gắp hụt vài lần, lần cuối gắp trúng người trúng" },
+  claw: { name: "Máy gắp gà", emoji: "🕹️", ms: 15000, quickMs: 8000, desc: "Gắp cả đám ra ngoài từng lượt, lần cuối gắp trúng người trúng" },
   slot: { name: "Máy xèng", emoji: "🎰", ms: 13000, quickMs: 7000, desc: "3 ô quay, ra 3 hình giống nhau là người trúng" },
 };
 // Lựa chọn "ngẫu nhiên" chỉ có ở trang admin: admin tự bốc một game khác game vừa chơi.

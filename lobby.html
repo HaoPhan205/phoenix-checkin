@@ -1971,6 +1971,8 @@
 
   // Đưa một con gà ra giữa sân khấu: chữ lớn, pháo hoa, cả sảnh cổ vũ
   async function honor(c, icon, msg) {
+    // Lượt quay mới bắt đầu thì phần tôn vinh nhường chỗ: không đụng vào vị trí, onArrive hay cờ bận của gà lượt đó nữa
+    const seq = drawSeq, live = () => seq === drawSeq;
     c.busy = true; c.el.classList.add("busy", "king");
     c.el.querySelector(".bubble")?.remove();
     const b = bounds(), tx = innerWidth / 2, ty = b.y0 + (b.y1 - b.y0) * 0.75;
@@ -1979,7 +1981,7 @@
       if (o === c || o.busy || o.el.classList.contains("arrive")) continue;
       const dx = o.x - tx;
       if (Math.abs(dx) < H() * 1.6 && Math.abs(o.y - ty) < H() * 1.2)
-        walkTo(o, Math.min(b.x1, Math.max(b.x0, tx + Math.sign(dx || rand(-1, 1)) * H() * rand(1.8, 2.6))), o.y).then(() => setAction(o, "idle", rand(500, 1500)));
+        walkTo(o, Math.min(b.x1, Math.max(b.x0, tx + Math.sign(dx || rand(-1, 1)) * H() * rand(1.8, 2.6))), o.y).then(() => live() && setAction(o, "idle", rand(500, 1500)));
     }
     // Chữ lớn + pháo hoa hiện ngay, gà chạy nhanh ra giữa cùng lúc
     if (icon) {
@@ -1993,6 +1995,7 @@
     const speed = c.speed; c.speed = 4;
     await Promise.race([walkTo(c, tx, ty), sleep(2500)]);       // ra giữa sân khấu
     c.speed = speed;
+    if (!live()) { c.el.classList.remove("busy", "king"); return; }
     if (c.onArrive) { c.onArrive = null; c.x = tx; c.y = ty; place(c); }
     setAction(c, "dance", 3000); face(c, Math.random() < 0.5);
     const sp = fx("spot king", c.x, 0, "", 9000); sp.style.height = c.y + "px"; sp.style.transform = "translateX(-50%)";
@@ -2005,8 +2008,10 @@
     fans.sort(() => Math.random() - 0.5).slice(0, 6).forEach((o, i) =>
       setTimeout(() => say(o, pick(["👏👏👏", "Đỉnh quá! 🔥", "Bravo! 🎉", `${short} ơi!!`, "Xứng đáng! 🏆", "Yeahh! 🙌"]), 1800), 600 + i * 350));
     await sleep(1800);
+    if (!live()) { c.el.classList.remove("busy", "king"); return; }
     await say(c, pick(["Cảm ơn cả nhà! 🥹", "Tui xứng đáng mà 😎", "Yêu mọi người! 💖", "Phoenix muôn năm! 🔥"]), 2600);
     await sleep(2500);
+    if (!live()) { c.el.classList.remove("busy", "king"); return; }
     c.busy = false; c.el.classList.remove("busy", "king"); setAction(c, "idle", rand(1500, 3000));
   }
 
@@ -2181,7 +2186,6 @@
   // ---------- Quay số: minigame trên sảnh ----------
   // Người trúng do admin bốc sẵn (draw.cur.id). Minigame chỉ là màn trình diễn, luôn kết thúc ra đúng người đó.
   const ABORT = Symbol("abort");
-  const CHEERS = ["Dô ta!! 📣", "Cố lên!! 🔥", "Hú hú!! 🎉", "Ráng nữa đi!! 😤", "Giỏi quá!! 👏", "Wow wow!! 🤩"];
   const hashSeed = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   // mulberry32: cùng seed thì cùng dãy số trên mọi máy
   function rngFrom(seed) {
@@ -2189,14 +2193,23 @@
     return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   const gameMs = (cur) => { const g = GAMES[cur?.game] || GAMES.battle; return cur?.quick ? g.quickMs : g.ms; };
-  // Khán giả dạt sang hai bên sân khấu, xếp dãy 4 người, quay mặt vào giữa
-  function sideSpots(list, cx, cy, span) {
-    const b = bounds();
-    return list.map((c, j) => {
-      const left = j % 2 === 0, i = Math.floor(j / 2), col = Math.floor(i / 4), row = i % 4;
-      const x = cx + (left ? -1 : 1) * (span + H() * (0.9 + col * 0.95));
-      return [c, Math.min(b.x1, Math.max(b.x0, x)), clampY(cy + H() * (0.1 + row * 0.24))];
+  // Vùng chơi theo sàn hiện tại (fx, fy là tỉ lệ trong sàn, 0..1)
+  function zone(fx0, fx1, fy0, fy1) {
+    const b = bounds(), w = b.x1 - b.x0, h = b.y1 - b.y0;
+    return { x0: b.x0 + w * fx0, x1: b.x0 + w * fx1, y0: b.y0 + h * fy0, y1: b.y0 + h * fy1 };
+  }
+  // Xếp n con thành lưới đều trong vùng Z (số cột tự chọn theo tỉ lệ vùng, hàng cuối căn giữa).
+  // Trả về [x, y] từng con; cw/ch là kích thước một ô để chỉnh cỡ đạo cụ.
+  function gridIn(n, Z, cols) {
+    const w = Math.max(1, Z.x1 - Z.x0), h = Math.max(1, Z.y1 - Z.y0);
+    const C = Math.max(1, Math.min(n, cols || Math.round(Math.sqrt(n * w / h))));
+    const R = Math.max(1, Math.ceil(n / C)), cw = w / C, ch = h / R;
+    const out = Array.from({ length: n }, (_, i) => {
+      const r = Math.floor(i / C), k = i % C, inRow = Math.min(C, n - r * C);
+      return [Z.x0 + (k + 0.5 + (C - inRow) / 2) * cw, Z.y0 + (r + 0.5) * ch];
     });
+    out.cw = cw; out.ch = ch;
+    return out;
   }
 
   // Khung chung cho mọi minigame: khóa gà, hiện tiêu đề, dọn dẹp, công bố người trúng giống đại chiến
@@ -2217,10 +2230,10 @@
     if (!all.includes(winner)) all.push(winner);
     all.forEach((c) => { c.busy = true; c.onArrive = null; c._sp ??= c.speed; c.el.querySelector(".bubble")?.remove(); c.el.querySelector(".dizzy")?.remove(); setAction(c, "idle"); });
     const tmp = [];
-    let cleaned = false, cheerOn = false, cheerSpots = [];
+    let cleaned = false;
     const restore = () => {
       if (cleaned) return;
-      cleaned = true; cheerOn = false; restoreBattle = null;
+      cleaned = true; restoreBattle = null;
       head.remove(); tmp.forEach((e) => e.remove()); document.body.classList.remove("shake");
       for (const c of all) {
         c.el.classList.remove("out", "fin", "launch", "burnt", "zap", "hit", "ult", "spinatk", "lit", "ashed", "rebirth");
@@ -2231,35 +2244,16 @@
     };
     restoreBattle = restore;
     const { cx, cy, b } = stageC();
-    const rest = all.filter((c) => c !== winner), grpPool = rest.filter((c) => !grp || c.role === grp);
-    const shuffle = (arr) => [...arr].sort(() => rnd() - 0.5);
+    const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const G = {
       game, winner, quick, ms, rnd, cx, cy, b, all, tmp, show, shuffle, tStart,
-      stage: [winner],
-      cast(n) { const pool = shuffle(grpPool.length >= n - 1 ? grpPool : rest); this.stage = [winner, ...pool.slice(0, Math.max(0, n - 1))]; return this.stage; },
-      get crowd() { return all.filter((c) => !this.stage.includes(c)); },
       T: (t) => t * (ms / meta.ms),                       // co thời gian theo thời lượng của game (chế độ đổi người)
       wait: async (t) => { await sleep(t); if (!alive()) throw ABORT; },
       mk(cls, x, y, html = "") { const e = document.createElement("div"); e.className = cls; e.style.left = x + "px"; e.style.top = y + "px"; if (html) e.innerHTML = html; $("stage").appendChild(e); tmp.push(e); return e; },
       place: (c, x, y) => { c.x = x; c.y = y; place(c); },
-      walk: async (c, x, y, max = 2000) => { await Promise.race([walkTo(c, x, y), sleep(max)]); if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); } },
-      // Khán giả đi dạt sang hai bên rồi cổ vũ (nhóm gà không lên sân khấu)
-      async crowdTo(span) {
-        const spots = sideSpots(this.crowd, cx, cy, span);
-        if (spots.length) {
-          await Promise.race([Promise.all(spots.map(([c, x, y]) => walkTo(c, x, y))), sleep(this.T(3500))]);   // bản nhanh co thời gian đi về theo game
-          spots.forEach(([c, x, y]) => { if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); } face(c, c.x < cx); setAction(c, "cheer"); });
-        }
-        cheerSpots = spots;
-        if (!cheerOn) {
-          cheerOn = true;
-          (async () => { while (cheerOn && alive() && !cleaned) { if (cheerSpots.length) say(pick(cheerSpots)[0], pick(CHEERS), 900); await sleep(rand(600, 1000)); } })();
-        }
-        return spots;
-      },
+      hurryTo: (c, x, y, sec) => { const px = innerHeight * 0.09 * 1.5; c.speed = Math.min(9, Math.max(c._sp ?? c.speed, Math.hypot(x - c.x, y - c.y) / (sec * px))); },   // tăng tốc vừa đủ để tới chỗ trong `sec` giây; restore() trả lại tốc độ cũ
     };
     try { await GAME_FN[game](G); } catch (e) { if (e !== ABORT) console.error(e); }
-    cheerOn = false;
     const left = tStart + ms - performance.now();              // đợi đến đúng lúc admin công bố
     if (left > 0 && alive()) await sleep(left);
     if (!alive()) return restore();
@@ -2280,17 +2274,21 @@
     if (alive()) { winner.busy = false; await honor(winner, null); }
   }
 
-  // ----- Các minigame: mỗi cái nhận G, kết thúc luôn ra đúng G.winner -----
-  // Đua gà: mô phỏng trước theo seed, người trúng được chỉnh để về nhất; ảnh finish khi về đích
+  // ----- Các minigame: mỗi cái nhận G, kết thúc luôn ra đúng G.winner. Cả sảnh đều tham gia. -----
+
+  // Đua gà: cả đàn chạy theo làn (tối đa 8 làn), ai về nhất là người trúng; con về đích thì reo hò
   async function gRace(G) {
-    const { cx, cy, b, winner, T, wait, mk, rnd } = G, lanes = G.cast(7), n = lanes.length;
-    const x0 = Math.max(b.x0, cx - H() * 8), x1 = Math.min(b.x1, cx + H() * 8), K = 40;
-    const laneY = (i) => b.y0 + (b.y1 - b.y0) * (0.22 + 0.56 * (i + 0.5) / n);
-    const prof = lanes.map(() => ({ base: 0.8 + rnd() * 0.4, f: 0.4 + rnd() * 0.5, ph: rnd() * 6.28, amp: 0.25 + rnd() * 0.35 }));
+    const { winner, T, wait, mk, rnd, all, ms } = G, Z = zone(0.02, 0.9, 0.1, 0.9), n = all.length;
+    const runners = [winner, ...G.shuffle(all.filter((c) => c !== winner))];
+    const R = Math.min(n, 8);                                     // tối đa 8 làn
+    const x1 = Z.x1 - H() * 0.4, K = 40;
+    const laneY = (i) => Z.y0 + (Z.y1 - Z.y0) * (R === 1 ? 0.5 : (i % R) / (R - 1));
+    const sx = runners.map((_, i) => Z.x0 + Math.floor(i / R) * H() * 0.9 + rnd() * H() * 0.2);   // làn đông thì xếp nối đuôi lúc xuất phát
+    const prof = runners.map(() => ({ base: 0.8 + rnd() * 0.4, f: 0.4 + rnd() * 0.5, ph: rnd() * 6.28, amp: 0.25 + rnd() * 0.35 }));
     const sim = (boost) => {
-      const cum = lanes.map(() => 0), path = [], fin = lanes.map(() => -1);
+      const cum = runners.map(() => 0), path = [], fin = runners.map(() => -1);
       for (let t = 0; t < 400; t++) {
-        lanes.forEach((c, i) => {
+        runners.forEach((c, i) => {
           if (fin[i] >= 0) return;
           const p = prof[i]; cum[i] += p.base * (i === 0 ? boost : 1) * (1 + p.amp * Math.sin(p.f * t + p.ph));
           if (cum[i] >= K) fin[i] = t;
@@ -2301,21 +2299,31 @@
       return { path, fin };
     };
     let boost = 1, S = sim(boost);
-    for (let g = 0; g < 200; g++) {
+    for (let g = 0; g < 200; g++) {                       // chỉnh đà của người trúng cho về nhất
       const others = S.fin.slice(1).map((f) => (f < 0 ? 1e9 : f));
       if (S.fin[0] >= 0 && S.fin[0] < Math.min(...others)) break;
       boost += 0.03; S = sim(boost);
     }
-    lanes.forEach((c, i) => { c.x = x0; c.y = laneY(i); place(c); face(c, true); setAction(c, "idle"); });
-    mk("finishline", x1, (b.y0 + b.y1) / 2).style.height = (b.y1 - b.y0) * 0.8 + "px";
-    await G.crowdTo(H() * 9 + H());
+    runners.forEach((c, i) => { c.x = sx[i]; c.y = laneY(i); place(c); face(c, true); setAction(c, "idle"); });
+    const fl = mk("finishline", x1, (Z.y0 + Z.y1) / 2); fl.style.height = (Z.y1 - Z.y0) + "px";
+    bigText("🏁 XUẤT PHÁT!", "", T(800)); beep(880, 200, "square", 0.08);
+    await wait(T(900));
+    runners.forEach((c) => setAction(c, "hop", 1e9));
     const weights = S.path.map((_, t) => (t > S.fin[0] - 6 && t <= S.fin[0] ? 2.2 : 1));
-    const W = weights.reduce((a, c) => a + c, 0), total = T(11000);
+    const W = weights.reduce((a, c) => a + c, 0), total = ms - T(1900);   // đua hết thời lượng (trừ XUẤT PHÁT và phần sau vạch đích)
     const LEAD = ["Đang dẫn đầu! 🥇", "Bứt tốc!! 🚀", "Ai bắt kịp tui không? 😎", "Nóng quá nóng quá! 🔥"];
     let lead = -1;
     for (let t = 0; t < S.path.length; t++) {
-      S.path[t].forEach((p, i) => { const c = lanes[i]; c.x = x0 + (x1 - x0) * p; place(c); if (!(S.fin[i] >= 0 && t > S.fin[i])) setAction(c, "hop", 260); });
-      if (t % 8 === 0) { const lp = S.path[t].indexOf(Math.max(...S.path[t])); if (lp !== lead) { lead = lp; say(lanes[lp], pick(LEAD), 1000); } }
+      const row = S.path[t];
+      runners.forEach((c, i) => {
+        c.x = sx[i] + (x1 - sx[i]) * row[i]; place(c);
+        if (S.fin[i] === t) setAction(c, "cheer", 1500);
+        else if (S.fin[i] < 0 && t % 6 === 0) setAction(c, "hop", 1e9);   // nhún lại định kỳ cho các con còn chạy
+      });
+      if (t % 8 === 0) {
+        let lp = 0; for (let i = 1; i < n; i++) if (row[i] > row[lp]) lp = i;
+        if (lp !== lead) { lead = lp; say(runners[lp], pick(LEAD), 1000); }
+      }
       if (t === S.fin[0]) {
         mk("photo", x1 + H() * 1.2, laneY(0) - H() * 0.5, `<img src="${imgFor(winner.role, winner.gender)}" alt=""><small>📸 FINISH</small>`);
         beep(1320, 200, "square", 0.08);
@@ -2325,166 +2333,207 @@
     await wait(T(600));
   }
 
-  // Đèn sân khấu: tắt đèn, vệt sáng nhảy nhanh rồi chậm dần, dừng ở người trúng
+  // Đèn sân khấu: cả sảnh đứng trên sân khấu; đèn quét qua từng nhóm (ai cũng được chiếu), chậm dần rồi dừng ở người trúng
   async function gSpotlight(G) {
-    const { cx, cy, winner, T, wait, mk, rnd } = G, n = Math.min(10, G.all.length), stage = G.cast(n);
-    stage.forEach((c, i) => { G.place(c, cx + (i - (n - 1) / 2) * H() * 0.95, cy); face(c, false); setAction(c, "idle"); });
-    await G.crowdTo((n / 2) * H() * 0.95 + H() * 0.8);
-    const dim = G.mk("dimlayer", 0, 0), beam = G.mk("spotbeam", cx, cy);
+    const { cx, winner, T, wait, mk, all, ms } = G, Z = zone(0.03, 0.97, 0.05, 0.95), n = all.length;
+    const others = G.shuffle(all.filter((c) => c !== winner));
+    const g = Math.max(1, Math.ceil(others.length / 30));          // nhóm chiếu đèn cùng lúc, để không quá ~30 đợt
+    const groups = [];
+    for (let k = 0; k < others.length; k += g) groups.push(others.slice(k, k + g));
+    groups.push([winner]);                                          // người trúng luôn là đợt cuối
+    const order = groups.flat(), sp = gridIn(n, Z);
+    order.forEach((c, i) => { G.place(c, sp[i][0], sp[i][1]); face(c, sp[i][0] < cx); setAction(c, "idle"); });
+    const dim = mk("dimlayer", 0, 0), beam = mk("spotbeam", cx, Z.y0);
     setTimeout(() => dim.classList.add("on"), 30);
-    await wait(T(600));
-    const J = 18, ds = Array.from({ length: J }, (_, k) => 70 + k * k * 5), sum = ds.reduce((a, c) => a + c, 0), scale = T(14000 * 0.7 - 600) / sum;
-    let prev = -1;
-    for (let k = 0; k < J; k++) {
-      let idx = 0;
-      if (k < J - 1 && n > 1) {                       // chọn ngẫu nhiên khác ô vừa sáng (không lặp vô hạn khi n = 2)
-        const opts = Array.from({ length: n - 1 }, (_, i) => i + 1), alt = opts.filter((i) => i !== prev);
-        idx = (alt.length ? alt : opts)[Math.floor(rnd() * (alt.length || opts.length))];
-      }
-      prev = idx;
-      stage.forEach((c) => c.el.classList.remove("lit"));
-      const c = stage[idx]; c.el.classList.add("lit");
-      beam.style.left = c.x + "px"; beam.style.top = (c.y - H() * 0.55) + "px";
-      beep(600 + k * 40, 50, "square", 0.04);
-      await wait(ds[k] * scale);
+    await wait(T(500));
+    const S = groups.length, wts = groups.map((_, s) => 1 + 1.5 * (s / Math.max(1, S - 1)));
+    const W = wts.reduce((a, c) => a + c, 0), total = ms - T(2000), every = Math.max(1, Math.round(S / 12));
+    for (let s = 0; s < S; s++) {
+      const grp = groups[s];
+      const gx = grp.reduce((a, c) => a + c.x, 0) / grp.length, gy = grp.reduce((a, c) => a + c.y, 0) / grp.length;
+      order.forEach((o) => o.el.classList.remove("lit"));
+      grp.forEach((c) => { c.el.classList.add("lit"); setAction(c, "hop", 300); });
+      beam.style.left = gx + "px"; beam.style.top = (gy - H() * 0.55) + "px";
+      if (s % every === 0 || s === S - 1) beep(600 + (s % 12) * 40, 60, "square", 0.04);
+      await wait(total * wts[s] / W);
     }
     setAction(winner, "dance", 2000);
     await wait(T(900));
     dim.classList.remove("on");
     await wait(T(500));
   }
-
-  // Phượng hoàng tái sinh: gà lần lượt cháy thành tro, đống tro bùng lửa, người trúng hồi sinh
+  // Phượng hoàng tái sinh: lửa quét cả sảnh theo từng đợt, ai cũng cháy thành tro; người trúng sống sót và hồi sinh
   async function gRebirth(G) {
-    const { cx, cy, winner, T, wait, mk, rnd } = G, n = Math.min(6, G.all.length), stage = G.cast(n);
-    stage.forEach((c, i) => { G.place(c, cx + (i - (n - 1) / 2) * H() * 1.05, cy); face(c, c.x < cx); setAction(c, "idle"); });
-    await G.crowdTo((n / 2) * H() * 1.05 + H() * 0.8);
-    const burn = stage.filter((c) => c !== winner).sort(() => rnd() - 0.5), per = T(16000 * 0.6) / Math.max(1, burn.length);
-    for (const c of burn) {
-      setAction(c, "hop", 400); c.el.classList.add("burnt");
-      fx("comic big", c.x, c.y - H() * 1.5, pick(["ÁI, NÓNG!! 🔥", "CHÁY RỒI! 🔥", "Hừ hực 🔥🔥"]), 700);
-      cloudAt(c.x, c.y - H() * 0.5, 800);
+    const { cx, cy, winner, T, wait, mk, rnd, all, ms } = G, Z = zone(0.03, 0.97, 0.08, 0.94);
+    const others = G.shuffle(all.filter((c) => c !== winner)), sp = gridIn(all.length, Z);
+    let mid = 0, bd = 1e9;                                  // người trúng đứng ô gần tâm nhất
+    sp.forEach(([x, y], i) => { const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; mid = i; } });
+    const cells = sp.map((_, i) => i).filter((i) => i !== mid);
+    G.place(winner, sp[mid][0], sp[mid][1]); face(winner, false); setAction(winner, "idle");
+    others.forEach((c, k) => { const [x, y] = sp[cells[k]]; G.place(c, x, y); face(c, x < cx); setAction(c, "idle"); });
+    const W = Math.min(8, others.length), waveMs = W ? (ms - T(2400)) / W : 0;   // các đợt lửa + hồi sinh vừa thời lượng
+    for (let w = 0; w < W; w++) {
+      const grp = others.filter((_, k) => k % W === w);
+      const gx = grp.reduce((a, c) => a + c.x, 0) / grp.length, gy = grp.reduce((a, c) => a + c.y, 0) / grp.length;
+      grp.forEach((c) => { c.el.classList.add("burnt"); setAction(c, "hop", 400); });
+      fx("comic big", gx, gy - H() * 1.6, pick(["ÁI, NÓNG!! 🔥", "CHÁY RỒI! 🔥", "Hừ hực 🔥🔥"]), 700);
+      cloudAt(gx, gy - H() * 0.5, 800);
       beep(160 + rnd() * 120, 180, "sawtooth", 0.05);
-      await wait(per * 0.6);
-      c.el.classList.add("ashed"); mk("ash", c.x, c.y - H() * 0.1, "💨");
-      await wait(per * 0.4);
+      await wait(waveMs * 0.6);
+      grp.forEach((c) => c.el.classList.add("ashed"));
+      mk("ash", gx, gy - H() * 0.1, "💨");
+      await wait(waveMs * 0.4);
     }
-    const pile = mk("pile flare", cx, cy - H() * 0.1, "🪨🔥🪨");
+    const pile = mk("pile flare", cx, sp[mid][1] - H() * 0.1, "🪨🔥🪨");
     await wait(T(600));
-    winner.el.classList.remove("ashed"); G.place(winner, cx, cy); setAction(winner, "idle");
     winner.el.classList.add("rebirth");
-    fx("bigflash", 0, 0, "", 700); shake(); sky.burst(cx, cy - H() * 0.5, ["#ff8a1f", "#ffd36b", "#fff"], 80, 1);
-    fx("comic big", cx, cy - H() * 2.2, "🔥 PHƯỢNG HOÀNG TÁI SINH! 🔥", 1800);
+    fx("bigflash", 0, 0, "", 700); shake(); sky.burst(cx, sp[mid][1] - H() * 0.5, ["#ff8a1f", "#ffd36b", "#fff"], 80, 1);
+    fx("comic big", cx, sp[mid][1] - H() * 2.2, "🔥 PHƯỢNG HOÀNG TÁI SINH! 🔥", 1800);
     pile.remove();
     setAction(winner, "dance", 3000);
     await wait(T(1800));
   }
 
-  // Đập trứng vàng: 8–12 quả, mỗi quả nứt lộ gà "trượt rồi", quả vàng cuối cùng nở ra người trúng
+  // Đập trứng vàng: mỗi người một quả trứng, đập theo đợt; quả vàng là của người trúng và được đập cuối cùng
   async function gEgg(G) {
-    const { cx, cy, winner, T, wait, mk, rnd } = G, K = 8 + Math.floor(rnd() * 5), gi = Math.floor(rnd() * K);
-    G.cast(1);
-    const ex = (i) => cx + (i - (K - 1) / 2) * H() * 1.1, ey = cy - H() * 0.4;
-    const eggs = Array.from({ length: K }, (_, i) => mk("drawegg", ex(i), ey, "🥚"));
-    G.place(winner, cx, cy + H() * 0.4); winner.el.classList.add("ashed"); face(winner, false); setAction(winner, "idle");
-    await G.crowdTo((K / 2) * H() * 1.1 + H());
-    const avail = Math.max(1500, G.tStart + G.ms * 0.8 - performance.now());     // thời gian còn lại cho các quả trứng
-    const order = [...Array(K).keys()].filter((i) => i !== gi).sort(() => rnd() - 0.5), per = Math.max(60, (avail - K * T(350) - T(500)) / K);
-    for (const i of order) {
-      const e = eggs[i]; e.classList.add("wobble"); await wait(T(350));
-      e.classList.remove("wobble"); e.textContent = "💥";
-      const other = pick(G.all.filter((c) => c !== winner));
-      if (other) fx("gpop", ex(i), ey - H() * 0.7, `<img src="${imgFor(other.role, other.gender)}" alt="">`, 1300);
-      fx("comic big", ex(i), ey - H() * 1.3, pick(["Trượt rồi! 😝", "Hụt! 🐣", "Ế, không phải! 😜", "Gà con đâu rồi?! 😂"]), 900);
+    const { winner, T, wait, mk, rnd, all, ms } = G, n = all.length;
+    const owners = [winner, ...G.shuffle(all.filter((c) => c !== winner))];   // chỉ số 0 là quả vàng
+    const es = gridIn(n, zone(0.03, 0.97, 0.06, 0.5)), cs = gridIn(n, zone(0.03, 0.97, 0.58, 0.95));
+    owners.forEach((c, i) => { G.place(c, cs[i][0], cs[i][1]); face(c, cs[i][0] < G.cx); setAction(c, "idle"); });
+    const eggs = es.map(([x, y]) => { const e = mk("drawegg", x, y, "🥚"); e.style.fontSize = Math.min(es.cw, es.ch) * 0.85 + "px"; return e; });
+    const cracks = G.shuffle(Array.from({ length: n - 1 }, (_, k) => k + 1));
+    const B = Math.min(8, cracks.length), batches = Array.from({ length: B }, (_, b) => cracks.filter((_, k) => k % B === b));
+    const per = Math.max(60, (ms - 200 - B * T(300) - T(1400)) / Math.max(1, B));   // đợt đập chia đều cho vừa thời lượng
+    // Chờ giữa hai đợt: các quả chưa đập rung nhẹ luân phiên để khỏi đứng im
+    const pause = async (len, pool) => {
+      const end = performance.now() + len;
+      for (let left = len; left > 0; left = end - performance.now()) {
+        if (pool.length) { const i = pick(pool); eggs[i].classList.add("wobble"); setTimeout(() => eggs[i].classList.remove("wobble"), 500); }
+        await wait(Math.min(left, 700));
+      }
+    };
+    for (let b = 0; b < B; b++) {
+      const grp = batches[b];
+      grp.forEach((i) => eggs[i].classList.add("wobble"));
+      await wait(T(300));
+      grp.forEach((i) => {
+        const e = eggs[i]; e.classList.remove("wobble"); e.textContent = "💥";
+        setAction(owners[i], "hop", 400);
+        fx("gpop", es[i][0], es[i][1] - H() * 0.7, `<img src="${imgFor(owners[i].role, owners[i].gender)}" alt="">`, 1100);
+      });
+      const gx = grp.reduce((a, i) => a + es[i][0], 0) / grp.length, gy = grp.reduce((a, i) => a + es[i][1], 0) / grp.length;
+      fx("comic big", gx, gy - H() * 1.5, pick(["Trượt rồi! 😝", "Hụt! 🐣", "Ế, không phải! 😜", "Gà con đâu rồi?! 😂"]), 900);
       beep(300 + rnd() * 200, 120, "triangle", 0.06);
-      await wait(per);
+      await pause(per, batches.slice(b + 1).flat());
     }
-    const g = eggs[gi];
+    const g = eggs[0];
     g.classList.add("wobble"); await wait(T(500)); g.classList.remove("wobble");
     g.classList.add("golden"); g.textContent = "✨";
-    fx("bigflash", 0, 0, "", 700); sparks(ex(gi), ey, 30); fanfareSnd();
-    fx("comic big", ex(gi), ey - H() * 1.4, "🏆 TRỨNG VÀNG!!", 1500);
-    winner.el.classList.remove("ashed"); setAction(winner, "hop", 800);
-    await G.walk(winner, ex(gi), ey + H() * 0.3, Math.max(600, T(1200)));
+    fx("bigflash", 0, 0, "", 700); sparks(es[0][0], es[0][1], 30); fanfareSnd();
+    fx("comic big", es[0][0], es[0][1] - H() * 1.4, "🏆 TRỨNG VÀNG!!", 1500);
+    fx("gpop", es[0][0], es[0][1] - H() * 0.9, `<img src="${imgFor(winner.role, winner.gender)}" alt="">`, 1500);
+    setAction(winner, "hop", 800);
+    await wait(T(900));
     setAction(winner, "dance", 3000);
     say(winner, pick(["Trứng vàng là của tui! 🥇", "Ra rồi nè! 🐥", "Gà vàng đây! ✨"]), 1500);
   }
-
-  // Tranh ghế: nhạc nổi lên, nhạc tắt thì tranh ghế, mỗi vòng loại gần một nửa, người trúng luôn có ghế
+  // Tranh ghế: cả sảnh cùng chơi. Nhạc nổi thì chạy loạn, nhạc tắt thì tranh ghế; ai không có ghế thì OUT, người trúng luôn có ghế
   async function gChairs(G) {
-    const { cx, cy, b, winner, T, wait, mk, rnd } = G;
-    let players = [winner, ...G.cast(8).slice(1)];
-    const RX = Math.min(b.x1 - b.x0, H() * 12) / 2, RY = RX * 0.3;
-    const onRing = (a, rx, ry) => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-    const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, players.length))));
-    const roundMs = T(18000 * 0.85) / rounds;
-    let angOff = rnd() * 6.28;
+    const { cx, winner, T, wait, mk, rnd, all, ms } = G, n = all.length;
+    let players = [winner, ...G.shuffle(all.filter((c) => c !== winner))];
+    const ZC = zone(0.04, 0.96, 0.05, 0.6), ZO = zone(0.03, 0.97, 0.66, 0.96);
+    const outSp = gridIn(n, ZO), endAt = G.tStart + ms - T(1200);   // các vòng chia đều phần thời gian còn lại
+    let outN = 0;
     while (players.length > 1) {
-      const P = players.length, C = Math.ceil(P / 2);
-      const chairPos = Array.from({ length: C }, (_, i) => onRing(angOff + (i / C) * 6.283, RX * 0.55, RY * 0.55));
-      const chairEls = chairPos.map(([x, y]) => mk("chair", x, y, "🪑"));
+      const P = players.length, C = Math.ceil(P / 2), roundsLeft = Math.ceil(Math.log2(P));
+      const roundMs = Math.max(400, (endAt - performance.now()) / roundsLeft), roundEnd = performance.now() + roundMs;
+      const chairPos = gridIn(C, ZC);
+      const chairEls = chairPos.map(([x, y]) => { const e = mk("chair", x, y, "🪑"); e.style.fontSize = Math.min(chairPos.cw, chairPos.ch) * 0.8 + "px"; return e; });
       bigText("🎵 NHẠC NỔI LÊN!", "", T(900));
-      const steps = 7;
-      for (let s = 0; s < steps; s++) {
-        angOff += 0.42;
-        players.forEach((c, i) => { const a = angOff + (i / P) * 6.283; const [x, y] = onRing(a, RX, RY); G.place(c, x, y); face(c, Math.cos(a) < 0); setAction(c, "hop", 300); });
-        if (s % 2 === 0) beep(520, 60, "square", 0.04);
-        await wait(roundMs * 0.45 / steps);
-      }
+      players.forEach((c) => walkTo(c, ZC.x0 + rnd() * (ZC.x1 - ZC.x0), ZC.y0 + rnd() * (ZC.y1 - ZC.y0)));
+      beep(520, 60, "square", 0.04);
+      await wait(roundMs * 0.35);
       bigText("🛑 DỪNG!!", "red", T(700)); beep(880, 300, "square", 0.08);
-      // Người trúng giành ghế trước, còn lại lao theo thứ tự ngẫu nhiên
+      // Người trúng giành ghế trước, còn lại lao theo thứ tự ngẫu nhiên tới ghế trống gần nhất
       const order = [winner, ...G.shuffle(players.slice(1))], taken = new Set(), sit = new Map();
       for (const c of order) {
         let best = -1, bd = 1e9;
         chairPos.forEach(([x, y], i) => { if (taken.has(i)) return; const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = i; } });
         if (best >= 0) { taken.add(best); sit.set(c, chairPos[best]); }
       }
-      await Promise.race([Promise.all(players.map((c) => {
-        const p = sit.get(c) || [clampX(cx + (c.x < cx ? -1 : 1) * RX * 1.3), clampY(cy + RY * 0.8)];
-        return walkTo(c, p[0], p[1]);
-      })), sleep(T(1000))]);
-      const losers = players.filter((c) => !sit.has(c));
-      players.forEach((c) => { c.onArrive = null; const p = sit.get(c); if (p) { G.place(c, p[0], p[1]); setAction(c, "dance", 1500); } });
-      losers.forEach((c, i) => {
-        const x = clampX(cx + (i % 2 ? 1 : -1) * RX * 1.35), y = clampY(cy + RY * (0.4 + (i % 3) * 0.25));
-        G.place(c, x, y); setAction(c, "ko"); c.el.classList.add("out");
-        fx("comic big", x, y - H() * 1.4, "😵 OUT!!", 900);
-      });
-      await wait(roundMs * 0.15);
+      const losers = players.filter((c) => !sit.has(c)), dest = new Map(losers.map((c, j) => [c, outSp[outN + j]]));
+      const spot = (c) => sit.get(c) || dest.get(c);
+      // Chạy về ghế / bãi loại trong phần thời gian còn lại của vòng; ai xa thì tự tăng tốc vừa đủ để kịp
+      const walkSec = Math.max(0.4, (roundEnd - performance.now() - roundMs * 0.1) / 1000);
+      players.forEach((c) => G.hurryTo(c, spot(c)[0], spot(c)[1], walkSec));
+      const walks = players.map((c) => walkTo(c, spot(c)[0], spot(c)[1]));
+      await Promise.race([Promise.all(walks), sleep(walkSec * 1000 + 400)]);
+      players.forEach((c) => { const p = spot(c); if (Math.hypot(c.x - p[0], c.y - p[1]) > 1) { c.onArrive = null; c.x = p[0]; c.y = p[1]; place(c); } });   // kẹt thì đặt thẳng vào chỗ, vòng không bị treo
+      players.forEach((c) => { if (sit.has(c)) { face(c, spot(c)[0] < cx); setAction(c, "dance", 1500); } });
+      losers.forEach((c) => { face(c, dest.get(c)[0] < cx); setAction(c, "ko"); c.el.classList.add("out"); });
+      if (losers.length) {
+        const gx = losers.reduce((a, c) => a + dest.get(c)[0], 0) / losers.length, gy = losers.reduce((a, c) => a + dest.get(c)[1], 0) / losers.length;
+        fx("comic big", gx, gy - H() * 1.2, `😵 OUT!! (${losers.length})`, 900);
+      }
+      outN += losers.length;
       chairEls.forEach((e) => e.remove());
       players = players.filter((c) => sit.has(c));
-      await wait(roundMs * 0.15);
+      await wait(Math.max(200, roundEnd - performance.now()));
     }
     setAction(winner, "dance", 3000);
     bigText("🏆 GHẾ VÀNG!", "gold", T(900));
     await wait(T(900));
   }
 
-  // Máy gắp gà: gắp hụt 2 lần, lần cuối gắp trúng người trúng và nhấc lên
+  // Máy gắp: mỗi lần gắp cả một đám, đám bị gắp thì bị loại; lần cuối gắp đúng người trúng và nhấc lên
   async function gClaw(G) {
-    const { cx, cy, b, winner, T, wait, mk, rnd } = G, stage = G.cast(Math.min(12, G.all.length));
-    const span = Math.min(b.x1 - b.x0, H() * 14) / 2, top = b.y0 - H() * 0.5;
-    stage.forEach((c) => { G.place(c, cx + (rnd() * 2 - 1) * span * 0.85, cy + H() * (0.1 + rnd() * 0.7)); face(c, rnd() < 0.5); setAction(c, "idle"); });
-    await G.crowdTo(span + H() * 0.8);
+    const { cx, b, winner, T, wait, mk, rnd, all, ms } = G, n = all.length;
+    const ZP = zone(0.12, 0.88, 0.1, 0.5), ZO = zone(0.03, 0.97, 0.62, 0.96);
+    const top = b.y0 - H() * 0.5, outSp = gridIn(n, ZO);
+    let rem = G.shuffle(all.filter((c) => c !== winner)), outN = 0;
+    all.forEach((c) => { G.place(c, ZP.x0 + rnd() * (ZP.x1 - ZP.x0), ZP.y0 + rnd() * (ZP.y1 - ZP.y0)); face(c, rnd() < 0.5); setAction(c, "idle"); });
     const claw = mk("claw", cx, top, '<div class="rope"></div><div class="jaw">🪝</div>');
     const rope = claw.querySelector(".rope"), jaw = claw.querySelector(".jaw");
-    const moveClaw = (x, y, ms) => {
-      claw.style.transition = `left ${ms}ms ease-in-out, top ${ms}ms ease-in-out`;
-      rope.style.transition = `height ${ms}ms ease-in-out`;
+    const moveClaw = (x, y, dur) => {
+      claw.style.transition = `left ${dur}ms ease-in-out, top ${dur}ms ease-in-out`;
+      rope.style.transition = `height ${dur}ms ease-in-out`;
       claw.style.left = x + "px"; claw.style.top = y + "px"; rope.style.height = Math.max(0, y - top) + "px";
-      return wait(ms);
+      return wait(dur);
     };
-    for (let m = 0; m < 2; m++) {
-      const target = pick(stage.filter((c) => c !== winner)) || winner;
-      await moveClaw(target.x, target.y - H() * 0.6, T(1000));
-      jaw.textContent = "✊"; await wait(T(400));
-      setAction(target, "hop", 400);
-      fx("comic big", target.x, target.y - H() * 1.6, pick(["HỤT RỒI! 😜", "Gần lắm! 😝", "Hông trúng nha! 🙃"]), 900);
+    // Kéo cả đám đi cùng móc: đám đi theo claw, từng bước nhỏ
+    const carry = async (tx, ty, dur, members) => {
+      claw.style.transition = "none"; rope.style.transition = "none";
+      const sx = parseFloat(claw.style.left), sy = parseFloat(claw.style.top), steps = 6;
+      for (let s = 1; s <= steps; s++) {
+        const x = sx + (tx - sx) * s / steps, y = sy + (ty - sy) * s / steps;
+        claw.style.left = x + "px"; claw.style.top = y + "px"; rope.style.height = Math.max(0, y - top) + "px";
+        members.forEach((c, j) => G.place(c, x + ((j % 7) - 3) * H() * 0.3, y + H() * 0.6 + Math.floor(j / 7) * H() * 0.25));
+        await wait(dur / steps);
+      }
+    };
+    const fin = T(3100);
+    const roundsEst = (() => { let x = n - 1, r = 0; while (x > 0) { x -= Math.max(1, Math.ceil(x / 2)); r++; } return Math.max(1, r); })();
+    const roundMs = Math.max(300, (ms - fin - T(300)) / roundsEst);
+    while (rem.length) {
+      const k = Math.max(1, Math.ceil(rem.length / 2));          // gắp cả nửa đám
+      const target = rem[Math.floor(rnd() * rem.length)];
+      const group = [...rem].sort((a, c) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(c.x - target.x, c.y - target.y)).slice(0, k);
+      await moveClaw(target.x, target.y - H() * 0.6, roundMs * 0.25);
+      jaw.textContent = "✊"; await wait(roundMs * 0.08);
+      group.forEach((c) => setAction(c, "hop", 400));
+      await carry(target.x, top, roundMs * 0.25, group);          // nhấc cả đám lên
+      const by = ZO.y0 + (ZO.y1 - ZO.y0) * 0.4;
+      await carry(cx, by, roundMs * 0.3, group);                  // mang tới bãi loại
+      group.forEach((c, j) => { const p = outSp[outN + j]; G.place(c, p[0], p[1]); setAction(c, "ko"); c.el.classList.add("out"); });
       jaw.textContent = "🪝";
-      await moveClaw(target.x, top, T(900));
+      fx("comic big", cx, by - H() * 1.5, pick(["Gắp cả đám! 😂", "Bye bye nha! 👋", "Ra khỏi cuộc chơi rồi! 😜"]), 900);
+      outN += group.length;
+      rem = rem.filter((c) => !group.includes(c));
+      await moveClaw(cx, top, roundMs * 0.12);
     }
-    await moveClaw(winner.x, winner.y - H() * 0.6, T(1000));
-    jaw.textContent = "✊"; await wait(T(400));
+    // Lần cuối: gắp đúng người trúng và nhấc lên
+    await moveClaw(winner.x, winner.y - H() * 0.6, T(700));
+    jaw.textContent = "✊"; await wait(T(300));
     setAction(winner, "hop", 3000);
     claw.style.transition = "none"; rope.style.transition = "none";
     const steps = 16, y0 = winner.y - H() * 0.6;
@@ -2492,34 +2541,37 @@
       const y = y0 + (top - y0) * (s / steps);
       claw.style.top = y + "px"; rope.style.height = Math.max(0, y - top) + "px";
       G.place(winner, winner.x, y + H() * 0.6);
-      await wait(T(1600) / steps);
+      await wait(T(1200) / steps);
     }
     fx("comic big", cx, top + H() * 0.5, "🎉 TRÚNG RỒI!", 1200); fanfareSnd();
-    await wait(T(1200));
+    await wait(T(900));
   }
 
-  // Máy xèng: 3 ô quay hình gà, ô dừng lần lượt, ra 3 hình người trúng rồi tên chạy trên bảng đèn
+  // Máy xèng: cả sảnh đứng xem, ai cũng có ảnh trên ô quay; 3 ô dừng lần lượt ở người trúng
   async function gSlot(G) {
-    const { cx, cy, winner, all, T, wait, mk, rnd } = G, RS = Math.max(96, H() * 2.2), NI = 22, pics = all.filter((c) => c !== winner);
-    G.place(winner, cx, cy + H() * 1.3); face(winner, false); setAction(winner, "idle");
-    await G.crowdTo(RS * 1.8 + H());
+    const { cx, cy, winner, all, T, wait, mk, rnd } = G, n = all.length, RS = Math.max(96, H() * 2.2);
+    const sp = gridIn(n, zone(0.03, 0.97, 0.5, 0.96));
+    const others = G.shuffle(all.filter((c) => c !== winner));
+    [winner, ...others].forEach((c, i) => { G.place(c, sp[i][0], sp[i][1]); face(c, sp[i][0] < cx); setAction(c, "idle"); });
+    const NI = Math.max(22, n), base = others.length ? others : [winner], faces = [];
+    while (faces.length < NI - 1) faces.push(...G.shuffle(base));   // mọi người đều có mặt trên ô quay
+    faces.length = NI - 1; faces.push(winner);                      // người trúng ở cuối, cả 3 ô dừng ở đó
     const box = mk("slotbox", cx, cy - RS * 0.9, '<div class="sb-top">🎰 PHOENIX SLOT</div><div class="reels"></div><div class="board"><span></span></div>');
     box.style.setProperty("--rs", RS + "px"); box.style.width = (RS * 3 + H()) + "px";
-    const reelsEl = box.querySelector(".reels"), board = box.querySelector(".board span");
-    const strips = [];
+    const reelsEl = box.querySelector(".reels"), board = box.querySelector(".board span"), strips = [];
     for (let r = 0; r < 3; r++) {
       const reel = document.createElement("div"); reel.className = "slotreel";
       const strip = document.createElement("div"); strip.className = "strip";
-      strip.innerHTML = Array.from({ length: NI }, (_, i) => { const p = i === NI - 1 ? winner : pick(pics) || winner; return `<img src="${imgFor(p.role, p.gender)}" alt="">`; }).join("");
+      strip.innerHTML = faces.map((p) => `<img src="${imgFor(p.role, p.gender)}" alt="">`).join("");
       reel.appendChild(strip); reelsEl.appendChild(reel); strips.push(strip);
     }
     await wait(T(300));
-    const durs = [3000, 4200, 5400].map((d) => T(d));
+    const durs = [4500, 7500, 10300].map((d) => T(d));   // 3 ô dừng lần lượt, ô cuối dừng sau cùng
     strips.forEach((s, r) => { s.style.transition = `transform ${durs[r]}ms cubic-bezier(.15,.7,.2,1)`; s.style.transform = `translateY(${-(NI - 1) * RS}px)`; });
     durs.forEach((d) => setTimeout(() => beep(900, 90, "square", 0.05), d));
     await wait(Math.max(...durs) + 200);
     board.textContent = `★ ${winner.name} ★   ★ ${winner.name} ★   ★ ${winner.name} ★   `;
-    setAction(winner, "dance", 2500); fanfareSnd();
+    all.forEach((c) => setAction(c, "dance", 2500)); fanfareSnd();
     await wait(T(1200));
   }
 
