@@ -2247,7 +2247,7 @@
       async crowdTo(span) {
         const spots = sideSpots(this.crowd, cx, cy, span);
         if (spots.length) {
-          await Promise.race([Promise.all(spots.map(([c, x, y]) => walkTo(c, x, y))), sleep(3500)]);
+          await Promise.race([Promise.all(spots.map(([c, x, y]) => walkTo(c, x, y))), sleep(this.T(3500))]);   // bản nhanh co thời gian đi về theo game
           spots.forEach(([c, x, y]) => { if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); } face(c, c.x < cx); setAction(c, "cheer"); });
         }
         cheerSpots = spots;
