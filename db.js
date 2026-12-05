@@ -53,8 +53,16 @@ export async function onCheckin(cb, onRemove = () => {}, onChange = () => {}) {
     } catch {}
     return;
   }
-  const { db, ref } = await firebase();
+  const { db, database, ref } = await firebase();
   listening = true;
+  // Gói miễn phí Firebase chỉ ~100 kết nối cùng lúc. Trang bị ẩn (khoá máy, đổi app) quá 30 giây
+  // thì ngắt, mở lại thì nối tiếp: điện thoại khách xem sảnh không giành suất của màn hình chiếu.
+  let offT = 0;
+  document.addEventListener("visibilitychange", () => {
+    clearTimeout(offT);
+    if (document.hidden) offT = setTimeout(() => db.goOffline(database), 30000);
+    else db.goOnline(database);
+  });
   db.onChildAdded(ref, (snap) => cb({ id: snap.key, ...snap.val() }));
   db.onChildRemoved(ref, (snap) => onRemove(snap.key));
   db.onChildChanged(ref, (snap) => onChange({ id: snap.key, ...snap.val() }));

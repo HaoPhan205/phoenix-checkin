@@ -115,6 +115,12 @@
   body.crowd .chick:is(.named, .fresh, .busy, .arrive) .tag { opacity: 1; translate: 0 0; }
   body.crowd .chick:is(.fresh, .busy) { z-index: 40000 !important; }
   .chick.speaking { z-index: 50001 !important; }   /* con đang nói nằm trên cùng để bong bóng không bị che */
+  /* Gà của chính người đang xem trên điện thoại */
+  .chick.me { z-index: 45000 !important; }
+  .chick.me .tag { opacity: 1 !important; translate: 0 0 !important; background: linear-gradient(180deg, #fff1c1, #ffb347); color: #3a1200; text-shadow: none; border-color: #fff; box-shadow: 0 0 0 3px #ff8a1f, 0 0 24px #ffb347; }
+  .chick.me .wrap::after { content: "👇 BẠN"; position: absolute; left: 50%; bottom: calc(100% + 2.2em + 6px); transform: translateX(-50%); white-space: nowrap;
+    font-weight: 900; font-size: max(13px, calc(var(--h) * .1 + 4px)); color: #ffd36b; text-shadow: 0 2px 6px #000; animation: nudge 1s ease-in-out infinite; }
+  .chick.me .shadow { background: radial-gradient(#ffb347aa, transparent 70%); filter: blur(6px); }
   .chick.walking .body { animation: waddle .42s ease-in-out infinite; }
   .chick.idle .body { animation: breathe 2.2s ease-in-out infinite; }
   .chick.hop .body { animation: hop .7s ease-out 2; }
@@ -245,6 +251,25 @@
   body.presenting .present-btn, body.presenting .help, body.presenting .demo { display: none; }
   body.presenting, body.idle { cursor: none; }
 
+  /* ---------- Điện thoại (khách xem sảnh) ---------- */
+  @media (max-width: 760px) {
+    header { top: 2vh; left: 4vw; right: 4vw; }
+    .qr, .present-btn, .help, .demo { display: none !important; }
+    .eyebrow { font-size: 10px; letter-spacing: .15em; }
+    h1 { font-size: 22px; }
+    .count { font-size: 12px; }
+    .dock { bottom: 1.5vh; left: 3vw; right: 3vw; transform: none; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; border-radius: 18px; }
+    .dock .item { font-size: 10px; padding: 2px 8px 2px 2px; gap: 4px; }
+    .dock img { width: 20px; height: 20px; }
+    .arrival { padding-top: 17vh; }
+    .arrival .card { padding: 10px 16px 10px 10px; border-radius: 16px; gap: 10px; max-width: 92vw; }
+    .arrival .ava { width: 64px; height: 64px; }
+    .arrival small { font-size: 9px; }
+    .arrival strong { font-size: 24px; max-width: 60vw; }
+    .milestone { font-size: 34px; }
+    .bubble { font-size: 13px !important; max-width: 46vw; }
+    body.crowd .chick .tag { font-size: 12px; }
+  }
   @media (prefers-reduced-motion: reduce) { .beam, .floor, h1, .qr::before { animation: none; } }
 </style>
 </head>
@@ -327,11 +352,16 @@
   const chicks = [];
   const seen = new Set();
   const loadedAt = Date.now();
+  // Mở từ nút "Xem sảnh chờ" trên điện thoại (?me=1): đánh dấu gà của chính người đó
+  const ME = new URLSearchParams(location.search).has("me")
+    ? (() => { try { return JSON.parse(localStorage.getItem("phoenix_me"))?.id || null; } catch { return null; } })() : null;
 
   function bounds() {
     const W = innerWidth, Hh = innerHeight;
     const crowd = chicks.length >= CROWD;                       // đông thì nới sàn lên cao hơn
-    return { x0: W * 0.05, x1: W * 0.95, y0: Hh * (crowd ? 0.44 : 0.5), y1: Hh * 0.87 };
+    const pad = Math.max(W * 0.05, HPX * 0.6);                  // chừa mép để gà không bị cắt
+    const tall = Hh > W * 1.2;                                   // điện thoại dọc: sàn kéo lên cao hơn
+    return { x0: pad, x1: W - pad, y0: Hh * (tall ? 0.36 : crowd ? 0.44 : 0.5), y1: Hh * (tall ? 0.84 : 0.87) };
   }
   // Càng đông gà càng nhỏ: 14 con trở xuống giữ cỡ to, 50 con ~44%, 100 con ~28%, tối thiểu 16%
   const CROWD = 30;
@@ -339,7 +369,9 @@
   function resize() {
     const n = Math.max(1, chicks.length);
     const f = Math.max(0.16, Math.min(1, (14 / n) ** 0.65));
-    HPX = Math.round(innerHeight * 0.19 * f);
+    // Tính theo diện tích màn hình: màn chiếu ngang giữ ~19% chiều cao, điện thoại dọc vẫn vừa mắt
+    const base = Math.min(Math.sqrt(innerWidth * innerHeight) * 0.1425, innerHeight * 0.19, innerWidth * 0.3);
+    HPX = Math.round(base * f);
     document.documentElement.style.setProperty("--h", HPX + "px");
     $("empty").classList.toggle("gone", chicks.length > 0);
     document.body.classList.toggle("crowd", chicks.length >= CROWD);
@@ -369,6 +401,7 @@
     const gender = genderOf(item), img = imgFor(role, gender);
     el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${img}" alt=""></div><div class="shadow"></div></div>`;
     el.querySelector(".tag").textContent = item.name;
+    if (ME && item.id === ME) el.classList.add("me");
     $("stage").appendChild(el);
 
     const b = bounds();
@@ -431,7 +464,10 @@
         .then(() => setAction(c, "idle", rand(800, 3000)));
     } else if (roll < 0.70) setAction(c, "hop", 1400);
     else if (roll < 0.80) setAction(c, "dance", 2000);
-    else if (roll < 0.84) { say(c, pick(SOLO)); setAction(c, "hop", 1400); }
+    else if (roll < 0.84) {
+      const t = (Math.random() < 0.3 && fillName([pick(SOLO_NAMED)], [c])?.[0]) || pick(SOLO);
+      say(c, t); setAction(c, "hop", 1400);
+    }
     else setAction(c, "idle", rand(1500, 4000));
   }
 
@@ -479,6 +515,12 @@
     const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
     c.el.querySelector(".wrap").appendChild(b);
     c.el.classList.add("speaking");
+    // Bong bóng ở sát mép màn hình thì đẩy vào trong cho khỏi bị cắt
+    // (đo theo con gà, vì bong bóng lúc này còn đang phóng to từ 0)
+    const wrap = c.el.querySelector(".wrap"), wr = wrap.getBoundingClientRect();
+    const k = wr.width / (wrap.offsetWidth || 1) || 1, half = b.offsetWidth * k / 2, cx = wr.left + wr.width / 2, m = 8;
+    const shift = Math.max(0, m - (cx - half)) + Math.min(0, innerWidth - m - (cx + half));
+    if (shift) b.style.translate = shift / k + "px 0";
     ms = ms || Math.min(4200, 1300 + text.length * 55);
     setTimeout(() => { b.classList.add("out"); setTimeout(() => { b.remove(); if (!c.el.querySelector(".bubble")) c.el.classList.remove("speaking"); }, 220); }, ms);
     return sleep(ms + 150);
@@ -552,6 +594,48 @@
     ["Anh ơi chỉ em cách qua môn với!", "Học đều, đừng để dồn, vậy thôi 😌", "Dạ em ghi nhớ! ✍️", "tansinhvien:nam>brosis:nam"],
     ["Mấy em tân sinh viên dễ thương ghê", "Dạ tụi em cảm ơn chị 🥹", "brosis:nu>tansinhvien"],
   ];
+  // ---------- Chuyện trong nhà ----------
+  // Câu chọc người quen, sửa thoải mái. Gà nào đứng gần cũng có thể nói (khoảng 1/5 lần nói chuyện).
+  const INSIDE = [
+    ["Tài Lộc tới chưa?", "Tới rồi, sảnh đầy lộc luôn 🧧", "Tài lộc quá lớn, xin vía cái 🙏"],
+    ["Đứng gần Tài Lộc nãy giờ thấy giàu lên hông?", "Có, giàu… cảm xúc 🥲"],
+    ["Bo nay nhìn tơ dữ ta 🐣", "Tơ chí luôn, như mới nở hôm qua", "Bo tơ chí! 🐥"],
+    ["Ai mà tơ nhất nhà?", "Bo chứ ai, tơ chí luôn 🐣"],
+    ["YP, TTâm, Vy ơi đồ án tốt nha! 📚", "Đừng nhắc, đang chạy deadline đây 😭", "Qua môn là đi ăn mừng! 🎉"],
+    ["Nhóm YP – TTâm – Vy đồ án sao rồi?", "Còn sống, vậy là tốt rồi 🫠"],
+    ["Thấy ATus đâu hông?", "Đứng gần mấy anh đẹp trai chứ đâu 👀", "Chuẩn ATus 😂"],
+    ["ATus ơi nay có ai lọt mắt xanh chưa?", "Suỵt… đang quan sát 🔍"],
+    ["Bảo Toàn ơi bảo toàn năng lượng tới cuối gala nha 🔋", "Pin còn 3% rồi 🪫"],
+    ["Thi Ân thi xong chưa?", "Tên có chữ Thi nên thi hoài không hết 😭"],
+    ["Ken nay chói quá!", "Phải đeo kính râm mới dám nhìn 😎"],
+    ["Châu Thịnh đâu rồi?", "Đang thịnh… soạn biểu cảm để chụp hình 📸"],
+    ["Bộ tứ Thịnh – Ân – Ken – Toàn đâu rồi?", "Tụ một góc hóng drama 🍿", "Cho tui hóng ké với 👀"],
+  ];
+  // {ai} = tên một người đang có mặt trong sảnh (lấy 2 chữ cuối, VD "Lâm Nguyễn Bảo Toàn" → "Bảo Toàn")
+  const NAMED = [
+    ["Thấy {ai} đâu hông?", "Đang ở quầy buffet lần thứ ba 🍰"],
+    ["Nghe đồn {ai} hát hay lắm", "Đồn thôi, đừng tin 🙉"],
+    ["{ai} nay lên đồ cháy dữ ha", "Chói mắt luôn 🔥"],
+    ["{ai} thi final sao rồi ta?", "Đừng hỏi, đang chữa lành 🩹"],
+    ["Ê {ai} bao trà sữa nè!", "Nghe tới là chạy mất tiêu rồi 🏃"],
+    ["Tối nay {ai} lên nhảy hông?", "Đã đăng ký tiết mục rồi đó 💃"],
+    ["Ai gánh team nhiều nhất năm nay?", "{ai} chứ ai 💪", "Phải công nhận 👏"],
+    ["Ai hay đi trễ nhất nhà?", "{ai}… nhưng mà đáng yêu nên tha 😌"],
+    ["{ai} có crush trong sảnh nè", "Ai vậy ai vậy 👀", "Bí mật 🤫"],
+    ["Năm sau {ai} làm trưởng ban nha", "Nghe hợp lý đó 👍"],
+  ];
+  const SOLO_NAMED = ["{ai} ơi qua đây chơi nè! 👋", "{ai} ơi chụp hình chung hông 📸", "Ai thấy {ai} đâu hông? 👀"];
+
+  const shortName = (n) => { const w = String(n).trim().split(/\s+/); return w.length > 2 ? w.slice(-2).join(" ") : w.join(" "); };
+  // Điền {ai} bằng tên người khác đang có mặt; không có ai thì trả về null
+  function fillName(texts, exclude = []) {
+    if (!texts.some((t) => t.includes("{ai}"))) return texts;
+    const others = chicks.filter((c) => !exclude.includes(c) && c.name);
+    if (!others.length) return null;
+    const who = shortName(pick(others).name);
+    return texts.map((t) => t.replaceAll("{ai}", who));
+  }
+
   const TAUNTS = [["Nhìn gì đó?", "Nhìn bạn đó, sao? 😤"], ["Solo hông?", "Ai sợ ai! 🔥"], ["Ai giành cái mic của tui?", "Tui đó, rồi sao 😏"], ["Bạn dẫm chân tui!", "Chân tui đẹp nên vậy 💅"], ["Ai ăn miếng bánh cuối?", "…không phải tui 🫢"]];
   const AFTER_FIGHT = [["Thôi hòa nha 😵", "Lần sau nhẹ tay hơn 😎"], ["Tui… để bạn thắng đó 😵‍💫", "Ừ ừ, tin bạn 🙄"], ["Ê rụng lông tui rồi 😭", "Mọc lại liền mà 🔥"]];
   const COMIC = ["BỐP!", "CHÁT!", "BỤP!", "HUỴCH!", "ỐI!"];
@@ -571,7 +655,11 @@
     const isRule = (t) => t.includes(">");
     const ok = CHATS.filter((l) => !isRule(l[l.length - 1]) || roleMatch(l[l.length - 1], A, B));
     const roleLines = ok.filter((l) => isRule(l[l.length - 1]));
-    const line = (roleLines.length && Math.random() < 0.65 ? pick(roleLines) : pick(ok)).filter((t) => !isRule(t));
+    const roll = Math.random();
+    let line = null;
+    if (roll < 0.18) line = pick(INSIDE);                                   // chuyện trong nhà
+    else if (roll < 0.33) line = fillName(pick(NAMED), [A, B]);              // gọi tên người trong sảnh
+    if (!line) line = (roleLines.length && Math.random() < 0.65 ? pick(roleLines) : pick(ok)).filter((t) => !isRule(t));
     await say(A, line[0]); setAction(A, "idle");
     setAction(B, "hop", 1400); await say(B, line[1]);
     if (line[2]) { setAction(A, "dance", 1500); await say(A, line[2]); }
