@@ -83,7 +83,7 @@
 </main>
 
 <script type="module">
-  import { ROLES, EVENT } from "./config.js";
+  import { ROLES, EVENT, CHOICES, imgFor, choiceLabel } from "./config.js";
   import { addCheckin, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
@@ -91,12 +91,13 @@
   $("demo").hidden = !DEMO;
 
   // Vẽ các thẻ vai trò
-  Object.entries(ROLES).forEach(([key, r], i) => {
+  CHOICES.forEach((ch, i) => {
+    const r = ROLES[ch.role];
     const el = document.createElement("label");
     el.className = "role"; el.style.setProperty("--c", r.color);
-    el.innerHTML = `<input type="radio" name="role" value="${key}" ${i === 1 ? "checked" : ""}>
-      <img src="${r.img}" alt=""><div class="name"></div><div class="desc"></div>`;
-    el.querySelector(".name").textContent = r.label;
+    el.innerHTML = `<input type="radio" name="role" value="${i}">
+      <img src="${imgFor(ch.role, ch.gender)}" alt=""><div class="name"></div><div class="desc"></div>`;
+    el.querySelector(".name").textContent = ch.label;
     el.querySelector(".desc").textContent = r.desc;
     $("roles").appendChild(el);
   });
@@ -104,9 +105,9 @@
   function showDone(item) {
     const r = ROLES[item.role];
     $("form").hidden = true; $("done").hidden = false;
-    $("doneImg").src = r.img;
+    $("doneImg").src = imgFor(item.role, item.gender);
     $("doneTitle").textContent = `Chào ${item.name}!`;
-    $("donePill").textContent = r.label; $("donePill").style.setProperty("--c", r.color);
+    $("donePill").textContent = choiceLabel(item.role, item.gender); $("donePill").style.setProperty("--c", r.color);
   }
 
   // Máy này đã check in rồi thì hiện lại gà
@@ -115,11 +116,12 @@
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("name").value.replace(/\s+/g, " ").trim();
-    const role = new FormData($("form")).get("role");
+    const ch = CHOICES[new FormData($("form")).get("role")];
     if (name.length < 2) { $("err").textContent = "Nhập tên giúp mình nha (ít nhất 2 ký tự)."; return; }
+    if (!ch) { $("err").textContent = "Chọn vai trò của bạn giúp mình nha."; return; }
     $("submit").disabled = true; $("err").textContent = "";
     try {
-      const item = await addCheckin(name, role);
+      const item = await addCheckin(name, ch.role, ch.gender);
       localStorage.setItem("phoenix_me", JSON.stringify(item));
       showDone(item);
     } catch (err) {

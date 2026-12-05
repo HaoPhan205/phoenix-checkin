@@ -20,7 +20,8 @@ export const EVENT = {
   showQR: true, // hiện mã QR dẫn tới trang check in ở góc sảnh chờ
 };
 
-// 3) Các vai trò (key không dấu, đừng đổi key sau khi đã có người check in)
+// 3) Các nhóm vai trò (key không dấu, đừng đổi key sau khi đã có người check in).
+//    Trên sảnh chờ, tên & bộ đếm hiện theo NHÓM; hình gà lấy theo giới tính (nếu nhóm có chia nam/nữ).
 export const ROLES = {
   mentor: {
     label: "MENTOR",
@@ -31,25 +32,56 @@ export const ROLES = {
   brosis: {
     label: "BROSIS",
     color: "#E0661B",
-    img: "assets/brosis.png",
+    gendered: true,
+    imgs: { nam: "assets/brother.png", nu: "assets/sister.png" },
     desc: "Anh/Chị đồng hành · Hỗ trợ · Kết nối",
-  },
-  tansinhvien: {
-    label: "TÂN SINH VIÊN",
-    color: "#C99206",
-    img: "assets/tansinhvien.png",
-    desc: "Thế hệ mới · Khám phá · Hòa nhập",
   },
   cuubrosis: {
     label: "CỰU BROSIS",
     color: "#6E3B82",
-    img: "assets/cuubrosis.png",
+    gendered: true,
+    imgs: { nam: "assets/cuu-brother.png", nu: "assets/cuu-sister.png" },
     desc: "Thế hệ trước · Truyền lửa · Luôn ủng hộ",
   },
+  tansinhvien: {
+    label: "TÂN SINH VIÊN",
+    color: "#C99206",
+    gendered: true,
+    imgs: { nam: "assets/tsv-nam.png", nu: "assets/tsv-nu.png" },
+    desc: "Thế hệ mới · Khám phá · Hòa nhập",
+  },
   khach: {
-    label: "KHÁCH",
+    label: "KHÁCH MỜI",
     color: "#2F5DA8",
     img: "assets/khach.png",
-    desc: "Tham dự · Giao lưu · Đồng hành ngắn hạn",
+    desc: "Tham dự · Giao lưu · Đồng hành",
   },
 };
+
+// 4) Các lựa chọn ở trang check in (thứ tự hiển thị)
+export const CHOICES = [
+  { label: "MENTOR", role: "mentor" },
+  { label: "BROTHER", role: "brosis", gender: "nam" },
+  { label: "SISTER", role: "brosis", gender: "nu" },
+  { label: "CỰU BROTHER", role: "cuubrosis", gender: "nam" },
+  { label: "CỰU SISTER", role: "cuubrosis", gender: "nu" },
+  { label: "TÂN SINH VIÊN (NAM)", role: "tansinhvien", gender: "nam" },
+  { label: "TÂN SINH VIÊN (NỮ)", role: "tansinhvien", gender: "nu" },
+  { label: "KHÁCH MỜI", role: "khach" },
+];
+
+export const GENDERS = { nam: "Nam", nu: "Nữ" };
+
+// ---------- Hàm dùng chung ----------
+export const roleKey = (role) => (ROLES[role] ? role : "khach");
+// Bản ghi cũ không có gender thì coi là nam
+export const genderOf = (item) => (item?.gender === "nu" ? "nu" : "nam");
+export function imgFor(role, gender) {
+  const r = ROLES[roleKey(role)];
+  return r.gendered ? r.imgs[gender === "nu" ? "nu" : "nam"] : r.img;
+}
+export function choiceLabel(role, gender) {
+  const k = roleKey(role);
+  const c = CHOICES.find((c) => c.role === k && (!ROLES[k].gendered || c.gender === (gender === "nu" ? "nu" : "nam")));
+  return c ? c.label : ROLES[k].label;
+}

@@ -270,7 +270,7 @@
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
-  import { ROLES, EVENT } from "./config.js";
+  import { ROLES, EVENT, CHOICES, imgFor, genderOf } from "./config.js";
   import { onCheckin, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
@@ -295,7 +295,7 @@
   const dockNum = {};
   for (const [k, r] of Object.entries(ROLES)) {
     const s = document.createElement("div"); s.className = "item"; s.style.setProperty("--c", r.color);
-    s.innerHTML = `<img src="${r.img}" alt=""><span></span><b>0</b>`;
+    s.innerHTML = `<img src="${imgFor(k, "nam")}" alt=""><span></span><b>0</b>`;
     s.querySelector("span").textContent = r.label;
     $("dock").appendChild(s); dockNum[k] = s.querySelector("b");
   }
@@ -359,12 +359,13 @@
     const el = document.createElement("div");
     el.className = "chick idle";
     el.style.setProperty("--c", r.color);
-    el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${r.img}" alt=""></div><div class="shadow"></div></div>`;
+    const gender = genderOf(item), img = imgFor(role, gender);
+    el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${img}" alt=""></div><div class="shadow"></div></div>`;
     el.querySelector(".tag").textContent = item.name;
     $("stage").appendChild(el);
 
     const b = bounds();
-    const c = { el, id: item.id, role, name: item.name, x: rand(b.x0, b.x1), y: rand(b.y0, b.y1), tx: 0, ty: 0,
+    const c = { el, id: item.id, role, gender, name: item.name, x: rand(b.x0, b.x1), y: rand(b.y0, b.y1), tx: 0, ty: 0,
                 state: "idle", until: performance.now() + rand(500, 2500), speed: rand(0.7, 1.2), busy: false, onArrive: null };
     face(c, Math.random() < 0.5);
     chicks.push(c); resize(); place(c);
@@ -379,7 +380,7 @@
         sky.burst(c.x, c.y - H() * 0.4, [r.color, "#ffd36b", "#fff1c1"], 40, 0.6);
         setAction(c, "dance", 2000); c.busy = false;
       }, 1000);
-      queueArrival(item.name, r);
+      queueArrival(item.name, r, img);
       el.classList.add("fresh"); setTimeout(() => el.classList.remove("fresh"), 20000);
       if (!local) milestone();
     }
@@ -598,13 +599,13 @@
 
   // ---------- Thông báo người mới ----------
   const arrQ = []; let arriving = false;
-  function queueArrival(name, r) { arrQ.push({ name, r }); if (!arriving) nextArrival(); }
+  function queueArrival(name, r, img) { arrQ.push({ name, r, img }); if (!arriving) nextArrival(); }
   function nextArrival() {
     const t = arrQ.shift(); if (!t) { arriving = false; return; }
     arriving = true;
     const box = $("arrival");
     box.style.setProperty("--c", t.r.color);
-    $("arrImg").src = t.r.img;
+    $("arrImg").src = t.img;
     $("arrName").replaceChildren(...[...t.name].map((ch, i) => {       // chữ nảy lên từng ký tự
       const s = document.createElement("span"); s.textContent = ch; s.style.animationDelay = 0.25 + i * 0.035 + "s"; return s;
     }));
@@ -650,14 +651,19 @@
     const c = chicks.find((x) => x.id === item.id);
     if (!c) return;
     const role = ROLES[item.role] ? item.role : "khach";
+    const gender = genderOf(item);
     if (role !== c.role) {
       if (counts[c.role] > 0) counts[c.role]--;
       counts[role]++; renderCounts(role);
       c.role = role;
       c.el.style.setProperty("--c", ROLES[role].color);
-      const img = c.el.querySelector(".body img");
+    }
+    const src = imgFor(role, gender);
+    const img = c.el.querySelector(".body img");
+    if (img.getAttribute("src") !== src) {            // đổi vai trò hoặc giới tính => đổi hình
+      c.gender = gender;
       img.onload = () => { c.w = c.el.offsetWidth; place(c); };
-      img.src = ROLES[role].img;
+      img.src = src;
       sparks(c.x, c.y - H() * 0.4, 10); setAction(c, "hop", 1400);
     }
     if (item.name && item.name !== c.name) { c.name = item.name; c.el.querySelector(".tag").textContent = item.name; }
@@ -687,7 +693,7 @@
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "f") toggleFullscreen();
-    if (k === "t") spawn({ name: pick(names), role: pick(Object.keys(ROLES)) }, { fanfare: true, local: true });
+    if (k === "t") { const ch = pick(CHOICES); spawn({ name: pick(names), role: ch.role, gender: ch.gender }, { fanfare: true, local: true }); }
     if (k === "p") celebrate(chicks.length);
     if (k === "y") startInteraction();
     if (k === "1") startInteraction("chat");

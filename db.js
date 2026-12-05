@@ -23,8 +23,9 @@ function demoList() {
 function demoSave(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
 function demoSend(msg) { try { new BroadcastChannel("phoenix").postMessage(msg); } catch {} }
 
-export async function addCheckin(name, role) {
+export async function addCheckin(name, role, gender) {
   const item = { name: name.trim().slice(0, 40), role, ts: Date.now() };
+  if (gender === "nam" || gender === "nu") item.gender = gender;
   if (DEMO) {
     item.id = "d" + item.ts + Math.random().toString(36).slice(2, 6);
     const list = demoList(); list.push(item); demoSave(list);
@@ -70,11 +71,12 @@ export async function removeCheckin(id) {
   await db.remove(db.ref(database, "checkins/" + id));
 }
 
-// patch: { name?, role? }
+// patch: { name?, role?, gender? }
 export async function updateCheckin(id, patch) {
   const clean = {};
   if (patch.name != null) clean.name = String(patch.name).trim().slice(0, 40);
   if (patch.role != null) clean.role = patch.role;
+  if (patch.gender === "nam" || patch.gender === "nu") clean.gender = patch.gender;
   if (DEMO) {
     const list = demoList();
     const item = list.find((x) => x.id === id);
@@ -107,7 +109,7 @@ async function auth() {
 
 // cb(user | null, isAdmin). Chế độ demo: luôn coi là admin.
 export async function onAdminAuth(cb) {
-  if (DEMO) return cb({ email: "demo", uid: "demo" }, true);
+  if (DEMO) { await null; return cb({ email: "demo", uid: "demo" }, true); }   // chờ trang khởi tạo xong
   const { a, auth: au } = await auth();
   const { db, database } = await firebase();
   a.onAuthStateChanged(au, async (user) => {
