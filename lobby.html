@@ -115,6 +115,12 @@
   body.crowd .chick:is(.named, .fresh, .busy, .arrive) .tag { opacity: 1; translate: 0 0; }
   body.crowd .chick:is(.fresh, .busy) { z-index: 40000 !important; }
   .chick.speaking { z-index: 50001 !important; }   /* con đang nói nằm trên cùng để bong bóng không bị che */
+  /* Tên 7 màu: thỉnh thoảng một con gà ngẫu nhiên, 2 giây */
+  .chick.rainbow { z-index: 46000 !important; }
+  .chick.rainbow .tag { opacity: 1 !important; translate: 0 0 !important; color: #fff; text-shadow: 0 1px 3px #000a; border-color: #fff;
+    background: linear-gradient(90deg, #ff3b3b, #ff9f1a, #ffe11a, #3ccf4e, #1aa3ff, #4b4bff, #b04bff, #ff3b3b) 0 0 / 300% 100%;
+    animation: seven 2s linear; box-shadow: 0 0 18px #ffffffaa; }
+  @keyframes seven { 0% { background-position: 0 0; scale: 1 } 15% { scale: 1.15 } 30%,100% { scale: 1 } 100% { background-position: 150% 0 } }
   /* Gà của chính người đang xem trên điện thoại */
   .chick.me { z-index: 45000 !important; }
   .chick.me .tag { opacity: 1 !important; translate: 0 0 !important; background: linear-gradient(180deg, #fff1c1, #ffb347); color: #3a1200; text-shadow: none; border-color: #fff; box-shadow: 0 0 0 3px #ff8a1f, 0 0 24px #ffb347; }
@@ -298,7 +304,7 @@
 <div class="dock" id="dock"></div>
 <div class="arrival" id="arrival"><div class="card"><div class="ava"><img id="arrImg" alt=""></div><div><small>🔥 Vừa đáp xuống sảnh</small><strong id="arrName"></strong><span class="pill" id="arrPill"></span></div></div></div>
 <div class="demo" id="demo" hidden>CHẾ ĐỘ DEMO</div>
-<div class="help" id="help">F / nhấp đúp: trình chiếu · T: thêm gà thử · Y / 1–9 / 0: tương tác · P: pháo hoa</div>
+<div class="help" id="help">F / nhấp đúp: trình chiếu · T: thêm gà thử · Y / 1–9 / 0: tương tác · P: pháo hoa · R: tên 7 màu</div>
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
@@ -989,6 +995,7 @@
     if (k === "8") startInteraction("hug");
     if (k === "9") startInteraction("rps");
     if (k === "0") squad();
+    if (k === "r") rainbow();
   });
 
   // Ẩn chuột và nút khi không động vào
@@ -1068,6 +1075,17 @@
     (function ambient() { if (!document.hidden) firework(); setTimeout(ambient, rand(18000, 35000)); })();
     return { burst, firework };
   })();
+
+  // ---------- Tên 7 màu: cứ 20–30 giây, một con gà ngẫu nhiên đổi màu tên trong 2 giây ----------
+  function rainbow() {
+    const pool = chicks.filter((c) => !c.el.classList.contains("arrive") && !c.el.classList.contains("rainbow"));
+    if (!pool.length) return;
+    const c = pick(pool);
+    c.el.classList.add("rainbow");
+    sparks(c.x, c.y - H() * 1.05, 8);
+    setTimeout(() => c.el.classList.remove("rainbow"), 2000);
+  }
+  (function rainbowLoop() { if (!document.hidden) rainbow(); setTimeout(rainbowLoop, rand(20000, 30000)); })();
 
   // Bắt đầu nhận dữ liệu sau khi mọi thứ đã sẵn sàng
   onCheckin((item) => {
