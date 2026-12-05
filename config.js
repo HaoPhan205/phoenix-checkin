@@ -89,7 +89,7 @@ export function choiceLabel(role, gender) {
 // Minigame quay số trên sảnh. Admin chọn game, sảnh đọc đúng bảng này để chạy đúng thời lượng.
 // ms: thời lượng đầy đủ, quickMs: khi bấm "Đổi người" (đánh lại nhanh).
 export const GAMES = {
-  battle: { name: "Đại chiến gà", emoji: "🥊", ms: 26300, quickMs: 16200, desc: "Cả sảnh đánh loạn xạ, 2 con cuối lên đài" },
+  battle: { name: "Đại chiến gà", emoji: "🥊", ms: 27700, quickMs: 17600, desc: "Cả sảnh đánh loạn xạ, 2 con cuối lên đài" },
   race: { name: "Đua gà", emoji: "🏁", ms: 16000, quickMs: 8000, desc: "Chạy đua vượt nhau, ai về nhất là người trúng" },
   spotlight: { name: "Đèn sân khấu", emoji: "🔦", ms: 14000, quickMs: 7000, desc: "Đèn nhảy từ gà này sang gà khác rồi dừng lại" },
   rebirth: { name: "Phượng hoàng tái sinh", emoji: "🔥", ms: 16000, quickMs: 8000, desc: "Cháy thành tro, rồi hồi sinh rực rỡ" },

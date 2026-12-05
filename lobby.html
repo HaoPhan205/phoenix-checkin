@@ -2063,8 +2063,8 @@
 
 
   // ---------- Võ đài: 2 con đấu có thanh máu, nhiều chiêu, W luôn thắng sau màn lật kèo ----------
-  // Thời lượng cố định, khớp config: đại chiến = 10300 hỗn chiến + 16000 đài = 26300ms; đổi người = 3800 + 12400 = 16200ms.
-  // Đài = lên đài (≤1300) + 3 hiệp, mỗi hiệp 800ms banner + N lượt × 600ms; hai hiệp đầu kết bằng K.O. (1100ms); hiệp 3 kết bằng gồng, tuyệt chiêu, K.O. (2900)
+  // Thời lượng cố định, khớp config: đại chiến = 10300 hỗn chiến + 17400 đài = 27700ms; đổi người = 3800 + 13800 = 17600ms.
+  // Đài = lên đài (≤1300) + hiệp 1 (banner 800 + N lượt × 600) + 2 lần [K.O. 600 + nghỉ 2000 gồm banner hiệp sau] + hiệp 3 (N lượt × 600) + kết hiệp 3 (2900: gồng, tuyệt chiêu)
   const RING_TALK = [["Lên đây! 😤", "Sợ gì! 🔥"], ["Hôm nay mày xong rồi 👊", "Nói nhiều quá! 😏"], ["Quà là của tui! 🎁", "Mơ đi cưng 😎"],
     ["Tui tập võ 3 năm rồi đó 🥋", "Tui tập 4 năm 😏"], ["Đánh nhẹ thôi nha 🥺", "Không hứa 😈"], ["Mẹ tui đang coi đó! 📺", "Mẹ tui cũng coi! 📺"]];
   const RING_MOVES = [
@@ -2085,8 +2085,16 @@
     ["🧨 PHÁO TỊT", (A, D, c) => { throwAt(A, D, "🧨", 300); setTimeout(() => fx("boom", D.x, c.cy - H() * c.k * 0.6, "💥", 500), 300); }],
     ["🦅 LAO XUỐNG", (A, D, c) => { setAction(A, "hop", 500); fx("feather", D.x, c.cy - H() * c.k * 2, "🦅", 600, { "--dx": "0px", "--dy": H() * c.k * 1.5 + "px" }); setTimeout(() => fx("comic big", D.x, c.cy - H() * c.k * 1.1, "RẦM!", 500), 330); }],
   ];
-  async function ringFight(W, R, hud, alive, { quick = false } = {}) {
-    const tR0 = performance.now(), RING_MS = quick ? 12400 : 16000;
+  const CHEER = ["Cố lên!! 📣", "Đánh đi!! 👊", "Hay quá!! 🔥", "Ôi trời!! 😱", "Ò ó o!! 📢", "Vô đi!! 🙌", "Đẹp quá!! 😍", "Trời ơi!! 😲"];
+  // Đài đấu: khán giả (các con bị loại trong hỗn chiến) quay lại đứng quanh đài và cổ vũ.
+  // Cờ on/off dừng cổ vũ ngay khi trận đài kết thúc (kể cả khi thoát sớm).
+  async function ringFight(W, R, hud, alive, opts = {}) {
+    const flag = { on: true };
+    try { return await ringBout(W, R, hud, alive, opts, () => flag.on); }
+    finally { flag.on = false; }
+  }
+  async function ringBout(W, R, hud, alive, { quick = false, crowd: pool = [] } = {}, crowdOn) {
+    const tR0 = performance.now(), RING_MS = quick ? 13800 : 17400;
     const k = Math.max(1, Math.min(3, innerHeight * 0.17 / H()));
     document.body.style.setProperty("--fin", k);
     const b = bounds(), cx = innerWidth / 2, cy = b.y0 + (b.y1 - b.y0) * 0.72, gap = H() * 0.95 * k, ctx = { cx, cy, k };
@@ -2101,16 +2109,43 @@
     const [L, Rt] = Math.random() < 0.5 ? [W, R] : [R, W];
     const spL = L.speed, spR = Rt.speed;                      // trả lại tốc độ cũ sau khi lên đài
     L.speed = Rt.speed = 7;
-    await Promise.race([Promise.all([walkTo(L, cx - gap, cy), walkTo(Rt, cx + gap, cy)]), sleep(1000)]);
+
+    // Khán giả: các con bị loại trong hỗn chiến quay lại, đứng hai hàng quanh đài
+    const crowd = pool.filter((c) => chicks.includes(c) && c !== W && c !== R).slice(0, quick ? 10 : 16);
+    const nBack = Math.ceil(crowd.length / 2);
+    const cSpots = crowd.map((c, i) => {
+      const back = i < nBack, row = back ? nBack : crowd.length - nBack, j = back ? i : i - nBack;
+      const span = Math.min(innerWidth * 0.8, row * H() * k * 2.2);
+      const x = cx + (row > 1 ? (j / (row - 1) - 0.5) * span : 0);
+      const y = back ? cy - H() * k * 1.7 : cy + H() * k * 1.9;
+      return [c, Math.min(b.x1 - H(), Math.max(b.x0 + H(), x)), Math.min(b.y1 - H() * 0.5, Math.max(b.y0 + H() * 0.5, y))];
+    });
+    crowd.forEach((c) => { c.el.classList.remove("out", "launch", "burnt", "zap", "hit", "ko", "fin", "ult", "spinatk"); c.el.querySelector(".dizzy")?.remove(); c.onArrive = null; clearTimeout(c._outT); c.speed = 6; });
+    const crowdWalks = cSpots.map(([c, x, y]) => walkTo(c, x, y));
+    await Promise.race([Promise.all([walkTo(L, cx - gap, cy), walkTo(Rt, cx + gap, cy), ...crowdWalks]), sleep(1000)]);
     for (const [c, x] of [[L, cx - gap], [Rt, cx + gap]]) if (c.onArrive) { c.onArrive = null; c.x = x; c.y = cy; place(c); }
+    for (const [c, x, y] of cSpots) if (c.onArrive) { c.onArrive = null; c.x = x; c.y = y; place(c); }
+    for (const [c] of cSpots) face(c, cx > c.x);             // khán giả quay mặt vào đài
     L.speed = spL; Rt.speed = spR;
     face(L, true); face(Rt, false); setAction(L, "hop", 600); setAction(Rt, "hop", 600);
     const sp = fx("spot king", cx, 0, "", 14000); sp.style.height = cy + "px"; sp.style.transform = "translateX(-50%)";
     if (!alive()) return false;
     const tn = pick(RING_TALK); say(L, tn[0], 900); setTimeout(() => alive() && say(Rt, tn[1], 900), 400);
     await sleep(300);
+    if (!alive()) return false;
 
-    // Thanh máu: mỗi hiệp có một bộ thanh máu riêng, máu ngẫu nhiên cho cả hai con. Ô VS hiện tỉ số hiệp.
+    // Khán giả cổ vũ liên tục trong suốt trận
+    const crowdSay = (t) => { if (crowd.length) for (let j = 0; j < 2; j++) say(pick(crowd), t, 900); };
+    const crowdReact = (t) => { crowd.forEach((c) => setAction(c, "hop", 600)); crowdSay(t); };
+    (async () => {
+      while (crowdOn() && alive() && crowd.length) {
+        for (let j = 0; j < 3; j++) setAction(pick(crowd), "cheer", 900);
+        crowdSay(pick(CHEER));
+        await sleep(700);
+      }
+    })();
+
+    // Thanh máu: mỗi hiệp có bộ thanh máu riêng, luôn bắt đầu đầy. Ô VS hiện tỉ số hiệp.
     hud.reel.hidden = true;
     const hp = hud.head.querySelector(".hpbox"); hp.hidden = false;
     const sides = { [L.id]: hp.children[0], [Rt.id]: hp.children[2] }, vs = hp.children[1];
@@ -2119,10 +2154,18 @@
     const HP = {}, score = { [L.id]: 0, [Rt.id]: 0 };
     const setHP = (c, v) => { HP[c.id] = Math.max(0, Math.min(100, Math.round(v))); const u = sides[c.id].querySelector("u"); u.style.width = HP[c.id] + "%"; u.dataset.lv = HP[c.id] > 50 ? "hi" : HP[c.id] > 25 ? "mid" : "lo"; };
     const showScore = () => { vs.textContent = `${score[L.id]} : ${score[Rt.id]}`; };
+    // Hiệp mới: hai con đứng dậy, thanh máu đầy lại, hiện tên hiệp
+    const resetRound = (label) => {
+      setAction(L, "hop", 500); setAction(Rt, "hop", 500);
+      setHP(L, 100); setHP(Rt, 100);
+      bigText(label, "red", 800); beep(1800, 120, "sine", 0.1); beep(1800, 120, "sine", 0.1, 0.25);
+    };
 
-    // 3 hiệp, luôn đủ 3. Hai hiệp đầu chia đều (mỗi con thắng một hiệp), hiệp 3 luôn đánh và quyết định người trúng.
-    const winners = Math.random() < 0.5 ? [W, R, W] : [R, W, W];
-    const SLOT = 600, NPER = quick ? 2 : 4;                  // mỗi lượt đúng 600ms
+    // 3 hiệp, luôn đủ 3. Hiệp 1–2 chia đều (mỗi bên thắng một hiệp, thứ tự ngẫu nhiên) cho kịch tính; hiệp 3 quyết định người thắng trận, ngẫu nhiên (admin không chọn).
+    // Người đánh chính (dom) đánh nặng; người còn lại đánh nhẹ. Hiệp 3: người thua dồn người thắng xuống sát nút rồi người thắng tuyệt chiêu lật kèo.
+    const r3 = Math.random() < 0.5 ? W : R, flip = Math.random() < 0.5;
+    const winners = flip ? [W, R, r3] : [R, W, r3];   // hiệp 1–2 mỗi bên một hiệp, hiệp 3 quyết định
+    const SLOT = 600, NPER = quick ? 2 : 4, SCALE = quick ? 1.5 : 1;   // mỗi lượt đúng 600ms
     const until = (t) => sleep(Math.max(0, t - performance.now()));
     const hurtFx = (c) => { c.el.classList.remove("hit"); void c.el.offsetWidth; c.el.classList.add("hit"); };
     let deck = [];
@@ -2139,7 +2182,7 @@
       fx("dmg", D.x, cy - H() * k * 1.3, (crit ? "💥-" : "-") + dmg, 800);
       beep(rand(140, 220), 80, "square", 0.07); if (dmg >= 16 || crit) shake();
       if (Math.random() < 0.3) say(D, pick(["Ui da!! 😣", "Chịu hông nổi!! 😵", "Đau quá! 🥲", "Hừm, được đó 😤"]), 800);
-      if (D === W && HP[W.id] <= 15) heartSnd();
+      if (HP[D.id] <= 15) heartSnd();
       return true;
     };
     // D bị trúng thì đánh trả A ngay trong lượt
@@ -2151,27 +2194,22 @@
     // Đòn kết của người thua hiệp 3: đưa người thắng xuống sát nút, rồi tuyệt chiêu
     const finish = (D) => {
       const nv = Math.max(2, Math.min(HP[D.id], Math.round(rand(6, 14)))), dmg = HP[D.id] - nv;
-      setHP(D, nv); hurtFx(D); fx("dmg", D.x, cy - H() * k * 1.3, "-" + dmg, 800); beep(180, 120, "square", 0.08); shake();
+      setHP(D, nv); hurtFx(D); if (dmg > 0) fx("dmg", D.x, cy - H() * k * 1.3, "-" + dmg, 800);
+      beep(180, 120, "square", 0.08); shake();
       if (HP[D.id] <= 15) heartSnd();
     };
 
     for (let r = 0; r < 3; r++) {
       if (!alive()) return false;
       rw = winners[r]; rl = rw === W ? R : W;
-      const last = r === 2;
-      if (r > 0) { setAction(L, "hop", 500); setAction(Rt, "hop", 500); }   // người thua hiệp trước đứng dậy
-      setHP(L, rand(40, 100)); setHP(Rt, rand(40, 100));                     // thanh máu mới cho hiệp này
-      bigText(last ? "ROUND 3/3 · CHUNG KẾT!" : `ROUND ${r + 1}/3 · ${r ? "ĐẤU TIẾP!" : "FIGHT!"}`, "red", 800);
-      beep(1800, 120, "sine", 0.1); beep(1800, 120, "sine", 0.1, 0.25);
-      await sleep(800);
-      if (!alive()) return false;
+      const last = r === 2, dom = last ? rl : rw;             // người đánh chính của hiệp
+      if (r === 0) { resetRound("ROUND 1/3 · FIGHT!"); await sleep(800); if (!alive()) return false; }
 
-      // Các lượt của hiệp: đánh thường / CHÍ MẠNG / NÉ / CHẶN / COMBO 2 đòn / HỒI MÁU, bị trúng có lúc phản đòn.
-      // Máu ≤30 thì đòn nổi nóng (NỘ). Hiệp 3: đòn cuối là người thua đánh người thắng xuống sát nút, rồi tuyệt chiêu.
       for (let t = 0; t < NPER; t++) {
         if (!alive()) return false;
         const t0 = performance.now(), end = t0 + SLOT, lastEx = last && t === NPER - 1;
-        const atk = lastEx ? rl : (Math.random() < 0.5 ? W : R), def = atk === W ? R : W;
+        const atk = lastEx ? rl : (Math.random() < 0.75 ? dom : (dom === W ? R : W)), def = atk === W ? R : W;
+        const big = atk === dom;
         const roll = Math.random();
         const kind = lastEx ? "hit" : roll < 0.1 ? "miss" : roll < 0.18 && HP[atk.id] < 75 ? "heal" : roll < 0.28 ? "block" : roll < 0.36 ? "combo" : "hit";
 
@@ -2200,57 +2238,62 @@
           if (d > 0) { setHP(def, HP[def.id] - d); fx("dmg", def.x, cy - H() * k * 1.3, "-" + d, 700); }
         }
         else if (kind === "combo") {
-          land(atk, def, rand(3, 10), crit);
+          land(atk, def, big ? rand(12, 20) * SCALE : rand(2, 5), crit);
           const [, anim2] = nextMove(); anim2(atk, def, ctx);
           await until(t0 + 480); if (!alive()) return false;
-          land(atk, def, rand(3, 10), Math.random() < 0.22);
+          land(atk, def, big ? rand(12, 20) * SCALE : rand(2, 5), Math.random() < 0.22);
         }
-        else if (land(atk, def, rand(3, 14), crit) && Math.random() < 0.25) counter(atk, def);
+        else if (land(atk, def, big ? rand(18, 32) * SCALE : rand(3, 8), crit) && Math.random() < 0.25) counter(atk, def);
         await until(end);
       }
 
-      if (!last) {                                            // hết hiệp: người thắng hạ người thua bằng một đòn kết
+      if (!last) {                                            // hết hiệp: người thắng hạ người thua bằng một đòn K.O.
         if (!alive()) return false;
         const t0 = performance.now();
         const [name, anim] = nextMove();
         fx("movename", cx, cy - H() * k * 2, "💥 KO · " + name, 650);
         anim(rw, rl, ctx);
         await until(t0 + 280); if (!alive()) return false;
-        const d = HP[rl.id]; setHP(rl, 0); hurtFx(rl); setAction(rl, "ko");
-        fx("dmg", rl.x, cy - H() * k * 1.3, "-" + d, 800); beep(120, 300, "square", 0.1); shake();
+        setHP(rl, 0); hurtFx(rl); setAction(rl, "ko");
+        fx("dmg", rl.x, cy - H() * k * 1.3, "K.O.", 900); beep(120, 300, "square", 0.1); shake();
         bigText("K.O.!", "red ko", 900); [0, 0.28].forEach((t) => beep(1760, 250, "sine", 0.1, t));
+        crowdReact("Ồ!! 😱");
         await until(t0 + 600); if (!alive()) return false;
         score[rw.id]++; showScore();
-        fx("movename", cx, cy - H() * k * 2, `🏆 HIỆP ${r + 1}: ${shortName(rw.name)} THẮNG`, 900);
-        await sleep(500);
+        fx("movename", cx, cy - H() * k * 2, `🏆 HIỆP ${r + 1}: ${shortName(rw.name)} THẮNG`, 1000);
+        await sleep(1200); if (!alive()) return false;        // nghỉ 2 giây giữa hiệp (1200ms + banner hiệp sau 800ms)
+        resetRound(r + 1 === 2 ? "ROUND 3/3 · CHUNG KẾT!" : "ROUND 2/3 · ĐẤU TIẾP!");
+        await sleep(800); if (!alive()) return false;
       }
     }
 
     // Gồng + tuyệt chiêu lật kèo (hiệp 3)
     if (!alive()) return false;
-    say(W, pick(["Chưa xong đâu… 😤", "Tới lượt tui!! 🔥", "Gồng lên nào!! 💪", "Vì phần quà!! 🎁"]), 900);
-    W.el.classList.add("ult"); heartSnd();
+    say(rw, pick(["Chưa xong đâu… 😤", "Tới lượt tui!! 🔥", "Gồng lên nào!! 💪", "Vì phần quà!! 🎁"]), 900);
+    crowdReact("Vô đi!! 🔥");
+    rw.el.classList.add("ult"); heartSnd();
     await sleep(500);
     if (!alive()) return false;
     bigText("🔥 PHƯỢNG HOÀNG LỬA!!!", "gold ult", 1300);
-    fx("proj", W.x, cy - H() * k * 0.7, "🔥🐦🔥", 600, { "--dx": R.x - W.x + "px", "--dy": "0px", "--t": "600ms" });
+    fx("proj", rw.x, cy - H() * k * 0.7, "🔥🐦🔥", 600, { "--dx": rl.x - rw.x + "px", "--dy": "0px", "--t": "600ms" });
     beep(220, 600, "sawtooth", 0.08); beep(440, 600, "sawtooth", 0.05, 0.1);
     await sleep(600);
-    fx("bigflash", 0, 0, "", 700); shake(); sky.burst(R.x, cy - H() * k * 0.6, ["#ff8a1f", "#ffd36b", "#fff"], 70, 1);
-    setHP(R, 0); fx("dmg", R.x, cy - H() * k * 1.3, "-999", 900);
-    score[W.id]++; showScore();
+    fx("bigflash", 0, 0, "", 700); shake(); sky.burst(rl.x, cy - H() * k * 0.6, ["#ff8a1f", "#ffd36b", "#fff"], 70, 1);
+    setHP(rl, 0); fx("dmg", rl.x, cy - H() * k * 1.3, "-999", 900);
+    score[rw.id]++; showScore();
     await sleep(800);
     // K.O.
     if (!alive()) return false;
-    W.el.classList.remove("ult");
+    rw.el.classList.remove("ult");
     bigText("K.O.!", "red ko", 1200); shake();
     [0, 0.28, 0.56].forEach((t) => beep(1760, 250, "sine", 0.1, t));
-    R.el.classList.add("launch"); setAction(R, "ko"); R.el.classList.remove("fin");
-    setTimeout(() => R.el.classList.add("out"), 900);
-    setAction(W, "cheer", 1500);
+    crowdReact("Ò ó o!! 🎉");
+    rl.el.classList.add("launch"); setAction(rl, "ko"); rl.el.classList.remove("fin");
+    setTimeout(() => rl.el.classList.add("out"), 900);
+    setAction(rw, "cheer", 1500);
     await sleep(1000);
     await until(tR0 + RING_MS);                              // đài luôn đúng thời lượng để khớp config (admin, sảnh)
-    return true;
+    return rw;
   }
 
   // ---------- Quay số: minigame trên sảnh ----------
@@ -2729,7 +2772,7 @@
         if (style === "zap") c.el.classList.add("zap");
         const dz = document.createElement("div"); dz.className = "dizzy"; dz.textContent = style === "burnt" ? "💨" : "💫"; c.el.querySelector(".wrap").appendChild(dz);
       }
-      setTimeout(() => { if (!c.el.classList.contains("lucky")) c.el.classList.add("out"); }, style === "launch" ? 900 : 800);
+      c._outT = setTimeout(() => { if (!c.el.classList.contains("lucky")) c.el.classList.add("out"); }, style === "launch" ? 900 : 800);
       show(`Còn ${live.size} 🐔`);
       if (live.size < 12 || Math.random() < 0.1) say(c, pick(OUCH), 1300);
     };
@@ -2773,28 +2816,30 @@
     if (!alive()) return restoreBattle?.();
 
     // ---------- Chung kết trên võ đài ----------
+    // Người thắng trận do hiệp 3 quyết định (admin không chọn), có thể là người còn lại
+    let champ = winner;
     if (runner) {
-      const ok = await ringFight(winner, runner, { head, reel, show, set ring(r) { ring = r; } }, alive, { quick });
-      if (!ok || !alive()) return restoreBattle?.();
+      champ = await ringFight(winner, runner, { head, reel, show, set ring(r) { ring = r; } }, alive, { quick, crowd: victims });
+      if (!champ || !alive()) return restoreBattle?.();
     }
-    if (!alive() || !chicks.includes(winner)) return restoreBattle?.();
+    if (!alive() || !chicks.includes(champ)) return restoreBattle?.();
 
     // ---------- CÔNG BỐ ----------
     head.querySelector(".hpbox").hidden = true; reel.hidden = false; reel.classList.remove("tense");
-    show(winner.name); reel.classList.add("win"); if (!test) setLucky(winner.id);
-    setAction(winner, "cheer", 2000); say(winner, pick(WIN), 1800);
+    show(champ.name); reel.classList.add("win"); if (!test) setLucky(champ.id);
+    setAction(champ, "cheer", 2000); say(champ, pick(WIN), 1800);
     fanfareSnd(); fx("bigflash", 0, 0, "", 700);
-    sparks(winner.x, winner.y - H() * 0.6, 28);
-    sky.burst(winner.x, winner.y - H() * 0.5, ["#ffd36b", "#fff1c1", "#9ff0ff", "#ff8a1f"], 90, 1);
+    sparks(champ.x, champ.y - H() * 0.6, 28);
+    sky.burst(champ.x, champ.y - H() * 0.5, ["#ffd36b", "#fff1c1", "#9ff0ff", "#ff8a1f"], 90, 1);
     await sleep(1100);
     if (!alive()) return restoreBattle?.();
     head.style.opacity = 0; setTimeout(() => head.remove(), 600);
-    const card = winCard(winner, prize, true);
+    const card = winCard(champ, prize, true);
     if (test) setTimeout(() => { card.style.opacity = 0; setTimeout(() => card.remove(), 600); }, 4000);   // thử tay: tự ẩn sau 4 giây
     for (let i = 0; i < 4; i++) setTimeout(() => alive() && sky.firework(), 1500 + i * 700);
     setTimeout(() => { if (alive()) { ring?.classList.add("bye"); setTimeout(() => restoreBattle?.(), 500); } }, 1600);   // dỡ võ đài, gà bị hạ đứng dậy cổ vũ
     await sleep(2200);
-    if (alive()) { winner.busy = false; await honor(winner, null); }
+    if (alive()) { champ.busy = false; await honor(champ, null); }
   }
 
   function applyDraw(d) {
