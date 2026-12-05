@@ -85,10 +85,15 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Sảnh chờ tự thu nhỏ gà khi đông người. Ai check in trước lúc mở trang sảnh thì xuất hiện luôn, không có thông báo; ai check in sau thì rơi xuống kèm pháo lửa.
 - Đổi tên chương trình, dòng phụ, màu, tên vai trò: sửa trong `config.js`.
 - Có **8 lựa chọn** khi check in (`CHOICES` trong `config.js`): Mentor, Brother, Sister, Cựu Brother, Cựu Sister, Tân sinh viên nam/nữ, Khách mời. Chúng thuộc **5 nhóm** (`ROLES`). Hình gà lấy theo lựa chọn; thanh đếm ở đáy sảnh chờ đếm theo nhóm, trang admin đếm theo từng lựa chọn.
-- Trang `/admin` có 3 tab:
+- Trang `/admin` có 4 tab:
   - **Lễ tân**: gõ tên thành viên (không dấu cũng được) rồi bấm **Check in**; còn đúng 1 người khớp thì bấm **Enter**. Check in nhầm thì bấm **Hoàn tác** trên thông báo. Khách không có trong danh sách thì nhập ở ô **Khách ngoài danh sách**.
   - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**. Bấm **👑** cạnh một người để tôn vinh họ trên sảnh: gà ra giữa sân khấu, đội vương miện, hiện tên + lời chúc, bắn pháo hoa. Vương miện giữ tới khi bấm **Bỏ vương miện** hoặc chọn người khác.
+  - **Quay số**: nhập tên giải (không bắt buộc), chọn nhóm, bấm **🎰 Quay số**. Trên sảnh, đèn chạy qua các con gà khoảng 6 giây rồi dừng ở người trúng, người đó ra giữa sân khấu kèm pháo hoa. Sau đó bấm:
+    - **Nhận giải & quay tiếp**: ghi nhận người trúng và quay luôn người kế.
+    - **Vắng / bỏ qua, quay lại**: người này không có mặt thì bỏ qua và quay người khác.
+    - **Nhận giải**: ghi nhận rồi dừng.
+    Người đã trúng hoặc bị bỏ qua không bị quay lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải.
   - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
   - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.
-- Danh sách thành viên cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
+- Danh sách thành viên, vương miện và quay số cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
 - Gói miễn phí của Firebase chịu được khoảng 100 kết nối cùng lúc. Chỉ có màn sảnh chờ giữ kết nối lâu, điện thoại gửi xong là thôi, nên vài trăm khách vẫn ổn.

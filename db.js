@@ -50,6 +50,7 @@ export async function onCheckin(cb, onRemove = () => {}, onChange = () => {}) {
         else if (data?.op === "remove") onRemove(data.id);
         else if (data?.op === "change") onChange(data.item);
         else if (data?.op === "spot") demoSpotCb?.(data.spot);
+        else if (data?.op === "draw") demoDrawCb?.(data.draw);
       };
     } catch {}
     return;
@@ -181,6 +182,36 @@ export async function setSpotlight(id, msg) {
   }
   const { db, database } = await firebase();
   await db.set(db.ref(database, "spotlight"), spot);
+}
+
+// ---------- Quay số may mắn ----------
+// draw = { cur?: {id, ts, prize?}, winners?: {id: {ts, prize?}}, skipped?: {id: true} }
+const DKEY = "phoenix_demo_draw";
+let demoDrawCb = null;
+function demoDraw() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch { return {}; } }
+export async function onDraw(cb) {
+  if (DEMO) {
+    demoDrawCb = cb; cb(demoDraw());   // tin từ tab khác đi qua kênh mở trong onCheckin
+    return;
+  }
+  const { db, database } = await firebase();
+  db.onValue(db.ref(database, "draw"), (snap) => cb(snap.val() || {}));
+}
+// updates: { "cur": {...} | null, "winners/<id>": {...} | null, "skipped/<id>": true | null, "winners": null, ... }
+export async function updateDraw(updates) {
+  if (DEMO) {
+    const d = demoDraw();
+    for (const [path, v] of Object.entries(updates)) {
+      const keys = path.split("/"); let o = d;
+      for (const k of keys.slice(0, -1)) o = o[k] ??= {};
+      if (v == null) delete o[keys.at(-1)]; else o[keys.at(-1)] = v;
+    }
+    localStorage.setItem(DKEY, JSON.stringify(d));
+    demoSend({ op: "draw", draw: d }); demoDrawCb?.(d);
+    return;
+  }
+  const { db, database } = await firebase();
+  await db.update(db.ref(database, "draw"), updates);
 }
 
 let authMod = null;

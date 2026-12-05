@@ -211,6 +211,33 @@
   .crown-banner .msg { margin-top: .4em; font-weight: 900; font-size: clamp(16px, 2vw, 40px); color: #fff7ec; text-shadow: 0 3px 16px #000; white-space: normal; max-width: 80vw; margin-inline: auto; }
   @keyframes crownban { 0% { transform: translate(-50%,-50%) scale(0) rotate(-6deg); opacity: 0 } 12% { transform: translate(-50%,-50%) scale(1.08) rotate(2deg); opacity: 1 }
     20%,85% { transform: translate(-50%,-50%) scale(1) } 100% { transform: translate(-50%,-50%) scale(1.15); opacity: 0 } }
+
+  /* Quay số may mắn */
+  .chick.lit { z-index: 53000 !important; }
+  .chick.lit .tag, .chick.lucky .tag { opacity: 1 !important; translate: 0 0 !important; color: #3a1200; text-shadow: none; border-color: #fff;
+    background: linear-gradient(180deg, #fff, #9ff0ff 55%, #3cc8ff); box-shadow: 0 0 0 2px #9ff0ff, 0 0 24px #3cc8ffcc; }
+  .chick.lit .tag { transition: none; }
+  .chick.lit .wrap { filter: brightness(1.3) drop-shadow(0 0 14px #9ff0ff); }
+  .chick.lucky { z-index: 48000 !important; }
+  .chick.lucky .tag { background: linear-gradient(180deg, #fff3c4, #ffd36b 55%, #f5a623); box-shadow: 0 0 0 2px #ffd36b, 0 0 22px #ffd36bcc; }
+  .chick.won .tag::before { content: "🎁 "; }
+  .picker { position: absolute; left: 0; top: 0; z-index: 52990; pointer-events: none; }
+  .picker .ring { position: absolute; left: 0; top: 0; width: calc(var(--h) * 1.5); height: calc(var(--h) * .45); transform: translate(-50%, -50%);
+    border-radius: 50%; border: 3px solid #9ff0ff; background: radial-gradient(closest-side, #9ff0ff66, transparent); box-shadow: 0 0 30px #3cc8ff; }
+  .picker .arw { position: absolute; left: 0; bottom: calc(var(--h) * 1.25 + 34px); transform: translateX(-50%); font-size: max(30px, calc(var(--h) * .4));
+    filter: drop-shadow(0 0 12px #3cc8ff); animation: arw .35s ease-in-out infinite alternate; }
+  @keyframes arw { to { translate: 0 -25% } }
+  .picker.done .ring { border-color: #ffd36b; background: radial-gradient(closest-side, #ffd36b88, transparent); box-shadow: 0 0 40px #ffd36b; }
+  .draw-head { position: fixed; left: 50%; top: 25vh; z-index: 100001; pointer-events: none; text-align: center; transform: translateX(-50%);
+    animation: drawin .6s cubic-bezier(.3,1.5,.5,1); white-space: nowrap; transition: opacity .6s; }
+  .draw-head .ic { font-size: clamp(30px, 4vw, 80px); line-height: 1; display: inline-block; vertical-align: middle; margin-right: .2em; animation: crownbob 1s ease-in-out infinite; }
+  .draw-head .t { display: inline-block; vertical-align: middle; font-weight: 900; font-size: clamp(26px, 3.6vw, 72px); letter-spacing: .06em;
+    background: linear-gradient(180deg, #fff, #9ff0ff 50%, #3cc8ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #003a5a) drop-shadow(0 8px 30px #3cc8ff); }
+  .draw-head .p { margin-top: .2em; font-weight: 900; font-size: clamp(16px, 1.8vw, 36px); color: #fff7ec; text-shadow: 0 3px 14px #000; }
+  @keyframes drawin { from { transform: translateX(-50%) scale(0); opacity: 0 } }
+  body.drawing .stage-dim { opacity: 1; }
+  .stage-dim { position: absolute; inset: 0; z-index: 30000; pointer-events: none; background: #05020a99; opacity: 0; transition: opacity .6s; }
   @keyframes mile { 0% { transform: translate(-50%,-50%) scale(0) rotate(-8deg) } 15% { transform: translate(-50%,-50%) scale(1.1) rotate(2deg) } 22%,80% { transform: translate(-50%,-50%) scale(1); opacity: 1 } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0 } }
 
   /* Sảnh trống */
@@ -331,7 +358,7 @@
 
 <script type="module">
   import { ROLES, EVENT, CHOICES, imgFor, genderOf, choiceLabel } from "./config.js";
-  import { onCheckin, onSpotlight, DEMO } from "./db.js";
+  import { onCheckin, onSpotlight, onDraw, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
   $("eventName").textContent = EVENT.name;
@@ -431,6 +458,8 @@
     el.querySelector(".tag").textContent = item.name;
     if (ME && item.id === ME) el.classList.add("me");
     if (spotId && item.id === spotId) setTimeout(() => crownOn(chicks.find((x) => x.el === el)), 0);
+    if (wonIds.has(item.id)) el.classList.add("won");
+    if (luckyId && item.id === luckyId) el.classList.add("lucky");
     $("stage").appendChild(el);
 
     const b = bounds();
@@ -1019,6 +1048,7 @@
     if (k === "9") startInteraction("rps");
     if (k === "0") squad();
     if (k === "r") rainbow();
+    if (k === "q" && chicks.length) { const seq = ++drawSeq; endDraw(seq); setLucky(null); spin(pick(chicks), "Thử quay số", seq); }
   });
 
   // Ẩn chuột và nút khi không động vào
@@ -1123,6 +1153,11 @@
     while (arriving) await sleep(400);                          // chờ thẻ người mới tắt
     if (!chicks.includes(c) || spotId !== c.id) return;
     crownOn(c);
+    return honor(c, "👑", msg);
+  }
+
+  // Đưa một con gà ra giữa sân khấu: chữ lớn, pháo hoa, cả sảnh cổ vũ
+  async function honor(c, icon, msg) {
     c.busy = true; c.el.classList.add("busy", "king");
     c.el.querySelector(".bubble")?.remove();
     const b = bounds(), tx = innerWidth / 2, ty = b.y0 + (b.y1 - b.y0) * 0.75;
@@ -1135,7 +1170,7 @@
     }
     // Chữ lớn + pháo hoa hiện ngay, gà chạy nhanh ra giữa cùng lúc
     const ban = document.createElement("div"); ban.className = "crown-banner";
-    ban.innerHTML = `<div class="k">👑</div><div class="nm"></div>${msg ? '<div class="msg"></div>' : ""}`;
+    ban.innerHTML = `<div class="k">${icon}</div><div class="nm"></div>${msg ? '<div class="msg"></div>' : ""}`;
     ban.querySelector(".nm").textContent = c.name;
     if (msg) ban.querySelector(".msg").textContent = msg;
     document.body.appendChild(ban); setTimeout(() => ban.remove(), 6100);
@@ -1170,6 +1205,71 @@
     if (fresh) coronation(c, spot.msg); else crownOn(c);
   }
 
+
+  // ---------- Quay số may mắn: admin bấm quay, đèn chạy qua các con gà rồi dừng ở người trúng ----------
+  let drawKey = "", drawInit = false, drawSeq = 0, luckyId = null, wonIds = new Set();
+  const dim = document.createElement("div"); dim.className = "stage-dim"; $("stage").appendChild(dim);   // nằm trong #stage để gà được chọn nổi lên trên
+  function markWinners() { for (const c of chicks) c.el.classList.toggle("won", wonIds.has(c.id)); }
+  function setLucky(id) {
+    luckyId = id;
+    for (const c of chicks) c.el.classList.toggle("lucky", !!id && c.id === id);
+  }
+  function endDraw(seq) {
+    if (seq !== drawSeq) return;
+    document.body.classList.remove("drawing");
+    document.querySelectorAll(".picker, .draw-head").forEach((e) => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); });
+    chicks.forEach((c) => c.el.classList.remove("lit"));
+  }
+  async function spin(winner, prize, seq) {
+    for (let i = 0; i < 15 && arriving; i++) await sleep(400);
+    if (seq !== drawSeq) return;
+    document.querySelectorAll(".picker, .draw-head").forEach((e) => e.remove());
+    document.body.classList.add("drawing");
+    const head = document.createElement("div"); head.className = "draw-head";
+    head.innerHTML = `<span class="ic">🎰</span><span class="t">QUAY SỐ MAY MẮN</span>${prize ? '<div class="p"></div>' : ""}`;
+    if (prize) head.querySelector(".p").textContent = "🎁 " + prize;
+    document.body.appendChild(head);
+    const pk = document.createElement("div"); pk.className = "picker"; pk.innerHTML = '<div class="ring"></div><div class="arw">🔻</div>';
+    $("stage").appendChild(pk);
+    const at = (c) => { pk.style.left = c.x + "px"; pk.style.top = c.y + "px"; chicks.forEach((o) => o.el.classList.toggle("lit", o === c)); };
+    // Đứng yên trong lúc quay để đèn bám kịp
+    const frozen = chicks.filter((c) => !c.busy && !c.el.classList.contains("arrive"));
+    frozen.forEach((c) => { c.busy = true; c.onArrive = null; setAction(c, "idle"); });
+    await sleep(900);
+    let prev = null;
+    for (let d = 55; d < 520; d *= 1.11) {
+      if (seq !== drawSeq) break;
+      const pool = chicks.filter((c) => c !== prev);
+      prev = pool.length ? pick(pool) : winner; at(prev);
+      await sleep(d);
+    }
+    frozen.forEach((c) => { c.busy = false; });
+    if (seq !== drawSeq) return endDraw(seq);
+    if (!chicks.includes(winner)) return endDraw(seq);
+    at(winner); pk.classList.add("done"); setLucky(winner.id);
+    sparks(winner.x, winner.y - H() * 0.6, 24);
+    await sleep(900);
+    pk.remove(); winner.el.classList.remove("lit");
+    document.body.classList.remove("drawing");
+    head.style.opacity = 0; setTimeout(() => head.remove(), 600);
+    if (seq !== drawSeq) return;
+    await honor(winner, "🎉", prize ? "🎁 " + prize : "Chúc mừng!");
+  }
+  function applyDraw(d) {
+    d ||= {};
+    wonIds = new Set(Object.keys(d.winners || {})); markWinners();
+    const cur = d.cur, key = cur ? cur.id + ":" + cur.ts : "";
+    const first = !drawInit; drawInit = true;
+    if (key === drawKey) return;
+    drawKey = key; const seq = ++drawSeq;
+    endDraw(seq);
+    if (!cur) return setLucky(null);
+    const c = chicks.find((x) => x.id === cur.id);
+    if (!c) return setLucky(cur.id);
+    if (first && Date.now() - cur.ts > 12000) return setLucky(cur.id);   // mở trang sau khi quay xong: chỉ đánh dấu
+    setLucky(null);
+    spin(c, cur.prize, seq);
+  }
   // Bắt đầu nhận dữ liệu sau khi mọi thứ đã sẵn sàng
   onCheckin((item) => {
     if (!item || !item.name || seen.has(item.id)) return;
@@ -1177,6 +1277,7 @@
     spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
   }, despawn, restyle);
   onSpotlight(applySpot);
+  onDraw(applyDraw);
 </script>
 </body>
 </html>
