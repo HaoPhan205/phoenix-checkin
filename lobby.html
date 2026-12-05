@@ -111,9 +111,10 @@
   }
   /* Đông người: chỉ hiện tên luân phiên, gà mới vào / đang tương tác thì luôn hiện */
   .chick .tag { transition: opacity .5s, translate .5s; }
-  body.crowd .chick .tag { opacity: 0; translate: 0 8px; font-size: max(17px, 1.05vw); }
+  body.crowd .chick .tag { opacity: 0; translate: 0 8px; font-size: max(17px, 1.05vw); max-width: 13em; }
   body.crowd .chick:is(.named, .fresh, .busy, .arrive) .tag { opacity: 1; translate: 0 0; }
   body.crowd .chick:is(.fresh, .busy) { z-index: 40000 !important; }
+  .chick.speaking { z-index: 50001 !important; }   /* con đang nói nằm trên cùng để bong bóng không bị che */
   .chick.walking .body { animation: waddle .42s ease-in-out infinite; }
   .chick.idle .body { animation: breathe 2.2s ease-in-out infinite; }
   .chick.hop .body { animation: hop .7s ease-out 2; }
@@ -226,6 +227,12 @@
   @keyframes flail { 0% { transform: translate(0,0) rotate(0) } 50% { transform: translate(6px,-8px) rotate(40deg) } 100% { transform: translate(0,0) rotate(0) } }
   @keyframes comic { 0% { transform: translate(-50%,-50%) scale(0) rotate(-20deg) } 60% { transform: translate(-50%,-50%) scale(1.3) rotate(8deg) } 100% { transform: translate(-50%,-50%) scale(1) rotate(-6deg); opacity: 1 } }
   @keyframes note { from { transform: translate(-50%, 0) } to { transform: translate(calc(-50% + var(--dx)), -120px) rotate(20deg); opacity: 0 } }
+  .fly { font-size: max(24px, calc(var(--h) * .32)); animation: fly .95s ease-in-out forwards; }
+  @keyframes fly { 0% { transform: translate(-50%,-50%) scale(.5) } 50% { transform: translate(calc(-50% + var(--dx) / 2), calc(-50% - max(50px, var(--h) * .6))) scale(1.25) rotate(180deg) } 100% { transform: translate(calc(-50% + var(--dx)), -50%) scale(1) rotate(360deg) } }
+  .flash { width: calc(var(--h) * 3.2); height: calc(var(--h) * 2); border-radius: 50%; background: radial-gradient(#fff, #fff8 40%, transparent 70%); animation: flash .55s ease-out forwards; }
+  @keyframes flash { from { opacity: 1; transform: translate(-50%,-50%) scale(.6) } to { opacity: 0; transform: translate(-50%,-50%) scale(1.4) } }
+  .hand { font-size: max(28px, calc(var(--h) * .4)); filter: drop-shadow(0 4px 6px #0008); animation: handpop 2s cubic-bezier(.3,1.6,.6,1) forwards; }
+  @keyframes handpop { 0% { transform: translate(-50%,-50%) scale(0) } 15%,85% { transform: translate(-50%,-50%) scale(1); opacity: 1 } 100% { transform: translate(-50%,-50%) scale(1); opacity: 0 } }
   @keyframes feather { from { transform: translate(-50%,-50%) } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(220deg); opacity: 0 } }
 
   /* ---------- Trình chiếu ---------- */
@@ -266,7 +273,7 @@
 <div class="dock" id="dock"></div>
 <div class="arrival" id="arrival"><div class="card"><div class="ava"><img id="arrImg" alt=""></div><div><small>🔥 Vừa đáp xuống sảnh</small><strong id="arrName"></strong><span class="pill" id="arrPill"></span></div></div></div>
 <div class="demo" id="demo" hidden>CHẾ ĐỘ DEMO</div>
-<div class="help" id="help">F / nhấp đúp: trình chiếu · T: thêm gà thử · Y: cho gà tương tác · P: bắn pháo hoa</div>
+<div class="help" id="help">F / nhấp đúp: trình chiếu · T: thêm gà thử · Y / 1–9 / 0: tương tác · P: pháo hoa</div>
 <button class="present-btn" id="presentBtn">⛶ Bắt đầu trình chiếu</button>
 
 <script type="module">
@@ -326,12 +333,12 @@
     const crowd = chicks.length >= CROWD;                       // đông thì nới sàn lên cao hơn
     return { x0: W * 0.05, x1: W * 0.95, y0: Hh * (crowd ? 0.44 : 0.5), y1: Hh * 0.87 };
   }
-  // Càng đông gà càng nhỏ: 14 con trở xuống giữ cỡ to, 100 con còn ~37%, tối thiểu 28%
+  // Càng đông gà càng nhỏ: 14 con trở xuống giữ cỡ to, 50 con ~44%, 100 con ~28%, tối thiểu 16%
   const CROWD = 30;
   let measureQ = 0;
   function resize() {
     const n = Math.max(1, chicks.length);
-    const f = Math.max(0.28, Math.min(1, Math.sqrt(14 / n)));
+    const f = Math.max(0.16, Math.min(1, (14 / n) ** 0.65));
     HPX = Math.round(innerHeight * 0.19 * f);
     document.documentElement.style.setProperty("--h", HPX + "px");
     $("empty").classList.toggle("gone", chicks.length > 0);
@@ -415,7 +422,7 @@
     });
   }
 
-  const SOLO = ["Ò ó o~ 🎤", "Chụp tui đi 📸", "Đói quá à 🍰", "Nay tui đẹp hông? ✨", "Cháy lên nào! 🔥", "Ai bao trà sữa hông? 🧋", "Nhảy với tui đi 💃"];
+  const SOLO = ["Cầu qua môn 🙏", "Thi xong rồi, quẩy thôi! 🎉", "Điểm ơi đừng thấp 🥺", "Ò ó o~ 🎤", "Chụp tui đi 📸", "Đói quá à 🍰", "Nay tui đẹp hông? ✨", "Cháy lên nào! 🔥", "Ai bao trà sữa hông? 🧋", "Nhảy với tui đi 💃"];
 
   function decide(c) {
     const roll = Math.random(), b = bounds();
@@ -471,13 +478,19 @@
     c.el.querySelector(".bubble")?.remove();
     const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
     c.el.querySelector(".wrap").appendChild(b);
+    c.el.classList.add("speaking");
     ms = ms || Math.min(4200, 1300 + text.length * 55);
-    setTimeout(() => { b.classList.add("out"); setTimeout(() => b.remove(), 220); }, ms);
+    setTimeout(() => { b.classList.add("out"); setTimeout(() => { b.remove(); if (!c.el.querySelector(".bubble")) c.el.classList.remove("speaking"); }, 220); }, ms);
     return sleep(ms + 150);
   }
 
   // ---------- Tương tác giữa các gà ----------
-  // [câu A nói, câu B đáp, (A chốt)]; "a>b" = chỉ dùng khi vai trò A, B khớp
+  // Giới tính của gà; mentor và khách mời không chia nam/nữ thì trả về null
+  const sex = (c) => (ROLES[c.role]?.gendered ? c.gender : null);
+
+  // [câu A nói, câu B đáp, (A chốt), (luật)]
+  // Luật "a>b": a là vai trò của A, b là của B. Mỗi vế có thể là:
+  //   *  |  mentor / brosis / cuubrosis / tansinhvien / khach  |  nam / nu  |  brosis:nu (vai trò + giới tính)
   const CHATS = [
     ["Tối nay có buffet đó!", "Miễn không phải món gà là được 😨"],
     ["Ê nay lên đồ đẹp dữ", "Lông mới tỉa đó nha ✨", "Đẹp gà luôn 😎"],
@@ -492,25 +505,73 @@
     ["Mai đi cà phê hông?", "Ok, ai bao? 👀", "…tự nhiên bận 🏃"],
     ["Bạn ăn gì mà lửa dữ vậy?", "Ăn deadline mỗi ngày 🔥"],
     ["Ê bạn quen tui hông?", "Hông… mà giờ quen nè 🤝"],
+    ["Bốc thăm trúng gì chưa?", "Trúng… vé rửa chén 🥲", "Hên xui mà 😂"],
+    ["Lát có nhảy hông?", "Tui sinh ra để nhảy 💃", "Vậy lên sân khấu liền đi!"],
+    // Chuyện học hành, thi cử
+    ["Rớt môn nào chưa?", "Chưa… vì chưa có điểm 🙂", "Có điểm rồi tính tiếp 😂"],
+    ["Ê có điểm final chưa?", "Có rồi… đang đọc kinh trước khi mở 🙏"],
+    ["Ôn thi tới mấy giờ vậy?", "Tới lúc thấy mặt trời mọc 🌅", "Đúng chất phượng hoàng thức khuya 🦉"],
+    ["Đồ án nộp chưa?", "Nộp lúc 23:59:59 nha 😎", "Đỉnh của chóp! 🔥"],
+    ["GPA kỳ này nhiêu?", "Thấp hơn nhiệt độ phòng 🥶", "Kỳ sau gỡ lại! 💪"],
+    ["Kỳ này học lại mấy môn?", "Đừng hỏi, đau lòng lắm 💔", "Thôi học lại chung cho vui 🫂"],
+    ["Mai có tiết sáng hông?", "Có… nhưng tối nay quẩy đã 💃", "Chuẩn bài! 🔥"],
+    ["Học bổng kỳ này có tên bạn hông?", "Có… trong danh sách đóng học phí 🥲"],
+    ["Thi xong chưa mấy đứa?", "Xong rồi ạ, giờ chỉ còn cầu nguyện 🙏", "Qua hết nha mấy đứa 🍀", "cuubrosis>tansinhvien"],
+    ["Mentor ơi em rớt môn rồi 😭", "Rớt thì học lại, phượng hoàng tái sinh mà 🔥", "Dạ em cảm ơn ạ 🥹", "tansinhvien>mentor"],
+    ["Năm nhất thấy sao em?", "Tưởng nhẹ, ai dè deadline dí chạy không kịp 🏃", "Ráng lên nha em 💪", "brosis>tansinhvien"],
+    ["Thi final sao rồi bà?", "Qua… qua đời luôn rồi 🪦", "Thôi kỳ sau học lại chung 🫂", "*>nu"],
+    ["Final sao rồi ông?", "Làm bài như thần, điểm như… 🫠", "Thần… tượng ha 😂", "*>nam"],
+    ["Rớt chưa bà?", "Rớt… rớt nước mắt thôi 🥲", "Vậy là qua rồi! 🎉", "*>nu"],
+    ["Ông qua hết hông?", "Qua… qua cầu thôi 🌉", "Kỳ sau gỡ nha 💪", "*>nam"],
+    ["Bà điểm danh hộ tui hôm đó chưa?", "Rồi, mà thầy gọi trúng tên bà luôn 😭", "nu>nu"],
+    ["Ông chỉ bài tui hôm thi chưa?", "Chỉ… chỉ đường ra cửa 🚪", "nam>nam"],
+    ["Ê bà, crush tới chưa?", "Suỵt! Nói nhỏ thôi 🤫", "nu>nu"],
+    ["Ông có crush trong sảnh hông?", "Có… mà crush không biết 🥲", "Tối nay tỏ tình luôn đi! 💌", "nam>nam"],
+    // Theo vai trò
     ["Học hành sao rồi em?", "Dạ… đang tái sinh từ tro tàn ạ 🥲", "Cố lên nha! 💪", "mentor>tansinhvien"],
+    ["Năm nay các em làm tốt lắm!", "Dạ nhờ anh chị dẫn dắt ạ 🙏", "mentor>brosis"],
+    ["Mentor ơi năm sau dẫn tụi em tiếp nha!", "Còn sức là còn dẫn 💪", "Yeahh! 🔥", "*>mentor"],
     ["Anh chị ơi cho em xin bí kíp!", "Ngủ đủ, nộp bài đúng hạn. Hết 😌", "tansinhvien>mentor"],
-    ["Hồi xưa tụi anh còn cháy hơn 😏", "Dạ dạ, nghe kể mãi rồi ạ 😅", "cuubrosis>*"],
+    ["Hồi xưa tụi anh còn cháy hơn 😏", "Dạ dạ, nghe kể mãi rồi ạ 😅", "cuubrosis:nam>*"],
+    ["Hồi chị làm brosis cực lắm mấy đứa ơi", "Dạ tụi em thấm rồi ạ 🥲", "Nhưng vui lắm đúng hông 😆", "cuubrosis:nu>brosis"],
+    ["Bà nhớ hồi mình đi trực hông?", "Nhớ chứ, thanh xuân mà 🥹", "cuubrosis:nam>cuubrosis:nu"],
+    ["Ông còn nợ tui ly cà phê từ khoá trước đó!", "Ủa… tui tưởng bà quên rồi 🫣", "cuubrosis:nu>cuubrosis:nam"],
     ["Bạn nhà nào vậy?", "Khách thôi, mà thấy nhà Phoenix vui quá 🥹", "*>khach"],
+    ["Nhà Phoenix vui ghê ha!", "Vào nhà luôn đi bạn ơi 🔥", "Để tui suy nghĩ… ok vào 😆", "khach>*"],
     ["Em mới vào nhà hả?", "Dạ! Còn ngơ ngác lắm ạ 🐣", "Có anh chị lo! 🫶", "brosis>tansinhvien"],
+    // Theo giới tính
+    ["Sister ơi bê giùm cái bánh!", "Bê luôn cả mâm cho nè 💪", "Ủa ai brother ai sister vậy 😳", "brosis:nam>brosis:nu"],
+    ["Brother ơi lát chở tui về nha!", "Dạ có ngay sếp 🫡", "brosis:nu>brosis:nam"],
+    ["Sister nay xinh quá trời!", "Biết rồi, khỏi nói 💅", "nam>nu"],
+    ["Ê ông kia, lên đồ bảnh ghê ta!", "Mượn đồ ông anh đó 🤫", "nu>nam"],
+    ["Anh em mình cháy hết mình nha!", "Chiến luôn bro! 🔥", "Cụng tay cái 👊", "nam>nam"],
+    ["Tóc bà nay đẹp dữ!", "Làm cả buổi chiều đó 💇‍♀️", "Đáng lắm luôn ✨", "nu>nu"],
+    ["Đi sống ảo hông bà?", "Đi liền, góc này ánh sáng đẹp 📸", "nu>nu"],
+    ["Bạn cũng tân sinh viên hả?", "Ừa, làm quen nha 🤝", "Hội tân binh! 🐣", "tansinhvien>tansinhvien"],
+    ["Chị ơi chị dễ thương quá!", "Em cũng vậy nè 🥰", "tansinhvien:nu>brosis:nu"],
+    ["Anh ơi chỉ em cách qua môn với!", "Học đều, đừng để dồn, vậy thôi 😌", "Dạ em ghi nhớ! ✍️", "tansinhvien:nam>brosis:nam"],
+    ["Mấy em tân sinh viên dễ thương ghê", "Dạ tụi em cảm ơn chị 🥹", "brosis:nu>tansinhvien"],
   ];
-  const TAUNTS = [["Nhìn gì đó?", "Nhìn bạn đó, sao? 😤"], ["Solo hông?", "Ai sợ ai! 🔥"], ["Ai giành cái mic của tui?", "Tui đó, rồi sao 😏"], ["Bạn dẫm chân tui!", "Chân tui đẹp nên vậy 💅"]];
+  const TAUNTS = [["Nhìn gì đó?", "Nhìn bạn đó, sao? 😤"], ["Solo hông?", "Ai sợ ai! 🔥"], ["Ai giành cái mic của tui?", "Tui đó, rồi sao 😏"], ["Bạn dẫm chân tui!", "Chân tui đẹp nên vậy 💅"], ["Ai ăn miếng bánh cuối?", "…không phải tui 🫢"]];
   const AFTER_FIGHT = [["Thôi hòa nha 😵", "Lần sau nhẹ tay hơn 😎"], ["Tui… để bạn thắng đó 😵‍💫", "Ừ ừ, tin bạn 🙄"], ["Ê rụng lông tui rồi 😭", "Mọc lại liền mà 🔥"]];
   const COMIC = ["BỐP!", "CHÁT!", "BỤP!", "HUỴCH!", "ỐI!"];
 
+  function tokenMatch(t, c) {
+    if (t === "*") return true;
+    if (t === "nam" || t === "nu") return sex(c) === t;
+    const [r, g] = t.split(":");
+    return r === c.role && (!g || sex(c) === g);
+  }
   function roleMatch(rule, a, b) {
     const [ra, rb] = rule.split(">");
-    return (ra === "*" || ra === a.role) && (rb === "*" || rb === b.role);
+    return tokenMatch(ra, a) && tokenMatch(rb, b);
   }
 
   async function chat(A, B) {
-    const ok = CHATS.filter((l) => !l[l.length - 1].includes(">") || roleMatch(l[l.length - 1], A, B));
-    const roleLines = ok.filter((l) => l[l.length - 1].includes(">"));
-    const line = (roleLines.length && Math.random() < 0.6 ? pick(roleLines) : pick(ok)).filter((t) => !t.includes(">"));
+    const isRule = (t) => t.includes(">");
+    const ok = CHATS.filter((l) => !isRule(l[l.length - 1]) || roleMatch(l[l.length - 1], A, B));
+    const roleLines = ok.filter((l) => isRule(l[l.length - 1]));
+    const line = (roleLines.length && Math.random() < 0.65 ? pick(roleLines) : pick(ok)).filter((t) => !isRule(t));
     await say(A, line[0]); setAction(A, "idle");
     setAction(B, "hop", 1400); await say(B, line[1]);
     if (line[2]) { setAction(A, "dance", 1500); await say(A, line[2]); }
@@ -559,6 +620,90 @@
     await say(B, pick(["Bạn nhảy cũng được đó 😏", "Tui thắng rõ ràng! 🏆", "Mệt quá trời 🥵"]));
   }
 
+  // Ném một món đồ bay vòng cung từ A sang B
+  function toss(A, B, emoji) {
+    fx("fly", A.x, A.y - H() * 0.6, emoji, 950, { "--dx": B.x - A.x + "px" });
+    return sleep(900);
+  }
+  function hearts(c, n = 5, set = ["💖", "💕", "❤️", "💗"]) {
+    for (let i = 0; i < n; i++) setTimeout(() => fx("note", c.x + rand(-25, 25), c.y - H() * 0.8, pick(set), 1600, { "--dx": rand(-50, 50) + "px" }), i * 160);
+  }
+
+  async function selfie(A, B) {
+    await say(A, pick(["Selfie cái nè! 📸", "Chụp hình kỷ niệm nha!", "Cười lên nào! 🤳"]));
+    setAction(A, "hop", 900); setAction(B, "hop", 900);
+    face(A, B.x > A.x); face(B, A.x > B.x);
+    await sleep(500);
+    for (const t of ["3…", "2…", "1…"]) { fx("comic", (A.x + B.x) / 2, A.y - H() * 1.05, t, 500); await sleep(450); }
+    fx("flash", (A.x + B.x) / 2, A.y - H() * 0.5, "", 600);
+    fx("comic", (A.x + B.x) / 2, A.y - H() * 1.05, "TÁCH! 📸", 900);
+    setAction(A, "cheer", 1600); setAction(B, "cheer", 1600);
+    await sleep(800);
+    const end = pick([["Cho xem với!", "Đẹp nhất sảnh luôn 😎"], ["Ủa sao tui nhắm mắt 😭", "Chụp lại… lần thứ 12 🥲"], ["Đăng story liền!", "Nhớ tag tui nha 🏷️"]]);
+    await say(B, end[0]); await say(A, end[1]);
+  }
+
+  const GIFTS = [
+    ["🧋", "Trà sữa cho bạn nè!", "Yêu bạn nhất 🥹"],
+    ["🍰", "Bánh nè, ăn đi!", "Diet từ mai 😋"],
+    ["🍗", "Đùi gà nè, ăn hông?", "ĐỒNG LOẠI MÀ 😱"],
+    ["🎁", "Quà nè, mở thử đi!", "Woa, thích ghê 🤩"],
+    ["🌽", "Bắp nè, món ruột của tụi mình!", "Đúng gu luôn 😍"],
+    ["🧧", "Lì xì sớm nè!", "Năm sau ghé nữa nha 🤑"],
+  ];
+  async function gift(A, B) {
+    const g = pick(GIFTS);
+    await say(A, g[1]);
+    setAction(A, "hop", 800); await toss(A, B, g[0]);
+    sparks(B.x, B.y - H() * 0.6, 8);
+    if (g[0] === "🍗") { setAction(B, "ko"); await say(B, g[2]); await say(A, "Ủa… xin lỗi 🫣"); setAction(B, "idle"); }
+    else { setAction(B, "cheer", 1600); hearts(B, 3); await say(B, g[2]); }
+  }
+
+  async function flower(A, B) {
+    await say(A, pick(["Tặng bạn nè 🌹", "Hoa này cho bạn 💐", "Gala vui vẻ nha 🌷"]));
+    setAction(A, "hop", 800); await toss(A, B, pick(["🌹", "💐", "🌷", "🌻"]));
+    if (Math.random() < 0.7) {
+      setAction(B, "dance", 1800); hearts(B, 6);
+      await say(B, pick(["Ơ… cảm ơn nha 😳", "Dễ thương ghê 🥰", "Lưu lại làm kỷ niệm 💖"]));
+      setAction(A, "cheer", 1400); await say(A, pick(["Hehe 😊", "Gala vui nha! ✨"]));
+    } else {
+      await say(B, pick(["Hoa giả hả? 🤨", "Hái ở bồn hoa cổng trường đúng hông 🧐"]));
+      setAction(A, "ko"); await say(A, pick(["…mua 10 nghìn đó 🥲", "Bị lộ rồi 😭"]));
+      setAction(A, "idle");
+    }
+  }
+
+  async function hug(A, B) {
+    const bro = sex(A) === "nam" && sex(B) === "nam";
+    await say(A, bro ? pick(["Anh em tốt! 🤜🤛", "Ôm cái nào bro!"]) : pick(["Ôm cái coi! 🤗", "Lại đây ôm cái nè!"]));
+    const mx = (A.x + B.x) / 2, gap = H() * 0.35;
+    const [L, R] = A.x <= B.x ? [A, B] : [B, A];
+    await Promise.race([Promise.all([walkTo(L, mx - gap, L.y), walkTo(R, mx + gap, R.y)]), sleep(3000)]);
+    face(L, true); face(R, false); setAction(A, "idle"); setAction(B, "idle");
+    hearts(A, 4, bro ? ["🔥", "💪", "🤝"] : undefined); hearts(B, 4, bro ? ["🔥", "💪", "🤝"] : undefined);
+    setAction(A, "hop", 900); setAction(B, "hop", 900);
+    await sleep(700);
+    await say(B, bro ? pick(["Nhẹ thôi gãy cánh tui 😵", "Anh em một nhà 🔥"]) : pick(["Ấm áp ghê 🥹", "Gala vui quá à 💖"]));
+  }
+
+  const HANDS = ["✊", "✋", "✌️"];
+  async function rps(A, B) {
+    await say(A, pick(["Oẳn tù tì hông?", "Chơi kéo búa bao nha!"]));
+    await say(B, pick(["Chơi luôn! 😤", "Thua bao trà sữa nha!"]));
+    await Promise.all([say(A, "Oẳn tù tì… ra cái gì ra cái này!", 1400), say(B, "Ra cái này!", 1400)]);
+    const ha = Math.floor(Math.random() * 3), hb = Math.floor(Math.random() * 3);
+    fx("hand", A.x, A.y - H() * 1.1, HANDS[ha], 2000); fx("hand", B.x, B.y - H() * 1.1, HANDS[hb], 2000);
+    await sleep(900);
+    if (ha === hb) { setAction(A, "hop", 900); setAction(B, "hop", 900); await say(A, "Hòa! Làm lại hông? 😅"); return; }
+    const [W, L] = (ha - hb + 3) % 3 === 1 ? [A, B] : [B, A];   // búa > kéo > bao > búa
+    setAction(W, "cheer"); setAction(L, "ko");
+    sparks(W.x, W.y - H() * 0.6, 10);
+    await say(W, pick(["Thắng rồi! 🏆", "Dễ ợt 😎"]));
+    await say(L, pick(["Thua tâm phục khẩu phục 😭", "Ván sau mới tính! 😤"]));
+    setAction(L, "idle");
+  }
+
   let active = 0;
   async function interact(A, B, kind) {
     active++; A.busy = B.busy = true;
@@ -572,8 +717,14 @@
       await Promise.race([Promise.all([walkTo(Lc, mx - gap / 2, my), walkTo(Rc, mx + gap / 2, my)]), sleep(12000)]);
       for (const c of [A, B]) { if (c.onArrive) { c.onArrive = null; } setAction(c, "idle"); }
       face(Lc, true); face(Rc, false);
-      kind = kind || pick(["chat", "chat", "chat", "chat", "fight", "fight", "highfive", "dance"]);
-      await ({ chat, fight, highfive, dance: danceOff })[kind](A, B);
+      if (!kind) {
+        const pool = ["chat", "chat", "chat", "chat", "fight", "fight", "highfive", "dance", "selfie", "gift", "gift", "rps", "hug"];
+        const sa = sex(A), sb = sex(B);
+        if (sa && sb && sa !== sb) pool.push("flower", "flower");          // nam - nữ: thêm tặng hoa
+        if (sa && sa === sb) pool.push("hug");                             // cùng giới: thêm ôm
+        kind = pick(pool);
+      }
+      await ({ chat, fight, highfive, dance: danceOff, selfie, gift, flower, hug, rps })[kind](A, B);
       await sleep(600);
     } catch (e) { console.error(e); }
     finally {
@@ -582,18 +733,62 @@
     }
   }
 
+  const freeChicks = () => chicks.filter((c) => !c.busy && !c.el.classList.contains("arrive"));
+  const near = (A, list) => list.filter((c) => c !== A).sort((p, q) => Math.hypot(p.x - A.x, p.y - A.y) - Math.hypot(q.x - A.x, q.y - A.y));
+
   function startInteraction(kind) {
-    const free = chicks.filter((c) => !c.busy && !c.el.classList.contains("arrive"));
+    const free = freeChicks();
     if (free.length < 2) return false;
-    const A = pick(free);
-    const B = free.filter((c) => c !== A).sort((p, q) => Math.hypot(p.x - A.x, p.y - A.y) - Math.hypot(q.x - A.x, q.y - A.y))[Math.floor(Math.random() * Math.min(3, free.length - 1))];
-    interact(A, B, kind);
+    let A = pick(free), cands = near(A, free).slice(0, 3);
+    if (kind === "flower") {                                   // tặng hoa: tìm cặp khác giới gần nhau
+      A = pick(free.filter((c) => sex(c))) || A;
+      const opp = near(A, free).filter((c) => sex(c) && sex(c) !== sex(A));
+      if (opp.length) cands = opp.slice(0, 3);
+    }
+    interact(A, pick(cands), kind);
+    return true;
+  }
+
+  // Cả nhóm 4–5 con xếp hàng, nhảy và hô "PHOENIX!"
+  async function squad() {
+    const free = freeChicks();
+    if (free.length < 4) return false;
+    const lead = pick(free);
+    const crew = [lead, ...near(lead, free).slice(0, Math.min(4, free.length - 1))];
+    active++;
+    for (const c of crew) { c.busy = true; c.el.classList.add("busy"); }
+    try {
+      const b = bounds(), gap = H() * 1.3, n = crew.length;
+      const cx = Math.min(b.x1 - gap * n / 2, Math.max(b.x0 + gap * n / 2, lead.x));
+      const cy = Math.min(b.y1, Math.max(b.y0, lead.y));
+      crew.sort((p, q) => p.x - q.x);
+      await say(lead, pick(["Tập hợp! Đội hình Phoenix! 📣", "Anh em ơi xếp hàng!", "Nhảy tập thể nào! 💃"]), 1500);
+      await Promise.race([Promise.all(crew.map((c, i) => walkTo(c, cx + (i - (n - 1) / 2) * gap, cy))), sleep(12000)]);
+      crew.forEach((c, i) => { c.onArrive = null; setAction(c, "idle"); face(c, i % 2 === 0); });
+      await say(lead, "1… 2… 3…", 1300);
+      crew.forEach((c) => setAction(c, "dance"));
+      for (let i = 0; i < 5; i++) {
+        fx("note", pick(crew).x, cy - H() * 0.9, pick(["♪", "♫", "🎵", "🎶"]), 1600, { "--dx": rand(-60, 60) + "px" });
+        await sleep(380);
+      }
+      crew.forEach((c) => setAction(c, "cheer"));
+      sky.burst(cx, cy - H() * 1.2, ["#ffd36b", "#ff8a1f", "#fff1c1"], 60, 0.8);
+      // Hô so le từng con để bong bóng không dính vào nhau
+      await Promise.all(crew.map((c, i) => sleep(i * 380).then(() => say(c, pick(["PHOENIX! 🔥", "CHÁY! 🔥", "YEAH! 🙌", "Ò Ó O! 🐓"]), 1100))));
+    } catch (e) { console.error(e); }
+    finally {
+      for (const c of crew) { c.busy = false; c.el.classList.remove("busy"); setAction(c, "idle", rand(800, 2000)); }
+      active--;
+    }
     return true;
   }
 
   (function scheduler() {
-    const maxActive = Math.min(4, Math.max(1, Math.floor(chicks.length / 5)));
-    if (active < maxActive) startInteraction();
+    const maxActive = Math.min(5, Math.max(1, Math.floor(chicks.length / 5)));
+    if (active < maxActive) {
+      if (chicks.length >= 8 && Math.random() < 0.1) squad();
+      else startInteraction();
+    }
     setTimeout(scheduler, rand(2500, 6000));
   })();
 
@@ -700,6 +895,12 @@
     if (k === "2") startInteraction("fight");
     if (k === "3") startInteraction("highfive");
     if (k === "4") startInteraction("dance");
+    if (k === "5") startInteraction("selfie");
+    if (k === "6") startInteraction("gift");
+    if (k === "7") startInteraction("flower");
+    if (k === "8") startInteraction("hug");
+    if (k === "9") startInteraction("rps");
+    if (k === "0") squad();
   });
 
   // Ẩn chuột và nút khi không động vào
