@@ -90,10 +90,10 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Trang `/admin` có 4 tab:
   - **Lễ tân**: gõ tên thành viên (không dấu cũng được) rồi bấm **Check in**; còn đúng 1 người khớp thì bấm **Enter**. Check in nhầm thì bấm **Hoàn tác** trên thông báo. Khách không có trong danh sách thì nhập ở ô **Khách ngoài danh sách**.
   - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**.
-  - **Quay số (Đại chiến gà)**: nhập tên giải (không bắt buộc), chọn nhóm, bấm **🥊 Bắt đầu đại chiến**. Màn sảnh đếm 3-2-1, cả sảnh gà đánh loạn xạ (đấm, sút bay, ném trứng, ném dép, sét đánh, phun lửa, bom), 2 con cuối lên võ đài có thanh máu, lật kèo rồi K.O., con sống sót là người trúng (khoảng 17 giây). Kết quả hiện to trên sảnh và giữ nguyên tới khi admin bấm tiếp. Trang admin đếm ngược và hiện tên đúng lúc sảnh công bố. Sau đó bấm:
+  - **Quay số (Đại chiến gà)**: nhập tên giải (không bắt buộc), chọn nhóm, bấm **🥊 Bắt đầu đại chiến**. Màn sảnh đếm 3-2-1, cả sảnh gà đánh loạn xạ (đấm, sút bay, ném trứng, ném dép, sét đánh, phun lửa, bom), 2 con cuối lên võ đài có thanh máu, lật kèo rồi K.O., con sống sót là người trúng (khoảng 20 giây). Kết quả hiện to trên sảnh và giữ nguyên tới khi admin bấm tiếp. Trang admin đếm ngược và hiện tên đúng lúc sảnh công bố. Sau đó bấm:
     - **Nhận giải**: người trúng có mặt, ghi nhận rồi dừng.
     - **Nhận giải & quay tiếp**: ghi nhận và đánh luôn trận kế (giải lấy theo ô tên giải, đổi trước khi bấm).
-    - **Vắng · đổi người**: người trúng không có mặt, sảnh đánh một trận ngắn (khoảng 9 giây) để chọn người khác, giữ nguyên giải.
+    - **Vắng · đổi người**: người trúng không có mặt, sảnh đánh một trận ngắn (khoảng 11 giây) để chọn người khác, giữ nguyên giải.
     Người đã trúng hoặc bị đổi không bị chọn lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải. Muốn có tiếng "bíp" khi đánh thì bấm vào màn sảnh một lần (VD nút Bắt đầu trình chiếu). Phím **Q** trên sảnh: đánh thử, không lưu.
   - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
   - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.

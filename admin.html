@@ -262,7 +262,7 @@
     <div data-pane="draw" hidden>
       <div class="card">
         <h2>🥊 Đại chiến gà · quay số trên sảnh</h2>
-        <p class="muted">Bấm quay: màn sảnh đếm 3-2-1, cả sảnh gà lao vào đánh nhau, gục dần, 2 con cuối lên võ đài đấu chung kết, con sống sót là người trúng (khoảng 17 giây). Ai đã trúng hoặc bị đổi sẽ không bị chọn lại.</p>
+        <p class="muted">Bấm quay: màn sảnh đếm 3-2-1, cả sảnh gà lao vào đánh nhau, gục dần, 2 con cuối lên võ đài đấu chung kết, con sống sót là người trúng (khoảng 20 giây). Ai đã trúng hoặc bị đổi sẽ không bị chọn lại.</p>
         <div class="row" style="margin-top:10px">
           <input id="dPrize" class="grow" type="text" maxlength="60" placeholder="Giải thưởng (VD: Giải nhì · tai nghe)">
           <select id="dGrp" aria-label="Ai được quay"><option value="">Tất cả trong sảnh</option></select>
@@ -276,7 +276,7 @@
         <div class="lbl" id="dLbl">Người trúng</div>
         <b class="who" id="dWho"></b>
         <div class="muted" id="dPrz"></div>
-        <div class="hint" id="dHint">Người này có mặt thì bấm <b>Nhận giải</b>. Vắng thì bấm <b>Đổi người</b>: sảnh đánh thêm một trận ngắn (khoảng 9 giây) để chọn người khác.</div>
+        <div class="hint" id="dHint">Người này có mặt thì bấm <b>Nhận giải</b>. Vắng thì bấm <b>Đổi người</b>: sảnh đánh thêm một trận ngắn (khoảng 11 giây) để chọn người khác.</div>
         <div class="row">
           <button id="dNext" type="button">✓ Nhận giải & quay tiếp</button>
           <button class="ghost" id="dKeep" type="button">✓ Nhận giải</button>
@@ -639,7 +639,7 @@
 
   // ---------- Quay số ----------
   // Khớp thời gian đại chiến trên sảnh tới lúc công bố: đếm 3-2-1, hỗn chiến, chung kết
-  const spinMs = (cur) => cur.quick ? 8600 : 17400;
+  const spinMs = (cur) => cur.quick ? 11200 : 19900;
   let draw = {}, revealT = 0;
   for (const [k, r] of Object.entries(ROLES)) $("dGrp").append(Object.assign(document.createElement("option"), { value: k, textContent: r.label }));
   onDraw((d) => { draw = d || {}; renderDraw(); });
