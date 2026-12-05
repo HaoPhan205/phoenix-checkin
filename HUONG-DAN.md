@@ -72,7 +72,7 @@ vercel --prod
   - **T**: thả thêm gà thử (chỉ hiện trên máy đó, không lưu) để xem màn hình đông người trông thế nào.
   - **Y**: cho một cặp gà tương tác ngay. **1** trò chuyện · **2** đấm nhau · **3** đập tay · **4** thi nhảy (dùng khi MC muốn "câu" khán giả).
   - Gà tự tương tác mỗi vài giây: gặp nhau giữa sảnh rồi trò chuyện bằng bong bóng thoại, đấm nhau (đám mây bụi, lông bay, một con bị choáng 💫), đập tay hoặc thi nhảy. Sảnh càng đông thì càng nhiều cặp tương tác cùng lúc (tối đa 4).
-  - **Tiết mục luân phiên** (cứ 35–60 giây một tiết mục, lần lượt đủ 9 cái rồi mới lặp; chữ tên tiết mục hiện ở dưới sảnh): Dance Battle Brother–Sister, Mentor bất ngờ quẩy, Tân sinh viên nhập hội, Phoenix DJ, Hội cựu trở lại, Chuyến tàu Phoenix, Flashmob, Phoenix Selfie (có photobomb), Quẩy bung nóc. Phím **Z**: chạy tiết mục kế; **A S D G H J K L X**: chạy đúng từng tiết mục theo thứ tự trên.
+  - **Tiết mục luân phiên** (cứ 15–24 giây một tiết mục, chạy hết các tiết mục rồi mới lặp; tên tiết mục hiện ở dưới sảnh, bối cảnh đổi theo tiết mục). Trong đó có 9 tiết mục đầu: Dance Battle Brother–Sister, Mentor bất ngờ quẩy, Tân sinh viên nhập hội, Phoenix DJ, Hội cựu trở lại, Chuyến tàu Phoenix, Flashmob, Phoenix Selfie (có photobomb), Quẩy bung nóc; và các mini-game như Kéo co (khán giả dạt hai bên cổ vũ), Đua gà, Đá bóng, Ném rổ, Đua vòng, Catwalk, Đập chuột, Đoán số, Karaoke… Phím **Z**: chạy tiết mục kế; **A S D G H J K L X**: chạy đúng 9 tiết mục đầu theo thứ tự trên.
   - **7 sắc cầu vồng**: cứ 8–14 giây, một con gà ngẫu nhiên đổi màu cầu vồng cả thân lẫn tên trong 6 giây. Phím **R** để bật ngay.
   - Câu thoại nằm trong `lobby.html`, tìm `const CHATS`, `TAUNTS`, `AFTER_FIGHT`, `SOLO` để sửa hoặc thêm câu.
 - Mã QR ở góc sảnh tự trỏ về trang check in của tên miền đang dùng. Tắt bằng `showQR: false` trong `config.js`.
@@ -94,7 +94,7 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
     - **Nhận giải**: người trúng có mặt, ghi nhận rồi dừng.
     - **Nhận giải & quay tiếp**: ghi nhận và đánh luôn trận kế (giải lấy theo ô tên giải, đổi trước khi bấm).
     - **Vắng · đổi người**: người trúng không có mặt, sảnh đánh một trận ngắn (khoảng 11 giây) để chọn người khác, giữ nguyên giải.
-    Người đã trúng hoặc bị đổi không bị chọn lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải. Muốn có tiếng "bíp" khi đánh thì bấm vào màn sảnh một lần (VD nút Bắt đầu trình chiếu). Phím **Q** trên sảnh: đánh thử, không lưu.
+    Người đã trúng hoặc bị đổi không bị chọn lại. Trên sảnh, tên người trúng có 🎁. Có nút Copy danh sách trúng giải. Muốn có tiếng "bíp" khi đánh thì bấm vào màn sảnh một lần (VD nút Bắt đầu trình chiếu). Phím **Q** trên sảnh: đánh thử nhanh, không lưu, kết quả tự ẩn sau 4 giây.
   - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
   - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.
 - Danh sách thành viên và quay số cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
