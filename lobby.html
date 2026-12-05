@@ -189,6 +189,28 @@
     background: linear-gradient(180deg, #fff, #ffd36b 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 6px 0 #7a1200) drop-shadow(0 10px 40px #ff6a1a); animation: mile 3.6s cubic-bezier(.3,1.4,.5,1) forwards; }
   .milestone small { display: block; font-size: .32em; letter-spacing: .25em; margin-top: .3em; }
+
+  /* Vương miện (admin chọn người tôn vinh) */
+  .chick.crowned { z-index: 47000 !important; }
+  .chick.king { z-index: 52000 !important; }   /* đang làm lễ: trên tất cả */
+  .chick.crowned .tag { opacity: 1 !important; translate: 0 0 !important; color: #3a1200; text-shadow: none; border-color: #fff;
+    background: linear-gradient(180deg, #fff3c4, #ffd36b 55%, #f5a623); box-shadow: 0 0 0 2px #ffd36b, 0 0 22px #ffd36bcc; }
+  .chick .crown { position: absolute; left: 50%; bottom: calc(100% + max(17px, var(--h) * .105 + 5px) * 1.5 + 2px); transform: translateX(-50%) rotate(-8deg);
+    font-size: max(26px, calc(var(--h) * .34)); line-height: 1; filter: drop-shadow(0 0 10px #ffd36b) drop-shadow(0 3px 3px #0008);
+    animation: crownbob 1.8s ease-in-out infinite, crownin .7s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+  @keyframes crownbob { 50% { transform: translateX(-50%) translateY(-12%) rotate(8deg) } }
+  @keyframes crownin { from { scale: 0; opacity: 0 } }
+  .spot.king { width: calc(var(--h) * 3.4); background: linear-gradient(180deg, #ffe9a800, #ffe9a840 55%, #ffe9a899);
+    animation: spot 9s ease-in-out forwards; z-index: 2; }
+  .crown-banner { position: fixed; left: 50%; top: 28vh; z-index: 100002; pointer-events: none; text-align: center; transform: translate(-50%, -50%);
+    animation: crownban 6s cubic-bezier(.3,1.4,.5,1) forwards; white-space: nowrap; }
+  .crown-banner .k { font-size: clamp(40px, 5vw, 96px); line-height: 1; filter: drop-shadow(0 0 20px #ffd36b); animation: crownbob 1.8s ease-in-out infinite; display: inline-block; }
+  .crown-banner .nm { font-weight: 900; font-size: clamp(34px, 5.4vw, 110px); line-height: 1.1; padding: 0 .2em;
+    background: linear-gradient(180deg, #fff, #ffd36b 55%, #ff9a1f); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 5px 0 #7a3a00) drop-shadow(0 10px 40px #ffb347); max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  .crown-banner .msg { margin-top: .4em; font-weight: 900; font-size: clamp(16px, 2vw, 40px); color: #fff7ec; text-shadow: 0 3px 16px #000; white-space: normal; max-width: 80vw; margin-inline: auto; }
+  @keyframes crownban { 0% { transform: translate(-50%,-50%) scale(0) rotate(-6deg); opacity: 0 } 12% { transform: translate(-50%,-50%) scale(1.08) rotate(2deg); opacity: 1 }
+    20%,85% { transform: translate(-50%,-50%) scale(1) } 100% { transform: translate(-50%,-50%) scale(1.15); opacity: 0 } }
   @keyframes mile { 0% { transform: translate(-50%,-50%) scale(0) rotate(-8deg) } 15% { transform: translate(-50%,-50%) scale(1.1) rotate(2deg) } 22%,80% { transform: translate(-50%,-50%) scale(1); opacity: 1 } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0 } }
 
   /* Sảnh trống */
@@ -309,7 +331,7 @@
 
 <script type="module">
   import { ROLES, EVENT, CHOICES, imgFor, genderOf, choiceLabel } from "./config.js";
-  import { onCheckin, DEMO } from "./db.js";
+  import { onCheckin, onSpotlight, DEMO } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
   $("eventName").textContent = EVENT.name;
@@ -408,6 +430,7 @@
     el.innerHTML = `<div class="wrap"><div class="tag"></div><div class="body"><img src="${img}" alt=""></div><div class="shadow"></div></div>`;
     el.querySelector(".tag").textContent = item.name;
     if (ME && item.id === ME) el.classList.add("me");
+    if (spotId && item.id === spotId) setTimeout(() => crownOn(chicks.find((x) => x.el === el)), 0);
     $("stage").appendChild(el);
 
     const b = bounds();
@@ -1087,12 +1110,73 @@
   }
   (function rainbowLoop() { if (!document.hidden) rainbow(); setTimeout(rainbowLoop, rand(20000, 30000)); })();
 
+  // ---------- Vương miện: admin chọn người, cả sảnh tôn vinh ----------
+  let spotId = null, spotInit = false;
+  function crownOn(c) {
+    if (!c || c.el.querySelector(".crown")) return;
+    const k = document.createElement("div"); k.className = "crown"; k.textContent = "👑";
+    c.el.querySelector(".wrap").appendChild(k); c.el.classList.add("crowned");
+  }
+  function crownOffAll() { for (const c of chicks) { c.el.classList.remove("crowned"); c.el.querySelector(".crown")?.remove(); } }
+
+  async function coronation(c, msg) {
+    while (arriving) await sleep(400);                          // chờ thẻ người mới tắt
+    if (!chicks.includes(c) || spotId !== c.id) return;
+    crownOn(c);
+    c.busy = true; c.el.classList.add("busy", "king");
+    c.el.querySelector(".bubble")?.remove();
+    const b = bounds(), tx = innerWidth / 2, ty = b.y0 + (b.y1 - b.y0) * 0.75;
+    // Dọn chỗ: gà rảnh đứng gần giữa sân khấu thì tránh sang hai bên
+    for (const o of chicks) {
+      if (o === c || o.busy || o.el.classList.contains("arrive")) continue;
+      const dx = o.x - tx;
+      if (Math.abs(dx) < H() * 1.6 && Math.abs(o.y - ty) < H() * 1.2)
+        walkTo(o, Math.min(b.x1, Math.max(b.x0, tx + Math.sign(dx || rand(-1, 1)) * H() * rand(1.8, 2.6))), o.y).then(() => setAction(o, "idle", rand(500, 1500)));
+    }
+    // Chữ lớn + pháo hoa hiện ngay, gà chạy nhanh ra giữa cùng lúc
+    const ban = document.createElement("div"); ban.className = "crown-banner";
+    ban.innerHTML = `<div class="k">👑</div><div class="nm"></div>${msg ? '<div class="msg"></div>' : ""}`;
+    ban.querySelector(".nm").textContent = c.name;
+    if (msg) ban.querySelector(".msg").textContent = msg;
+    document.body.appendChild(ban); setTimeout(() => ban.remove(), 6100);
+    for (let i = 0; i < 6; i++) setTimeout(() => sky.firework(), 200 + i * 320);
+    const speed = c.speed; c.speed = 4;
+    await Promise.race([walkTo(c, tx, ty), sleep(2500)]);       // ra giữa sân khấu
+    c.speed = speed;
+    if (c.onArrive) { c.onArrive = null; c.x = tx; c.y = ty; place(c); }
+    setAction(c, "dance", 3000); face(c, Math.random() < 0.5);
+    const sp = fx("spot king", c.x, 0, "", 9000); sp.style.height = c.y + "px"; sp.style.transform = "translateX(-50%)";
+    sparks(c.x, c.y - H() * 0.8, 20);
+
+    // Cả sảnh quay về phía người được tôn vinh và cổ vũ
+    const short = shortName(c.name);
+    const fans = chicks.filter((o) => o !== c && !o.busy && !o.el.classList.contains("arrive"));
+    fans.forEach((o) => { face(o, c.x > o.x); setAction(o, "cheer", 2200); });
+    fans.sort(() => Math.random() - 0.5).slice(0, 6).forEach((o, i) =>
+      setTimeout(() => say(o, pick(["👏👏👏", "Đỉnh quá! 🔥", "Bravo! 🎉", `${short} ơi!!`, "Xứng đáng! 🏆", "Yeahh! 🙌"]), 1800), 600 + i * 350));
+    await sleep(1800);
+    await say(c, pick(["Cảm ơn cả nhà! 🥹", "Tui xứng đáng mà 😎", "Yêu mọi người! 💖", "Phoenix muôn năm! 🔥"]), 2600);
+    await sleep(2500);
+    c.busy = false; c.el.classList.remove("busy", "king"); setAction(c, "idle", rand(1500, 3000));
+  }
+
+  function applySpot(spot) {
+    const fresh = spotInit || (spot && Date.now() - spot.ts < 12000);   // mở trang sau khi đã tôn vinh lâu thì chỉ đội vương miện
+    spotInit = true;
+    spotId = spot?.id || null;
+    crownOffAll();
+    const c = spotId && chicks.find((x) => x.id === spotId);
+    if (!c) return;                                                      // gà chưa tải: spawn sẽ tự đội vương miện
+    if (fresh) coronation(c, spot.msg); else crownOn(c);
+  }
+
   // Bắt đầu nhận dữ liệu sau khi mọi thứ đã sẵn sàng
   onCheckin((item) => {
     if (!item || !item.name || seen.has(item.id)) return;
     seen.add(item.id);
     spawn(item, { fanfare: (item.ts || 0) > loadedAt - 8000 });
   }, despawn, restyle);
+  onSpotlight(applySpot);
 </script>
 </body>
 </html>

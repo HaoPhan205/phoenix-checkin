@@ -115,6 +115,10 @@
   .tag.mem { background: #3ccf7a22; color: #9ff0bf; }
   .table-wrap { overflow-x: auto; margin: 10px -8px 0; }
 
+  .kingbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-color: #ffd36b88; background: linear-gradient(90deg, #ffd36b22, transparent); }
+  .kingbar .kc { font-size: 30px; filter: drop-shadow(0 0 8px #ffd36b); }
+  button.crownbtn { background: #ffd36b1f; border: 1px solid #ffd36b66; color: #ffe9a8; }
+  button.crownbtn.on { background: linear-gradient(180deg, #fff3c4, #ffd36b); color: #3a1200; }
   .danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: #e5484d66; background: #e5484d0f; }
   .danger-zone > div { flex: 1 1 280px; }
 
@@ -230,9 +234,17 @@
 
     <!-- Tab: Trong sảnh -->
     <div data-pane="lobby" hidden>
+      <div class="card kingbar" id="kingBar" hidden>
+        <span class="kc">👑</span>
+        <div class="grow"><div class="muted" style="font-size:12px">Đang tôn vinh trên sảnh</div><b id="kingName"></b> <span class="muted" id="kingMsg"></span></div>
+        <button class="ghost sm" id="kingAgain" type="button">Tôn vinh lại</button>
+        <button class="ghost sm" id="kingOff" type="button">Bỏ vương miện</button>
+      </div>
       <div class="card">
         <div class="row">
           <input id="lq" class="grow" type="search" placeholder="Tìm người trong sảnh…">
+          <select id="copyGrp" title="Nhóm cần copy"><option value="">Tất cả</option></select>
+          <button class="ghost" id="copyBtn" type="button" title="Copy tên, mỗi người một dòng: dán vào vòng quay may mắn">📋 Copy tên</button>
           <button class="ghost" id="csvBtn" type="button">⬇ Tải CSV</button>
         </div>
         <div class="table-wrap">
@@ -304,7 +316,7 @@
 <script type="module">
   import { ROLES, EVENT, CHOICES, GENDERS, genderOf, roleKey, choiceLabel, imgFor } from "./config.js";
   import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut,
-           onMembers, addMembers, setMember, removeMember, clearMembers } from "./db.js";
+           onMembers, addMembers, setMember, removeMember, clearMembers, onSpotlight, setSpotlight } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -428,7 +440,7 @@
     }));
 
     if (tab === "desk") renderDesk(found);
-    if (tab === "lobby") renderLobby(used);
+    if (tab === "lobby") { renderLobby(used); renderKing(); }
     if (tab === "roster") renderRoster(found);
   }
 
@@ -536,7 +548,10 @@
         if (name && name !== p.name) editCheckin(p, { name }, eb);
       };
       const db = el("button", "ghost sm", "Xoá"); db.style.marginLeft = "6px"; db.onclick = () => removeOne(p, db);
-      tdA.append(eb, db);
+      const cb = el("button", "sm crownbtn" + (spot?.id === p.id ? " on" : ""), "👑"); cb.title = "Đội vương miện, tôn vinh trên sảnh";
+      cb.style.marginRight = "6px"; cb.onclick = () => crown(p);
+      if (spot?.id === p.id) tdN.append(el("span", "tag", "👑 đang tôn vinh"));
+      tdA.append(cb, eb, db);
       tr.append(tdN, tdR, el("td", "time", fmt(p.ts)), tdA);
       return tr;
     }));
@@ -544,7 +559,29 @@
     $("lobbyEmpty").innerHTML = all.length ? `<div class="big">🤔</div>Không tìm thấy.` : `<div class="big">🥚</div>Chưa có ai check in.`;
     $("clearBtn").disabled = all.length === 0;
     $("csvBtn").disabled = all.length === 0;
+    $("copyBtn").disabled = all.length === 0;
   }
+
+  // ---------- Vương miện ----------
+  let spot = null;
+  onSpotlight((v) => { spot = v; renderKing(); schedule(); });
+  function renderKing() {
+    const p = spot && people.get(spot.id);
+    $("kingBar").hidden = !p;
+    if (!p) return;
+    $("kingName").textContent = p.name;
+    $("kingMsg").textContent = spot.msg ? "· " + spot.msg : "";
+  }
+  async function crown(p, msg) {
+    if (msg === undefined) {
+      msg = prompt(`👑 Tôn vinh "${p.name}" trên sảnh.\nLời chúc hiện kèm (có thể bỏ trống), VD: Chúc mừng sinh nhật!`, "");
+      if (msg === null) return;                                  // bấm Huỷ
+    }
+    try { await setSpotlight(p.id, msg); toast(`👑 Đang tôn vinh ${p.name} trên sảnh`); }
+    catch (err) { toast(permMsg(err), "bad"); }
+  }
+  $("kingAgain").onclick = () => { const p = spot && people.get(spot.id); if (p) crown(p, spot.msg || ""); };
+  $("kingOff").onclick = () => setSpotlight(null).then(() => toast("Đã bỏ vương miện")).catch((e) => toast(permMsg(e), "bad"));
 
   async function editCheckin(p, patch, ctl) {
     ctl.disabled = true;
@@ -570,6 +607,22 @@
     const blob = new Blob(["﻿" + ["Tên,Vai trò,Nhóm,Giới tính,Loại,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "checkin.csv" });
     a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  // Copy danh sách tên (mỗi dòng một người) để dán vào vòng quay / minigame
+  for (const [k, r] of Object.entries(ROLES)) $("copyGrp").append(Object.assign(document.createElement("option"), { value: k, textContent: r.label }));
+  $("copyBtn").onclick = async () => {
+    const g = $("copyGrp").value;
+    const names = [...people.values()].filter((p) => !g || roleKey(p.role) === g)
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((p) => p.name);
+    if (!names.length) return toast("Nhóm này chưa có ai", "bad");
+    const text = names.join("\n");
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    toast(`📋 Đã copy ${names.length} tên, dán vào vòng quay là xong`);
   };
 
   // ---------- Hộp xác nhận xoá hết (dùng chung cho sảnh và danh sách) ----------

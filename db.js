@@ -49,6 +49,7 @@ export async function onCheckin(cb, onRemove = () => {}, onChange = () => {}) {
         if (data?.op === "add") cb(data.item);
         else if (data?.op === "remove") onRemove(data.id);
         else if (data?.op === "change") onChange(data.item);
+        else if (data?.op === "spot") demoSpotCb?.(data.spot);
       };
     } catch {}
     return;
@@ -156,6 +157,30 @@ export async function clearMembers() {
   if (DEMO) return demoMembersSave({});
   const { db, database } = await firebase();
   await db.remove(db.ref(database, "members"));
+}
+
+// ---------- Vương miện: admin chọn 1 người để tôn vinh trên sảnh ----------
+// spotlight = { id, ts, msg? } hoặc null
+const SKEY = "phoenix_demo_spotlight";
+let demoSpotCb = null;
+export async function onSpotlight(cb) {
+  if (DEMO) {
+    demoSpotCb = cb;
+    try { cb(JSON.parse(localStorage.getItem(SKEY) || "null")); } catch { cb(null); }
+    return;
+  }
+  const { db, database } = await firebase();
+  db.onValue(db.ref(database, "spotlight"), (snap) => cb(snap.val()));
+}
+export async function setSpotlight(id, msg) {
+  const spot = id ? { id, ts: Date.now(), ...(msg ? { msg: String(msg).trim().slice(0, 80) } : {}) } : null;
+  if (DEMO) {
+    if (spot) localStorage.setItem(SKEY, JSON.stringify(spot)); else localStorage.removeItem(SKEY);
+    demoSend({ op: "spot", spot }); demoSpotCb?.(spot);
+    return;
+  }
+  const { db, database } = await firebase();
+  await db.set(db.ref(database, "spotlight"), spot);
 }
 
 let authMod = null;

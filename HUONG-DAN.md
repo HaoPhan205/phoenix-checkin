@@ -87,7 +87,7 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Có **8 lựa chọn** khi check in (`CHOICES` trong `config.js`): Mentor, Brother, Sister, Cựu Brother, Cựu Sister, Tân sinh viên nam/nữ, Khách mời. Chúng thuộc **5 nhóm** (`ROLES`). Hình gà lấy theo lựa chọn; thanh đếm ở đáy sảnh chờ đếm theo nhóm, trang admin đếm theo từng lựa chọn.
 - Trang `/admin` có 3 tab:
   - **Lễ tân**: gõ tên thành viên (không dấu cũng được) rồi bấm **Check in**; còn đúng 1 người khớp thì bấm **Enter**. Check in nhầm thì bấm **Hoàn tác** trên thông báo. Khách không có trong danh sách thì nhập ở ô **Khách ngoài danh sách**.
-  - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**.
+  - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**. Bấm **👑** cạnh một người để tôn vinh họ trên sảnh: gà ra giữa sân khấu, đội vương miện, hiện tên + lời chúc, bắn pháo hoa. Vương miện giữ tới khi bấm **Bỏ vương miện** hoặc chọn người khác.
   - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
   - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.
 - Danh sách thành viên cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
