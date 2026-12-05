@@ -108,6 +108,56 @@ export async function clearCheckins() {
   await db.remove(ref);
 }
 
+// ---------- Danh sách thành viên (chỉ admin đọc/ghi) ----------
+// Mỗi thành viên: { name, role, gender? }. Lưu ở "members" để lễ tân tìm tên và check in nhanh.
+const MKEY = "phoenix_demo_members";
+let demoMembersCb = null;
+function demoMembers() { try { return JSON.parse(localStorage.getItem(MKEY) || "{}"); } catch { return {}; } }
+function demoMembersSave(m) { localStorage.setItem(MKEY, JSON.stringify(m)); demoMembersCb?.(m); }
+function cleanMember(x) {
+  const m = { name: String(x.name || "").replace(/\s+/g, " ").trim().slice(0, 40), role: x.role };
+  if (x.gender === "nam" || x.gender === "nu") m.gender = x.gender;
+  return m;
+}
+
+// cb({ id: {name, role, gender?}, ... }) mỗi khi danh sách đổi
+export async function onMembers(cb) {
+  if (DEMO) { demoMembersCb = cb; cb(demoMembers()); return; }
+  const { db, database } = await firebase();
+  db.onValue(db.ref(database, "members"), (snap) => cb(snap.val() || {}));
+}
+
+export async function addMembers(list) {
+  const items = list.map(cleanMember).filter((m) => m.name);
+  if (DEMO) {
+    const m = demoMembers();
+    for (const x of items) m["m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)] = x;
+    return demoMembersSave(m);
+  }
+  const { db, database } = await firebase();
+  const ref = db.ref(database, "members"), updates = {};
+  for (const x of items) updates[db.push(ref).key] = x;
+  await db.update(ref, updates);
+}
+
+export async function setMember(id, rec) {
+  if (DEMO) { const m = demoMembers(); m[id] = cleanMember(rec); return demoMembersSave(m); }
+  const { db, database } = await firebase();
+  await db.set(db.ref(database, "members/" + id), cleanMember(rec));
+}
+
+export async function removeMember(id) {
+  if (DEMO) { const m = demoMembers(); delete m[id]; return demoMembersSave(m); }
+  const { db, database } = await firebase();
+  await db.remove(db.ref(database, "members/" + id));
+}
+
+export async function clearMembers() {
+  if (DEMO) return demoMembersSave({});
+  const { db, database } = await firebase();
+  await db.remove(db.ref(database, "members"));
+}
+
 let authMod = null;
 async function auth() {
   const { app } = await firebase();

@@ -9,57 +9,117 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --bg1:#1b0f2e; --bg2:#4a1414; --ink:#fff7ec; --muted:#f3d9c0; --accent:#ff8a1f; --line:#ffffff22; }
+  :root { --bg1:#160b24; --bg2:#3d1216; --ink:#fff7ec; --muted:#e9cdb4; --dim:#ffffff8c; --accent:#ff8a1f; --gold:#ffd36b;
+          --line:#ffffff1f; --glass:#ffffff0d; --ok:#3ccf7a; --bad:#e5484d; }
   * { box-sizing: border-box; margin: 0; }
   body {
     font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink); min-height: 100dvh;
-    background: linear-gradient(170deg, var(--bg1), var(--bg2)) fixed;
-    display: flex; justify-content: center; padding: 28px 18px 60px;
+    background: radial-gradient(80% 50% at 50% -10%, #ff7a1a30, transparent 70%), linear-gradient(170deg, var(--bg1), var(--bg2)) fixed;
+    padding: 24px 16px 80px;
   }
-  main { width: 100%; max-width: 760px; }
-  .eyebrow { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
-  h1 { font-size: 28px; font-weight: 900; margin: 6px 0 18px; }
-  h2 { font-size: 16px; font-weight: 900; margin: 0 0 10px; }
-  .card { background: #ffffff10; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-  input, select {
-    font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px; min-width: 0;
-    border: 2px solid var(--line); background: #ffffff12; color: var(--ink); outline: none;
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 900; line-height: 1.15; }
+  h2 { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 900; margin-bottom: 4px; }
+  .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; backdrop-filter: blur(8px); }
+
+  input, select, textarea {
+    font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px; min-width: 0; color: var(--ink);
+    border: 1.5px solid var(--line); background: #0000002e; outline: none; transition: border-color .15s, background .15s;
   }
-  input:focus, select:focus { border-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #00000040; }
   select option { color: #222; }
-  input::placeholder { color: #ffffff70; }
+  input::placeholder, textarea::placeholder { color: #ffffff60; }
+  textarea { width: 100%; min-height: 160px; resize: vertical; line-height: 1.5; }
   button {
-    font: inherit; font-weight: 800; font-size: 15px; padding: 11px 16px; border: 0; border-radius: 12px; cursor: pointer;
-    color: #2a0d00; background: linear-gradient(180deg, #ffb347, #ff7a18);
+    font: inherit; font-weight: 800; font-size: 15px; padding: 11px 16px; border: 0; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    color: #2a0d00; background: linear-gradient(180deg, #ffbd5c, #ff7a18); transition: transform .1s, filter .15s;
   }
-  button:disabled { opacity: .5; cursor: default; }
-  button.ghost { background: #ffffff14; color: var(--ink); border: 1px solid var(--line); }
-  button.danger { background: #b3261e; color: #fff; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .row > input { flex: 1 1 200px; }
-  .stack { display: grid; gap: 10px; max-width: 360px; }
-  .muted { color: var(--muted); font-size: 14px; }
-  .err { color: #ffb4a8; font-size: 14px; min-height: 20px; margin-top: 8px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
-  .stat { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; background: color-mix(in srgb, var(--c) 45%, transparent); border: 1px solid var(--c); }
-  .stat.total { --c: var(--accent); }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
-  th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: 6px 8px; }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.ghost { background: #ffffff12; color: var(--ink); border: 1px solid var(--line); }
+  button.danger { background: var(--bad); color: #fff; }
+  button.sm { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1 1 220px; }
+  .err { color: #ffb4a8; font-size: 14px; min-height: 18px; margin-top: 6px; }
+  code { background: #0006; padding: 2px 6px; border-radius: 6px; font-size: 13px; user-select: all; word-break: break-all; }
+  ol { padding-left: 20px; line-height: 1.8; font-size: 14px; color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Đầu trang ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .who .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px #3ccf7a33; }
+  .demo { font-size: 12px; color: #ffd27a; margin: -8px 0 14px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .kpi { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+  .kpi .label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .kpi .val { font-size: 34px; font-weight: 900; line-height: 1.1; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .val small { font-size: 16px; color: var(--dim); font-weight: 800; }
+  .kpi.main .val { color: var(--gold); text-shadow: 0 0 20px #ff8a1f66; }
+  .bar { height: 7px; border-radius: 99px; background: #ffffff14; margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ff8a1f, #ffd36b); transition: width .5s; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 99px; font-size: 12px; font-weight: 800;
+    background: color-mix(in srgb, var(--c) 30%, transparent); border: 1px solid color-mix(in srgb, var(--c) 80%, transparent); }
+  .chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #0004; }
+  .chip b { background: #0005; border-radius: 99px; padding: 0 7px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Tab ---------- */
+  .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; padding: 6px; margin: 0 -6px 14px; border-radius: 16px;
+    background: #1a0c1ee6; border: 1px solid var(--line); backdrop-filter: blur(12px); }
+  .tabs button { flex: 1; background: none; color: var(--muted); padding: 11px 8px; border-radius: 11px; }
+  .tabs button[aria-selected="true"] { background: linear-gradient(180deg, #ffbd5c, #ff7a18); color: #2a0d00; }
+  .tabs .n { display: inline-block; min-width: 1.6em; margin-left: 4px; padding: 0 6px; border-radius: 99px; background: #0003; font-size: 12px; }
+
+  /* ---------- Lễ tân ---------- */
+  .search { position: relative; }
+  .search input { width: 100%; font-size: 18px; padding: 15px 16px 15px 46px; border-radius: 16px; }
+  .search::before { content: "🔎"; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; opacity: .8; }
+  .filters { display: flex; gap: 6px; margin: 12px 0 4px; flex-wrap: wrap; }
+  .filters button { background: #ffffff10; color: var(--muted); border: 1px solid var(--line); padding: 6px 12px; font-size: 13px; border-radius: 99px; }
+  .filters button[aria-pressed="true"] { background: #ffffff; color: #2a0d00; border-color: #fff; }
+  .hint { font-size: 12.5px; color: var(--dim); margin: 6px 2px 0; }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+  .people > * { min-width: 0; }
+  .person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #ffffff0a; border: 1px solid var(--line); transition: background .2s, border-color .2s; }
+  .person:hover { background: #ffffff12; }
+  .person.here { border-color: #3ccf7a55; background: #3ccf7a10; }
+  .person.hit { border-color: var(--accent); box-shadow: 0 0 0 2px #ff8a1f55; }
+  .ava { width: 46px; height: 46px; flex: none; border-radius: 14px; background: color-mix(in srgb, var(--c) 35%, #000); display: grid; place-items: center; overflow: hidden; }
+  .ava img { width: 120%; height: 120%; object-fit: cover; object-position: 50% 20%; }
+  .person .info { flex: 1; min-width: 0; }
+  .person .nm { font-weight: 800; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person .sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
+  .person .note { font-size: 11.5px; color: var(--dim); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person > button { flex: none; }
+  .status { font-size: 12px; font-weight: 800; color: var(--ok); white-space: nowrap; }
+  select.role { font-size: 12px; font-weight: 900; padding: 4px 6px; border-radius: 99px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 40%, transparent); max-width: 100%; }
+  .empty { text-align: center; padding: 30px 10px; color: var(--muted); }
+  .empty .big { font-size: 40px; margin-bottom: 6px; }
+  .more { text-align: center; margin-top: 10px; }
+
+  /* ---------- Bảng ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 800; padding: 8px; }
   td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
   td.name { font-weight: 700; word-break: break-word; }
-  td.time { color: var(--muted); font-size: 13px; white-space: nowrap; }
-  td.act { text-align: right; width: 1%; }
-  td.act button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
-  select.role { font-size: 13px; font-weight: 900; padding: 6px 8px; border-radius: 999px; border-color: var(--c); background: color-mix(in srgb, var(--c) 45%, transparent); }
-  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 900; font-size: 11.5px; background: var(--c); white-space: nowrap; }
-  .empty { text-align: center; padding: 26px 0 10px; color: var(--muted); }
-  code { background: #0005; padding: 2px 6px; border-radius: 6px; font-size: 13px; user-select: all; word-break: break-all; }
-  ol { padding-left: 20px; line-height: 1.7; font-size: 14px; color: var(--muted); }
-  .demo { font-size: 12px; color: #ffd27a; margin-bottom: 12px; }
-  .danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: #b3261e88; background: #b3261e14; }
+  td.name .ava { width: 34px; height: 34px; border-radius: 10px; display: inline-grid; vertical-align: middle; margin-right: 8px; }
+  td.time { color: var(--dim); font-size: 13px; white-space: nowrap; }
+  td.act { text-align: right; white-space: nowrap; width: 1%; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 800; background: #ffffff14; color: var(--dim); margin-left: 6px; vertical-align: middle; }
+  .tag.mem { background: #3ccf7a22; color: #9ff0bf; }
+  .table-wrap { overflow-x: auto; margin: 10px -8px 0; }
+
+  .danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: #e5484d66; background: #e5484d0f; }
   .danger-zone > div { flex: 1 1 280px; }
-  dialog { margin: auto; border: 1px solid #b3261e; border-radius: 18px; padding: 24px; width: min(92vw, 420px); color: var(--ink);
+
+  /* ---------- Hộp thoại & thông báo ---------- */
+  dialog { margin: auto; border: 1px solid var(--bad); border-radius: 18px; padding: 24px; width: min(92vw, 420px); color: var(--ink);
     background: linear-gradient(170deg, #2a1030, #4a1414); box-shadow: 0 30px 80px #000c; }
   dialog::backdrop { background: #0009; backdrop-filter: blur(3px); }
   dialog[open] { animation: dlg .25s cubic-bezier(.3,1.4,.5,1); }
@@ -70,27 +130,52 @@
   .dlg-icon { font-size: 34px; margin-bottom: 6px; }
   .dlg-actions { justify-content: flex-end; margin-top: 8px; }
   .linkbtn { background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; font-weight: 700; }
-  [hidden] { display: none !important; }
-  @media (max-width: 520px) { td.time { display: none; } th.time { display: none; } }
+
+  .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; display: grid; gap: 8px; width: min(92vw, 440px); }
+  .toast { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #241024f2; border: 1px solid var(--line);
+    box-shadow: 0 12px 40px #000a; font-size: 14px; font-weight: 600; animation: tin .3s cubic-bezier(.3,1.4,.5,1); }
+  .toast.ok { border-color: #3ccf7a88; } .toast.bad { border-color: #e5484d; }
+  .toast span { flex: 1; }
+  .toast button { padding: 6px 10px; font-size: 13px; }
+  @keyframes tin { from { transform: translateY(20px); opacity: 0 } }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 10px 80px; }
+    h1 { font-size: 22px; }
+    .kpis { gap: 8px; }
+    .kpi { padding: 10px 12px; }
+    .kpi .val { font-size: 24px; }
+    .kpi .label { font-size: 10px; }
+    .tabs button { font-size: 13px; padding: 10px 4px; }
+    .people { grid-template-columns: minmax(0, 1fr); }
+    td.time, th.time { display: none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow" id="eventName">Nhà Phoenix</div>
-  <h1>Quản lý check in</h1>
+  <div class="topbar">
+    <div>
+      <div class="eyebrow" id="eventName">Nhà Phoenix</div>
+      <h1>Quản lý check in</h1>
+    </div>
+    <div class="who" id="whoBox" hidden><span class="dot"></span><span id="who"></span><button class="ghost sm" data-signout id="signoutBtn">Đăng xuất</button></div>
+  </div>
   <p class="muted" id="loading">Đang tải…</p>
 
   <!-- Đăng nhập -->
-  <form class="card stack" id="login" hidden>
+  <form class="card" id="login" hidden style="max-width:400px">
     <h2>Đăng nhập admin</h2>
-    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
-    <input id="pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
-    <button type="submit" id="loginBtn">Đăng nhập</button>
+    <div style="display:grid; gap:10px">
+      <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+      <button type="submit" id="loginBtn">Đăng nhập</button>
+    </div>
     <div class="err" id="loginErr" role="alert"></div>
   </form>
 
   <!-- Đăng nhập rồi nhưng chưa có quyền -->
-  <section class="card" id="noAccess" hidden>
+  <section class="card" id="noAccess" hidden style="max-width:560px">
     <h2>Tài khoản này chưa có quyền admin</h2>
     <p class="muted" style="margin-bottom:10px">UID của bạn: <code id="uid"></code></p>
     <ol>
@@ -104,52 +189,106 @@
   <!-- Bảng quản lý -->
   <section id="panel" hidden>
     <div class="demo" id="demo" hidden>Chế độ demo: chưa nối Firebase, chỉ sửa dữ liệu trong trình duyệt này.</div>
-    <div class="top">
-      <div class="stats" id="stats"></div>
-      <div class="row">
-        <span class="muted" id="who" style="align-self:center"></span>
-        <button class="ghost" data-signout id="signoutBtn">Đăng xuất</button>
+
+    <div class="kpis">
+      <div class="kpi main"><div class="label">Trong sảnh</div><div class="val" id="kTotal">0</div></div>
+      <div class="kpi"><div class="label">Thành viên đã đến</div><div class="val"><span id="kMem">0</span><small> / <span id="kMemAll">0</span></small></div><div class="bar"><i id="kBar"></i></div></div>
+      <div class="kpi"><div class="label">Khách ngoài danh sách</div><div class="val" id="kGuest">0</div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="desk" aria-selected="true">🛎️ Lễ tân</button>
+      <button role="tab" data-tab="lobby" aria-selected="false">🐣 Trong sảnh<span class="n" id="nLobby">0</span></button>
+      <button role="tab" data-tab="roster" aria-selected="false">📋 Danh sách<span class="n" id="nRoster">0</span></button>
+    </nav>
+
+    <!-- Tab: Lễ tân -->
+    <div data-pane="desk">
+      <div class="card">
+        <div class="search"><input id="q" type="search" placeholder="Gõ tên thành viên để check in…" autocomplete="off" spellcheck="false"></div>
+        <div class="filters" id="filters">
+          <button data-f="todo" aria-pressed="true">Chưa đến <span id="fTodo"></span></button>
+          <button data-f="done" aria-pressed="false">Đã đến <span id="fDone"></span></button>
+          <button data-f="all" aria-pressed="false">Tất cả</button>
+        </div>
+        <p class="hint">Gõ không cần dấu cũng được. Chỉ còn đúng 1 người khớp thì bấm <b>Enter</b> để check in luôn.</p>
+        <div class="people" id="deskList"></div>
+        <div class="more" id="deskMore"></div>
+        <div class="empty" id="deskEmpty" hidden></div>
+      </div>
+
+      <form class="card" id="guestForm" autocomplete="off">
+        <h2>Khách ngoài danh sách</h2>
+        <div class="row">
+          <input id="gName" class="grow" type="text" maxlength="40" placeholder="Tên khách" required>
+          <select id="gRole" aria-label="Vai trò"></select>
+          <button type="submit" id="gBtn">Check in</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab: Trong sảnh -->
+    <div data-pane="lobby" hidden>
+      <div class="card">
+        <div class="row">
+          <input id="lq" class="grow" type="search" placeholder="Tìm người trong sảnh…">
+          <button class="ghost" id="csvBtn" type="button">⬇ Tải CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên</th><th>Vai trò</th><th class="time">Lúc</th><th></th></tr></thead>
+            <tbody id="lobbyList"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="lobbyEmpty"><div class="big">🥚</div>Chưa có ai check in.</div>
+      </div>
+      <div class="card danger-zone">
+        <div>
+          <h2>Dọn sạch sảnh</h2>
+          <p class="muted">Xoá toàn bộ người đã check in, gà trên màn hình sảnh biến mất ngay. Danh sách thành viên vẫn giữ nguyên.</p>
+        </div>
+        <button class="danger" id="clearBtn" type="button">🧹 Dọn sạch sảnh</button>
       </div>
     </div>
 
-    <form class="card" id="addForm" autocomplete="off">
-      <h2>Thêm người</h2>
-      <div class="row">
-        <input id="newName" type="text" maxlength="40" placeholder="Tên" required>
-        <select id="newRole" aria-label="Vai trò"></select>
-        <button type="submit" id="addBtn">Thêm</button>
-      </div>
-      <div class="err" id="addErr" role="alert"></div>
-    </form>
+    <!-- Tab: Danh sách thành viên -->
+    <div data-pane="roster" hidden>
+      <form class="card" id="importForm">
+        <h2>Nhập danh sách thành viên</h2>
+        <p class="muted" style="margin-bottom:10px">Dán mỗi người một dòng (copy thẳng từ Google Sheets/Excel cũng được). Muốn ghi vai trò thì thêm sau dấu phẩy, ví dụ
+          <code>Phạm Anh Thư, Sister</code> · <code>Hồ Đăng Khoa, TSV nam</code>. Dòng nào không ghi thì lấy vai trò mặc định.</p>
+        <textarea id="importText" placeholder="Nguyễn Văn A&#10;Trần Thị B, Sister&#10;Lê Văn C, Mentor"></textarea>
+        <div class="row" style="margin-top:10px">
+          <span class="muted">Vai trò mặc định</span>
+          <select id="importRole" aria-label="Vai trò mặc định"></select>
+          <span class="muted grow" id="importPreview"></span>
+          <button type="submit" id="importBtn" disabled>Thêm vào danh sách</button>
+        </div>
+      </form>
 
-    <div class="card">
-      <div class="row">
-        <input id="search" type="search" placeholder="Tìm theo tên…">
-        <button class="ghost" id="csvBtn" type="button">Tải CSV</button>
+      <div class="card">
+        <div class="row">
+          <input id="rq" class="grow" type="search" placeholder="Tìm trong danh sách…">
+          <button class="ghost" id="rosterClear" type="button">Xoá cả danh sách</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody id="rosterList"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="rosterEmpty"><div class="big">📋</div>Chưa có thành viên nào. Dán danh sách ở trên để bắt đầu.</div>
       </div>
-      <table>
-        <thead><tr><th>Tên</th><th>Vai trò</th><th class="time">Lúc</th><th></th></tr></thead>
-        <tbody id="list"></tbody>
-      </table>
-      <div class="empty" id="empty">Chưa có ai check in.</div>
-      <div class="err" id="listErr" role="alert"></div>
-    </div>
-
-    <div class="card danger-zone">
-      <div>
-        <h2>Dọn sạch sảnh</h2>
-        <p class="muted">Xoá toàn bộ người đã check in, gà trên màn hình sảnh biến mất ngay. Dùng để xoá dữ liệu thử trước giờ mở cửa.</p>
-      </div>
-      <button class="danger" id="clearBtn" type="button">🧹 Dọn sạch sảnh</button>
     </div>
   </section>
 
   <dialog id="clearDlg">
     <form method="dialog" id="clearForm">
       <div class="dlg-icon">⚠️</div>
-      <h2>Dọn sạch sảnh?</h2>
-      <p>Sẽ xoá <b id="clearCount">0</b> người khỏi sảnh. <b>Không hoàn tác được.</b></p>
-      <p class="muted">Muốn giữ danh sách thì <button type="button" class="linkbtn" id="clearCsv">tải CSV</button> trước.</p>
+      <h2 id="clearTitle">Dọn sạch sảnh?</h2>
+      <p id="clearText"></p>
+      <p class="muted" id="clearCsvP">Muốn giữ danh sách thì <button type="button" class="linkbtn" id="clearCsv">tải CSV</button> trước.</p>
       <label class="muted" for="clearType">Gõ <code>XOA</code> để xác nhận</label>
       <input id="clearType" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="err" id="clearErr" role="alert"></div>
@@ -160,41 +299,86 @@
     </form>
   </dialog>
 </main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script type="module">
-  import { ROLES, EVENT, CHOICES, GENDERS, genderOf, roleKey, choiceLabel } from "./config.js";
-  import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut } from "./db.js";
+  import { ROLES, EVENT, CHOICES, GENDERS, genderOf, roleKey, choiceLabel, imgFor } from "./config.js";
+  import { DEMO, onCheckin, addCheckin, removeCheckin, updateCheckin, clearCheckins, onAdminAuth, adminSignIn, adminSignOut,
+           onMembers, addMembers, setMember, removeMember, clearMembers } from "./db.js";
 
   const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   $("eventName").textContent = EVENT.name;
   $("demo").hidden = !DEMO;
 
-  const people = new Map();   // id -> item
+  // ---------- Tiện ích ----------
+  const people = new Map();     // người đã check in: id -> item
+  let members = {};             // danh sách thành viên: id -> {name, role, gender?}
   const roleOf = (k) => ROLES[k] || ROLES.khach;
   const fmt = (ts) => ts ? new Date(ts).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
+  const hhmm = (ts) => ts ? new Date(ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+  // So tên không dấu, không phân biệt hoa thường
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
   // 8 lựa chọn giống trang check in; mỗi người ứng với đúng 1 lựa chọn
   const choiceOf = (p) => {
     const k = roleKey(p.role), g = genderOf(p);
     return Math.max(0, CHOICES.findIndex((c) => c.role === k && (!ROLES[k].gendered || c.gender === g)));
   };
-  const patchFor = (i) => { const c = CHOICES[i]; return c.gender ? { role: c.role, gender: c.gender } : { role: c.role }; };
+  const recFor = (i) => { const c = CHOICES[i]; return c.gender ? { role: c.role, gender: c.gender } : { role: c.role }; };
   const fillChoices = (sel) => CHOICES.forEach((c, i) => sel.add(new Option(c.label, i)));
-  fillChoices($("newRole"));
+  function roleSelect(p, onChange) {
+    const s = el("select", "role"); s.setAttribute("aria-label", "Vai trò");
+    fillChoices(s); s.value = choiceOf(p); s.style.setProperty("--c", roleOf(p.role).color);
+    s.onchange = () => onChange(+s.value, s);
+    return s;
+  }
+  function avatar(p) {
+    const a = el("div", "ava"); a.style.setProperty("--c", roleOf(p.role).color);
+    const i = el("img"); i.src = imgFor(p.role, p.gender); i.alt = ""; i.loading = "lazy"; a.appendChild(i);
+    return a;
+  }
 
-  function show(view) {
-    for (const v of ["loading", "login", "noAccess", "panel"]) $(v).hidden = v !== view;
+  // Thông báo nhỏ ở đáy màn hình, có thể kèm nút (VD "Hoàn tác")
+  function toast(msg, kind = "ok", action) {
+    const t = el("div", "toast " + kind); t.appendChild(el("span", "", msg));
+    if (action) { const b = el("button", "ghost", action.label); b.onclick = () => { t.remove(); action.fn(); }; t.appendChild(b); }
+    $("toasts").appendChild(t);
+    setTimeout(() => t.remove(), action ? 6000 : 3200);
+  }
+  const permMsg = (err) => /permission/i.test(err?.code || err?.message || "")
+    ? "Không có quyền. Kiểm tra rules trên Firebase (đã dán bản mới chưa?) và mục admins." : (err?.code || err?.message || String(err));
+
+  // ---------- Khớp thành viên với người đã check in ----------
+  // Trùng tên đầy đủ, hoặc tên check in (từ 2 chữ) là phần cuối họ tên thành viên (VD "Bảo Toàn" ↔ "Lâm Nguyễn Bảo Toàn")
+  function arrivals() {
+    const byName = new Map();
+    for (const p of people.values()) { const n = norm(p.name); if (!byName.has(n)) byName.set(n, p); }
+    const found = new Map(), used = new Set();
+    for (const [id, m] of Object.entries(members)) {
+      const n = norm(m.name);
+      let hit = byName.get(n);
+      if (!hit) for (const [pn, p] of byName) if (pn.split(" ").length >= 2 && n.endsWith(" " + pn) && !used.has(p.id)) { hit = p; break; }
+      if (hit) { found.set(id, hit); used.add(hit.id); }
+    }
+    return { found, used };
   }
 
   // ---------- Đăng nhập ----------
+  function show(view) { for (const v of ["loading", "login", "noAccess", "panel"]) $(v).hidden = v !== view; }
   let started = false;
   onAdminAuth((user, isAdmin) => {
     if (!user) return show("login");
     if (!isAdmin) { $("uid").textContent = user.uid; return show("noAccess"); }
-    $("who").textContent = DEMO ? "" : user.email;
-    $("signoutBtn").hidden = DEMO;
+    $("who").textContent = DEMO ? "Chế độ demo" : user.email;
+    $("whoBox").hidden = false; $("signoutBtn").hidden = DEMO;
     show("panel");
-    if (!started) { started = true; onCheckin(upsert, drop, upsert); render(); }
+    if (!started) {
+      started = true;
+      onCheckin(upsert, drop, upsert);
+      onMembers((m) => { members = m || {}; schedule(); });
+      render(); $("q").focus();
+    }
   }).catch((e) => { $("loading").textContent = "Không tải được Firebase: " + e.message; });
 
   $("login").addEventListener("submit", async (e) => {
@@ -209,77 +393,192 @@
   });
   document.querySelectorAll("[data-signout]").forEach((b) => b.onclick = () => adminSignOut().then(() => location.reload()));
 
-  // ---------- Danh sách ----------
+  // ---------- Tab ----------
+  let tab = "desk";
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("[data-pane]").forEach((p) => p.hidden = p.dataset.pane !== tab);
+    render();
+    if (tab === "desk") $("q").focus();
+  });
+
+  // ---------- Dữ liệu thay đổi ----------
   let raf = 0;
   const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
   function upsert(item) { if (item?.id) { people.set(item.id, item); schedule(); } }
   function drop(id) { people.delete(id); schedule(); }
 
   function render() {
+    const { found, used } = arrivals();
+    const all = [...people.values()];
+    const memAll = Object.keys(members).length;
+
+    // Tổng quan
+    $("kTotal").textContent = all.length;
+    $("kMem").textContent = found.size; $("kMemAll").textContent = memAll;
+    $("kBar").style.width = memAll ? (found.size / memAll * 100) + "%" : "0";
+    $("kGuest").textContent = all.length - used.size;
+    $("nLobby").textContent = all.length; $("nRoster").textContent = memAll;
+    $("chips").replaceChildren(...CHOICES.map((c, i) => {
+      const ch = el("span", "chip"); ch.style.setProperty("--c", ROLES[c.role].color);
+      const im = el("img"); im.src = imgFor(c.role, c.gender); im.alt = "";
+      ch.append(im, el("span", "", c.label), el("b", "", all.filter((p) => choiceOf(p) === i).length));
+      return ch;
+    }));
+
+    if (tab === "desk") renderDesk(found);
+    if (tab === "lobby") renderLobby(used);
+    if (tab === "roster") renderRoster(found);
+  }
+
+  // ---------- Tab Lễ tân ----------
+  let filter = "todo", deskLimit = 60, deskHits = [];
+  $("filters").onclick = (e) => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    filter = b.dataset.f; deskLimit = 60;
+    $("filters").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    render();
+  };
+  $("q").addEventListener("input", () => { deskLimit = 60; render(); });
+  $("q").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const todo = deskHits.filter((h) => !h.here);
+      if (todo.length === 1) checkInMember(todo[0].id);
+      else if (!todo.length && $("q").value.trim()) { $("gName").value = $("q").value.trim(); $("gName").focus(); }
+    }
+    if (e.key === "Escape") { $("q").value = ""; render(); }
+  });
+
+  function renderDesk(found) {
+    const q = norm($("q").value);
+    const list = Object.entries(members).map(([id, m]) => ({ id, ...m, here: found.get(id) }))
+      .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    $("fTodo").textContent = list.filter((m) => !m.here).length;
+    $("fDone").textContent = list.filter((m) => m.here).length;
+    deskHits = list.filter((m) => (!q || norm(m.name).includes(q)) && (filter === "all" || (filter === "done") === !!m.here));
+    if (filter === "done") deskHits.sort((a, b) => (b.here.ts || 0) - (a.here.ts || 0));
+
+    $("deskList").replaceChildren(...deskHits.slice(0, deskLimit).map((m) => {
+      const card = el("div", "person" + (m.here ? " here" : ""));
+      if (q && deskHits.filter((h) => !h.here).length === 1 && !m.here) card.classList.add("hit");
+      const info = el("div", "info"), sub = el("div", "sub");
+      info.append(el("div", "nm", m.name), sub);
+      const shown = m.here || m;                                 // đã đến thì hiện vai trò lúc check in
+      sub.append(roleSelect(shown, (i, s) => m.here ? editCheckin(m.here, recFor(i), s) : setMember(m.id, { name: m.name, ...recFor(i) }).catch((e) => toast(permMsg(e), "bad"))));
+      card.append(avatar(shown), info);
+      if (m.here) {
+        sub.append(el("span", "status", "✓ Đã đến " + hhmm(m.here.ts)));
+        if (norm(m.here.name) !== norm(m.name)) info.append(el("div", "note", "Tự check in với tên: " + m.here.name));
+      } else {
+        const b = el("button", "", "Check in"); b.onclick = () => checkInMember(m.id, b); card.append(b);
+      }
+      return card;
+    }));
+
+    const rest = deskHits.length - deskLimit;
+    $("deskMore").replaceChildren();
+    if (rest > 0) { const b = el("button", "ghost sm", `Xem thêm ${rest} người`); b.onclick = () => { deskLimit += 100; render(); }; $("deskMore").append(b); }
+
+    const empty = $("deskEmpty");
+    empty.hidden = deskHits.length > 0;
+    if (!Object.keys(members).length) {
+      empty.innerHTML = `<div class="big">📋</div>Chưa có danh sách thành viên.<br>Sang tab <b>Danh sách</b> để dán tên, hoặc check in khách ở ô bên dưới.`;
+    } else if (q) {
+      empty.innerHTML = ""; empty.append(el("div", "big", "🤔"), el("div", "", `Không thấy "${$("q").value.trim()}" trong ${filter === "todo" ? "những người chưa đến" : filter === "done" ? "những người đã đến" : "danh sách"}.`));
+      const b = el("button", "", "Check in như khách mới"); b.style.marginTop = "10px";
+      b.onclick = () => { $("gName").value = $("q").value.trim(); $("gName").focus(); };
+      empty.append(b);
+    } else empty.innerHTML = filter === "todo" ? `<div class="big">🎉</div>Thành viên đến đủ hết rồi!` : `<div class="big">🐣</div>Chưa có thành viên nào đến.`;
+  }
+
+  async function checkInMember(id, btn) {
+    const m = members[id]; if (!m) return;
+    if (btn) btn.disabled = true;
+    try {
+      const item = await addCheckin(m.name, m.role, m.gender);
+      upsert(item);
+      toast(`✓ ${m.name} đã vào sảnh`, "ok", { label: "Hoàn tác", fn: () => removeCheckin(item.id).then(() => drop(item.id)).catch((e) => toast(permMsg(e), "bad")) });
+      $("q").value = ""; render(); $("q").focus();
+    } catch (e) { toast(permMsg(e), "bad"); if (btn) btn.disabled = false; }
+  }
+
+  fillChoices($("gRole")); $("gRole").value = CHOICES.findIndex((c) => c.role === "khach");
+  $("guestForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("gName").value.replace(/\s+/g, " ").trim(); if (!name) return;
+    $("gBtn").disabled = true;
+    try {
+      const c = CHOICES[+$("gRole").value];
+      const item = await addCheckin(name, c.role, c.gender);
+      upsert(item);
+      toast(`✓ ${name} đã vào sảnh`, "ok", { label: "Hoàn tác", fn: () => removeCheckin(item.id).then(() => drop(item.id)) });
+      $("gName").value = ""; $("q").value = ""; render();
+    } catch (err) { toast(permMsg(err), "bad"); }
+    $("gBtn").disabled = false;
+  });
+
+  // ---------- Tab Trong sảnh ----------
+  $("lq").addEventListener("input", render);
+  function renderLobby(used) {
+    const q = norm($("lq").value);
     const all = [...people.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0));
-
-    $("stats").replaceChildren(...[
-      Object.assign(document.createElement("span"), { className: "stat total", textContent: `Tổng ${all.length}` }),
-      ...CHOICES.map((c, i) => {
-        const s = document.createElement("span"); s.className = "stat"; s.style.setProperty("--c", ROLES[c.role].color);
-        s.textContent = `${c.label} ${all.filter((p) => choiceOf(p) === i).length}`;
-        return s;
-      }),
-    ]);
-
-    const q = $("search").value.trim().toLowerCase();
-    const shown = q ? all.filter((p) => p.name.toLowerCase().includes(q)) : all;
-    $("list").replaceChildren(...shown.map((p) => {
-      const tr = document.createElement("tr");
-      const r = roleOf(p.role);
-      tr.innerHTML = `<td class="name"></td><td><select class="role" aria-label="Vai trò"></select></td><td class="time"></td>`
-        + `<td class="act"><div class="row" style="flex-wrap:nowrap"><button class="ghost edit" type="button">Sửa tên</button><button class="ghost del" type="button">Xoá</button></div></td>`;
-      tr.querySelector(".name").textContent = p.name;
-      const sel = tr.querySelector(".role");
-      fillChoices(sel);
-      sel.value = choiceOf(p);
-      sel.style.setProperty("--c", r.color);
-      sel.onchange = () => edit(p, patchFor(+sel.value), sel);
-      tr.querySelector(".time").textContent = fmt(p.ts);
-      tr.querySelector(".edit").onclick = (e) => {
-        const name = prompt("Tên mới:", p.name)?.trim();
-        if (name && name !== p.name) edit(p, { name }, e.currentTarget);
+    const shown = q ? all.filter((p) => norm(p.name).includes(q)) : all;
+    $("lobbyList").replaceChildren(...shown.map((p) => {
+      const tr = el("tr");
+      const tdN = el("td", "name"); tdN.append(avatar(p), document.createTextNode(p.name));
+      if (used.has(p.id)) tdN.append(el("span", "tag mem", "thành viên"));
+      const tdR = el("td"); tdR.append(roleSelect(p, (i, s) => editCheckin(p, recFor(i), s)));
+      const tdA = el("td", "act");
+      const eb = el("button", "ghost sm", "Sửa tên"); eb.onclick = () => {
+        const name = prompt("Tên mới:", p.name)?.replace(/\s+/g, " ").trim();
+        if (name && name !== p.name) editCheckin(p, { name }, eb);
       };
-      tr.querySelector(".del").onclick = (e) => remove(p, e.currentTarget);
+      const db = el("button", "ghost sm", "Xoá"); db.style.marginLeft = "6px"; db.onclick = () => removeOne(p, db);
+      tdA.append(eb, db);
+      tr.append(tdN, tdR, el("td", "time", fmt(p.ts)), tdA);
       return tr;
     }));
-    $("empty").hidden = shown.length > 0;
-    $("empty").textContent = all.length ? "Không tìm thấy." : "Chưa có ai check in.";
+    $("lobbyEmpty").hidden = shown.length > 0;
+    $("lobbyEmpty").innerHTML = all.length ? `<div class="big">🤔</div>Không tìm thấy.` : `<div class="big">🥚</div>Chưa có ai check in.`;
     $("clearBtn").disabled = all.length === 0;
     $("csvBtn").disabled = all.length === 0;
   }
-  $("search").addEventListener("input", render);
 
-  const permMsg = (err) => /permission/i.test(err.code || err.message)
-    ? "Không có quyền. Kiểm tra lại rules trên Firebase và mục admins." : (err.code || err.message);
-
-  async function edit(p, patch, ctl) {
-    ctl.disabled = true; $("listErr").textContent = "";
+  async function editCheckin(p, patch, ctl) {
+    ctl.disabled = true;
     try {
       const item = await updateCheckin(p.id, patch);
       if (DEMO && item) upsert(item);   // chế độ demo không tự báo về chính tab này
-    } catch (err) { $("listErr").textContent = permMsg(err); render(); }
+    } catch (err) { toast(permMsg(err), "bad"); render(); }
     ctl.disabled = false;
   }
 
-  async function remove(p, btn) {
+  async function removeOne(p, btn) {
     if (!confirm(`Xoá "${p.name}" khỏi sảnh?`)) return;
-    btn.disabled = true; $("listErr").textContent = "";
-    try { await removeCheckin(p.id); drop(p.id); } catch (err) { btn.disabled = false; $("listErr").textContent = permMsg(err); }
+    btn.disabled = true;
+    try { await removeCheckin(p.id); drop(p.id); toast(`Đã xoá ${p.name} khỏi sảnh`); }
+    catch (err) { btn.disabled = false; toast(permMsg(err), "bad"); }
   }
 
-  // ---------- Dọn sạch sảnh ----------
-  const dlg = $("clearDlg");
-  $("clearBtn").onclick = () => {
-    $("clearCount").textContent = people.size;
-    $("clearType").value = ""; $("clearErr").textContent = ""; $("clearOk").disabled = true;
-    dlg.showModal(); $("clearType").focus();
+  $("csvBtn").onclick = () => {
+    const { used } = arrivals();
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [...people.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0))
+      .map((p) => [p.name, choiceLabel(p.role, p.gender), roleOf(p.role).label, roleOf(p.role).gendered ? GENDERS[genderOf(p)] : "", used.has(p.id) ? "Thành viên" : "Khách", fmt(p.ts)].map(esc).join(","));
+    const blob = new Blob(["﻿" + ["Tên,Vai trò,Nhóm,Giới tính,Loại,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "checkin.csv" });
+    a.click(); URL.revokeObjectURL(a.href);
   };
+
+  // ---------- Hộp xác nhận xoá hết (dùng chung cho sảnh và danh sách) ----------
+  const dlg = $("clearDlg"); let onConfirm = null;
+  function confirmWipe(title, html, showCsv, fn) {
+    $("clearTitle").textContent = title; $("clearText").innerHTML = html; $("clearCsvP").hidden = !showCsv;
+    $("clearType").value = ""; $("clearErr").textContent = ""; $("clearOk").disabled = true; $("clearOk").textContent = "Xoá hết";
+    onConfirm = fn; dlg.showModal(); $("clearType").focus();
+  }
   $("clearType").addEventListener("input", () => { $("clearOk").disabled = $("clearType").value.trim().toUpperCase() !== "XOA"; });
   $("clearCancel").onclick = () => dlg.close();
   $("clearCsv").onclick = () => $("csvBtn").click();
@@ -287,33 +586,93 @@
     e.preventDefault();
     if ($("clearType").value.trim().toUpperCase() !== "XOA") return;
     $("clearOk").disabled = true; $("clearOk").textContent = "Đang xoá…";
-    try { await clearCheckins(); people.clear(); render(); dlg.close(); }
-    catch (err) { $("clearErr").textContent = permMsg(err); $("clearOk").disabled = false; }
-    $("clearOk").textContent = "Xoá hết";
+    try { await onConfirm(); dlg.close(); }
+    catch (err) { $("clearErr").textContent = permMsg(err); $("clearOk").disabled = false; $("clearOk").textContent = "Xoá hết"; }
   });
+  $("clearBtn").onclick = () => confirmWipe("Dọn sạch sảnh?", `Sẽ xoá <b>${people.size}</b> người khỏi sảnh. <b>Không hoàn tác được.</b>`, true,
+    async () => { await clearCheckins(); people.clear(); render(); toast("Đã dọn sạch sảnh 🧹"); });
+  $("rosterClear").onclick = () => confirmWipe("Xoá cả danh sách thành viên?", `Sẽ xoá <b>${Object.keys(members).length}</b> thành viên khỏi danh sách. Người đã vào sảnh vẫn ở trong sảnh.`, false,
+    async () => { await clearMembers(); toast("Đã xoá danh sách thành viên"); });
 
-  $("addForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = $("newName").value.trim();
-    if (!name) return;
-    $("addBtn").disabled = true; $("addErr").textContent = "";
-    try {
-      const c = CHOICES[+$("newRole").value];
-      const item = await addCheckin(name, c.role, c.gender);
-      upsert(item);   // chế độ demo không tự báo về chính tab này
-      $("newName").value = ""; $("newName").focus();
-    } catch (err) { $("addErr").textContent = permMsg(err); }
-    $("addBtn").disabled = false;
-  });
-
-  $("csvBtn").onclick = () => {
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const rows = [...people.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0))
-      .map((p) => [p.name, choiceLabel(p.role, p.gender), roleOf(p.role).label, roleOf(p.role).gendered ? GENDERS[genderOf(p)] : "", fmt(p.ts)].map(esc).join(","));
-    const blob = new Blob(["﻿" + ["Tên,Vai trò,Nhóm,Giới tính,Lúc", ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "checkin.csv" });
-    a.click(); URL.revokeObjectURL(a.href);
+  // ---------- Tab Danh sách ----------
+  // Tên vai trò viết tay → lựa chọn (không dấu, không phân biệt hoa thường)
+  const ALIASES = {
+    "mentor": "mentor", "co van": "mentor",
+    "brother": "brosis:nam", "bro": "brosis:nam", "brosis nam": "brosis:nam", "sister": "brosis:nu", "sis": "brosis:nu", "brosis nu": "brosis:nu",
+    "cuu brother": "cuubrosis:nam", "cuu bro": "cuubrosis:nam", "cuu brosis nam": "cuubrosis:nam",
+    "cuu sister": "cuubrosis:nu", "cuu sis": "cuubrosis:nu", "cuu brosis nu": "cuubrosis:nu",
+    "tsv nam": "tansinhvien:nam", "tan sinh vien nam": "tansinhvien:nam", "tan sinh vien (nam)": "tansinhvien:nam",
+    "tsv nu": "tansinhvien:nu", "tan sinh vien nu": "tansinhvien:nu", "tan sinh vien (nu)": "tansinhvien:nu",
+    "khach": "khach", "khach moi": "khach", "guest": "khach",
   };
+  CHOICES.forEach((c) => { ALIASES[norm(c.label)] = c.gender ? `${c.role}:${c.gender}` : c.role; });
+  function parseImport(text, defIdx) {
+    const def = defIdx == null ? null : recFor(defIdx), out = [], seen = new Set(Object.values(members).map((m) => norm(m.name)));
+    let dup = 0, missing = 0;
+    for (const raw of text.split(/\r?\n/)) {
+      let line = raw.trim(); if (!line) continue;
+      let rec = def;
+      const parts = line.split(/\t|,|;|\||\s[-–]\s/).map((x) => x.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        const a = ALIASES[norm(parts[parts.length - 1])];
+        if (a) { const [role, gender] = a.split(":"); rec = gender ? { role, gender } : { role }; parts.pop(); }
+      }
+      const name = parts.join(" ").replace(/^\d+[.)]\s*/, "").replace(/\s+/g, " ").trim().slice(0, 40);   // bỏ số thứ tự "1. "
+      if (!name || norm(name) === "ten" || norm(name) === "ho ten") continue;                              // bỏ dòng tiêu đề
+      if (seen.has(norm(name))) { dup++; continue; }
+      if (!rec) { missing++; seen.add(norm(name)); continue; }
+      seen.add(norm(name)); out.push({ name, ...rec });
+    }
+    return { out, dup, missing };
+  }
+  $("importRole").add(new Option("— Chọn —", ""));
+  fillChoices($("importRole"));
+  const defRole = () => $("importRole").value === "" ? null : +$("importRole").value;
+  const preview = () => {
+    const { out, dup, missing } = parseImport($("importText").value, defRole());
+    const parts = [];
+    if (out.length) parts.push(`${out.length} người mới`);
+    if (dup) parts.push(`bỏ qua ${dup} người trùng`);
+    if (missing) parts.push(`⚠️ ${missing} dòng chưa có vai trò, chọn vai trò mặc định`);
+    $("importPreview").textContent = parts.join(" · ");
+    $("importBtn").disabled = !out.length || missing > 0;
+  };
+  $("importText").addEventListener("input", preview); $("importRole").addEventListener("change", preview);
+  $("importForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { out, missing } = parseImport($("importText").value, defRole());
+    if (!out.length || missing) return;
+    $("importBtn").disabled = true;
+    try { await addMembers(out); $("importText").value = ""; preview(); toast(`Đã thêm ${out.length} thành viên`); }
+    catch (err) { toast(permMsg(err), "bad"); $("importBtn").disabled = false; }
+  });
+
+  $("rq").addEventListener("input", render);
+  function renderRoster(found) {
+    const q = norm($("rq").value);
+    const list = Object.entries(members).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.name.localeCompare(b.name, "vi"))
+      .filter((m) => !q || norm(m.name).includes(q));
+    $("rosterList").replaceChildren(...list.map((m) => {
+      const tr = el("tr");
+      const tdN = el("td", "name"); tdN.append(avatar(m), document.createTextNode(m.name));
+      const tdR = el("td"); tdR.append(roleSelect(m, (i) => setMember(m.id, { name: m.name, ...recFor(i) }).catch((e) => toast(permMsg(e), "bad"))));
+      const here = found.get(m.id);
+      const tdS = el("td"); tdS.append(here ? el("span", "status", "✓ Đã đến " + hhmm(here.ts)) : el("span", "muted", "Chưa đến"));
+      const tdA = el("td", "act");
+      const eb = el("button", "ghost sm", "Sửa tên"); eb.onclick = () => {
+        const name = prompt("Tên mới:", m.name)?.replace(/\s+/g, " ").trim();
+        if (name && name !== m.name) setMember(m.id, { ...m, name }).catch((e) => toast(permMsg(e), "bad"));
+      };
+      const db = el("button", "ghost sm", "Xoá"); db.style.marginLeft = "6px";
+      db.onclick = () => { if (confirm(`Xoá "${m.name}" khỏi danh sách thành viên?`)) removeMember(m.id).catch((e) => toast(permMsg(e), "bad")); };
+      tdA.append(eb, db);
+      tr.append(tdN, tdR, tdS, tdA);
+      return tr;
+    }));
+    $("rosterEmpty").hidden = list.length > 0;
+    $("rosterEmpty").innerHTML = Object.keys(members).length ? `<div class="big">🤔</div>Không tìm thấy.` : `<div class="big">📋</div>Chưa có thành viên nào. Dán danh sách ở trên để bắt đầu.`;
+    $("rosterClear").disabled = !Object.keys(members).length;
+  }
 </script>
 </body>
 </html>

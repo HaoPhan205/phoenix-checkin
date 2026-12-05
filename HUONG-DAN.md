@@ -85,5 +85,10 @@ Vào `/admin` → **Xoá tất cả** (gõ `XOA` để xác nhận). Gà trên s
 - Sảnh chờ tự thu nhỏ gà khi đông người. Ai check in trước lúc mở trang sảnh thì xuất hiện luôn, không có thông báo; ai check in sau thì rơi xuống kèm pháo lửa.
 - Đổi tên chương trình, dòng phụ, màu, tên vai trò: sửa trong `config.js`.
 - Có **8 lựa chọn** khi check in (`CHOICES` trong `config.js`): Mentor, Brother, Sister, Cựu Brother, Cựu Sister, Tân sinh viên nam/nữ, Khách mời. Chúng thuộc **5 nhóm** (`ROLES`). Hình gà lấy theo lựa chọn; thanh đếm ở đáy sảnh chờ đếm theo nhóm, trang admin đếm theo từng lựa chọn.
-- Trang `/admin`: thêm người (gà rơi xuống sảnh như check in thường), đổi vai trò bằng dropdown, sửa tên, xoá từng người. Mọi thay đổi hiện ngay trên sảnh chờ. Nút **Tải CSV** để xuất danh sách (mở được bằng Excel).
+- Trang `/admin` có 3 tab:
+  - **Lễ tân**: gõ tên thành viên (không dấu cũng được) rồi bấm **Check in**; còn đúng 1 người khớp thì bấm **Enter**. Check in nhầm thì bấm **Hoàn tác** trên thông báo. Khách không có trong danh sách thì nhập ở ô **Khách ngoài danh sách**.
+  - **Trong sảnh**: đổi vai trò, sửa tên, xoá từng người, **Tải CSV**, **Dọn sạch sảnh**.
+  - **Danh sách**: dán danh sách thành viên (mỗi người một dòng, copy từ Google Sheets được), có thể ghi vai trò sau dấu phẩy, VD `Phạm Anh Thư, Sister`. Danh sách lưu trên Firebase, chỉ admin xem được.
+  - Thành viên tự check in bằng điện thoại với tên ngắn (VD "Bảo Toàn" cho "Lâm Nguyễn Bảo Toàn") vẫn được tính là đã đến.
+- Danh sách thành viên cần **rules mới**: dán lại `database.rules.json` vào Firebase → Rules → Publish, nếu không sẽ báo "Không có quyền" khi nhập danh sách.
 - Gói miễn phí của Firebase chịu được khoảng 100 kết nối cùng lúc. Chỉ có màn sảnh chờ giữ kết nối lâu, điện thoại gửi xong là thôi, nên vài trăm khách vẫn ổn.

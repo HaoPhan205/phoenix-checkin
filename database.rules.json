@@ -8,6 +8,13 @@
         ".validate": "newData.hasChildren(['name', 'role', 'ts']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('role').isString() && newData.child('ts').isNumber() && (!newData.child('gender').exists() || newData.child('gender').val() === 'nam' || newData.child('gender').val() === 'nu')"
       }
     },
+    "members": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".validate": "newData.hasChildren(['name', 'role']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('role').isString() && (!newData.child('gender').exists() || newData.child('gender').val() === 'nam' || newData.child('gender').val() === 'nu')"
+      }
+    },
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
